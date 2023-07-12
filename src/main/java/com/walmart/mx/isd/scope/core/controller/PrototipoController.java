@@ -1,0 +1,27 @@
+package com.walmart.mx.isd.scope.core.controller;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.walmart.mx.isd.scope.core.model.PrototipoModelo;
+import com.walmart.mx.isd.scope.core.services.PrototipoService;
+
+@RestController
+@RequestMapping("/api")
+public class PrototipoController {
+
+	@Autowired
+	PrototipoService prototipoService;
+
+	@GetMapping(path = "/obtener/protipos/{idFormato}")
+	public  ResponseEntity<List<PrototipoModelo>> prototipos(@PathVariable("idFormato") long idFormato) {
+		return ResponseEntity.ok().body(prototipoService.getPrototipos(idFormato));
+	}
+}
