@@ -57,22 +57,31 @@ public class SecurityConfig {
 	  @Bean
 	  public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
-	    http.cors()
-	        .configurationSource(corsFilter())
-	        .and()
-	        .authorizeRequests()
-	        .antMatchers("/", "/login", "/health/**", "/api/**")
-	        .permitAll()
-	        .anyRequest()
-	        .authenticated()
-	        .and()
-	        .csrf()
-	        .disable()
-	        .oauth2Login()//.successHandler(loginController)
-	        .defaultSuccessUrl("/oauth-login", true)
-	        .tokenEndpoint().accessTokenResponseClient(accessTokenResponseClient());
 
-	    return http.build();
+//			http.authorizeRequests().antMatchers("/", "/oauth2/code/**", "/login", "/health", "/error").permitAll()
+//					.anyRequest().authenticated().and().csrf().disable().oauth2Login().tokenEndpoint()
+//					.accessTokenResponseClient(accessTokenResponseClient());
+//			;
+	//
+//			return http.build();
+			
+			 http.cors()
+		        .configurationSource(corsFilter())
+		        .and()
+		        .authorizeRequests()
+		        .antMatchers("/", "/login", "/health/**", "/api/**")
+		        .permitAll()
+		        .anyRequest()
+		        .authenticated()
+		        .and()
+		        .csrf()
+		        .disable()
+		        .oauth2Login()
+		        .defaultSuccessUrl("/oauth-login", true)
+		        .tokenEndpoint()
+				.accessTokenResponseClient(accessTokenResponseClient());
+
+		    return http.build();
 	  }
 
 	  @Bean
