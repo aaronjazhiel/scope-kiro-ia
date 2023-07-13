@@ -29,11 +29,11 @@ deploy:
   helm:
     values:
       min:
-        cpu: 1000m
-        memory: 2250Mi
+        cpu: 500m
+        memory: 512Mi
       max:
-        cpu: 2200m
-        memory: 4505Mi
+        cpu: 1000m
+        memory: 1024Mi
       scaling:
         cpuPercent: 95
       livenessProbe:
@@ -67,8 +67,8 @@ deploy:
             JAVA_OPTS: "-Dspring.profiles.active=dev \
                         -Dspring.config.location=classpath:/application.properties,classpath:/application.yml"
           scaling:
-            min: 2
-            max: 5
+            min: 1
+            max: 3
             enable: "true"
           secrets:
             akeyless: true
