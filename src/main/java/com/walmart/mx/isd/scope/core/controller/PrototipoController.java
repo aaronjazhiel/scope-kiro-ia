@@ -13,8 +13,11 @@ import org.springframework.web.bind.annotation.RestController;
 import com.walmart.mx.isd.scope.core.model.PrototipoModelo;
 import com.walmart.mx.isd.scope.core.services.PrototipoService;
 
+import lombok.extern.slf4j.Slf4j;
+
 @RestController
 @RequestMapping("/api")
+@Slf4j
 public class PrototipoController {
 
 	@Autowired
@@ -22,6 +25,7 @@ public class PrototipoController {
 
 	@GetMapping(path = "/obtener/protipos/{idFormato}")
 	public  ResponseEntity<List<PrototipoModelo>> prototipos(@PathVariable("idFormato") long idFormato) {
+		log.info("MS para buscar prototipos correspondiontes al id de formato: "+idFormato);
 		return ResponseEntity.ok().body(prototipoService.getPrototipos(idFormato));
 	}
 }
