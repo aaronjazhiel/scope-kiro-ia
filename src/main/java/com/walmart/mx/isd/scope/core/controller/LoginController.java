@@ -64,7 +64,7 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 
 	
 
-		return ResponseEntity.ok(userResponse);
+		return ResponseEntity.ok().body(userResponse);
 	}
 
 
