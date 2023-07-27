@@ -8,6 +8,7 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
@@ -36,7 +37,7 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	@Autowired
 	GruposService gruposService;
 
-	@GetMapping("/oauth-login")
+	@GetMapping(path =  "/oauth-login", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<UserInfoResponse> login() {
 
 		final DefaultOidcUser principal = (DefaultOidcUser) SecurityContextHolder.getContext().getAuthentication()

@@ -1,0 +1,13 @@
+package com.walmart.mx.isd.scope.core.services;
+
+import java.util.List;
+
+import com.walmart.mx.isd.scope.core.model.ScCatalogosModel;
+
+public interface CatalogosService {
+	
+	public List<ScCatalogosModel> guardarCatalogo(List<ScCatalogosModel> scCatalogosModels);
+	
+	public List<ScCatalogosModel> findByIdPrototipo(Long idPrototipo);
+
+}
