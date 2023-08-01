@@ -14,7 +14,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 
 import org.springframework.web.bind.annotation.GetMapping;
-
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.view.RedirectView;
 
@@ -69,11 +69,11 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	}
 
 
-	@GetMapping(value = "/api/perfilamiento")
-	public ResponseEntity<List<GruposNegociosFormatosModel>> getPerfil() {
+	@GetMapping(value = "/api/perfilamiento", produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<List<GruposNegociosFormatosModel>> getPerfil(@RequestParam (name = "grupo") String grupo) {
 		List<String> grupos = new ArrayList<String>();
-		grupos.add("MX-SCOPE-W2");
-		log.info("Buscara los formatos del grupo: MX-SCOPE-W2");
+		grupos.add(grupo.toString());
+		log.info("Buscara los formatos del grupo: "+gruposService.findByDesc(grupos).size());
 		return ResponseEntity.ok().body(gruposService.findByDesc(grupos));
 
 	}
