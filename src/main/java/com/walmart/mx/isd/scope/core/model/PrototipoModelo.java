@@ -1,5 +1,7 @@
 package com.walmart.mx.isd.scope.core.model;
 
+import java.util.List;
+
 import javax.persistence.*;
 
 import lombok.Data;
@@ -8,7 +10,6 @@ import lombok.Data;
 @Table(name = "SC_PROTOTIPOS")
 @Data
 public class PrototipoModelo {
-
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -19,5 +20,8 @@ public class PrototipoModelo {
 	@Column(name = "DESC_PROTOTIPO")
 	private String descPrototipo;
 	
-	
+	///////////////////////////////////REVISAR
+	@OneToMany(mappedBy = "prototipo")
+	private List<LayoutsModel> layouts;
+
 }
