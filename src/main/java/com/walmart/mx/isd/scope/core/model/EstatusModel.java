@@ -1,33 +1,35 @@
 package com.walmart.mx.isd.scope.core.model;
 
-import java.util.List;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "SC_ESTATUS")
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class EstatusModel {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "ID_ESTATUS")
-	private long idEstatus;
+	private Long idEstatus;
 	
 	@Column(name = "DESC_ESTATUS")
-	private long descEstatus;
+	private String descEstatus;
 	
-	/////////////////////////////////////////////////////////
-	
-	@OneToMany(mappedBy = "estatus")
-	private List<LayoutsModel> layouts;
+	public EstatusModel(long idEstatus) {
+		super();
+		this.idEstatus = idEstatus;
+	}
 	
 }

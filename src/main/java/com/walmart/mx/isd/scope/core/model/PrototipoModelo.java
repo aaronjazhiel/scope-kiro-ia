@@ -1,6 +1,5 @@
 package com.walmart.mx.isd.scope.core.model;
 
-import java.util.List;
 
 import javax.persistence.*;
 
@@ -19,9 +18,5 @@ public class PrototipoModelo {
 	private long idFormato;
 	@Column(name = "DESC_PROTOTIPO")
 	private String descPrototipo;
-	
-	///////////////////////////////////REVISAR
-	@OneToMany(mappedBy = "prototipo")
-	private List<LayoutsModel> layouts;
 
 }

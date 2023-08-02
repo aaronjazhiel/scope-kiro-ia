@@ -1,5 +1,7 @@
 package com.walmart.mx.isd.scope.core.services.impl;
 
+import java.util.List;
+
 import javax.transaction.Transactional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,5 +23,10 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 		jpaLayoutRepository.save(layouts);
 		
 	}
+
+//	@Override
+//	public List<LayoutsModel> obtenerLayouts(long idFormato) {
+//		return jpaLayoutRepository.getLayouts(idFormato);
+//	}
 
 }
