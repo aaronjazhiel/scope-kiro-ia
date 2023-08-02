@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
+import com.walmart.mx.isd.scope.core.repositories.EstatusRepository;
 import com.walmart.mx.isd.scope.core.repositories.JpaLayoutRepository;
 import com.walmart.mx.isd.scope.core.services.LayoutInterfaceService;
 
@@ -24,9 +25,9 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 		
 	}
 
-//	@Override
-//	public List<LayoutsModel> obtenerLayouts(long idFormato) {
-//		return jpaLayoutRepository.getLayouts(idFormato);
-//	}
+	@Override
+	public List<LayoutsModel> obtenerLayouts(long idFormato) {
+		return jpaLayoutRepository.fetchLayoutEstatusDataInnerJoin(idFormato);
+	}
 
 }

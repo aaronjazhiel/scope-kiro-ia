@@ -8,6 +8,6 @@ public interface LayoutInterfaceService {
 
 	public void guardarLayouts(LayoutsModel layouts); 
 	
-//	public List<LayoutsModelDTO> obtenerLayouts(long idFormato);
+	public List<LayoutsModel> obtenerLayouts(long idFormato);
 	
 }

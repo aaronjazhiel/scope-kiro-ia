@@ -74,6 +74,7 @@ public class PrototipoController {
 		laymodel.setFechaCarga(ScopeUtils.obtenerFechaActualMx());
 		laymodel.setUltimaModificacion(ScopeUtils.obtenerFechaActualMx());
 		layoutInterfaceService.guardarLayouts(laymodel);
+		log.info("Se guardo correctamente el layout.");
 		return ResponseEntity.ok().body(HttpStatus.CREATED);
 	}
 }

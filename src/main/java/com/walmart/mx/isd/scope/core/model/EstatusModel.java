@@ -1,6 +1,8 @@
 package com.walmart.mx.isd.scope.core.model;
 
 
+import java.io.Serializable;
+
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -17,7 +19,12 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class EstatusModel {
+public class EstatusModel implements Serializable{
+
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = -5250425050667753218L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

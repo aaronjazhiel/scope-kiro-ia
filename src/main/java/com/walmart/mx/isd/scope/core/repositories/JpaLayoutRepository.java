@@ -4,19 +4,20 @@ import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.jpa.repository.support.JpaRepositoryImplementation;
 import org.springframework.stereotype.Repository;
 
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
 
 @Repository
-public interface JpaLayoutRepository extends JpaRepositoryImplementation<LayoutsModel, Integer> {
+public interface JpaLayoutRepository extends JpaRepository<LayoutsModel, Integer> {
 	
-//	@Query("SELECT sl.ID_LAYOUTS, sl.ID_PROTOTIPO, sl.LAYOUT_CAD, sl.LAYOUT_PDF, "
-//			+ "sl.FECHA_CARGA, se.DESC_ESTATUS, sl.ULTIMA_MODIFICACION, sl.COMENTARIOS "
-//			+ "FROM SC_LAYOUTS sl  "
-//			+ "JOIN FECTH SC_ESTATUS se ON se.ID_ESTATUS = sl.ID_ESTATUS  "
-//			+ "WHERE sL.ID_PROTOTIPO = 0")
-//	public List<LayoutsModelDTO> getLayouts(long idFormato);
+	@Query(value ="SELECT sl.ID_LAYOUTS, sl.ID_PROTOTIPO, sl.LAYOUT_CAD, sl.LAYOUT_PDF,"
+			+ "sl.FECHA_CARGA, sl.ID_ESTATUS, sl.ULTIMA_MODIFICACION, sl.COMENTARIOS, se.DESC_ESTATUS "
+			+ "FROM SC_LAYOUTS sl "
+			+ "INNER JOIN  SC_PROTOTIPOS sp ON sl.ID_PROTOTIPO = sp.ID_PROTOTIPO "
+			+ "INNER JOIN SC_FORMATOS_NEGOCIO sfn ON sfn.ID_FORMATO = sp.ID_FORMATO "
+			+ "INNER JOIN SC_ESTATUS se ON se.ID_ESTATUS = sl.ID_ESTATUS "
+			+ "WHERE sfn.ID_FORMATO = ?1", nativeQuery = true)
+	public List<LayoutsModel> fetchLayoutEstatusDataInnerJoin(long idFormato);
 
 }
