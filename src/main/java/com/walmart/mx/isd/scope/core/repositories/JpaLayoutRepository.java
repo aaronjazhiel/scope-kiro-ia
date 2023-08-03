@@ -19,5 +19,13 @@ public interface JpaLayoutRepository extends JpaRepository<LayoutsModel, Integer
 			+ "INNER JOIN SC_ESTATUS se ON se.ID_ESTATUS = sl.ID_ESTATUS "
 			+ "WHERE sfn.ID_FORMATO = ?1", nativeQuery = true)
 	public List<LayoutsModel> fetchLayoutEstatusDataInnerJoin(long idFormato);
-
+	
+	@Query(value ="SELECT sl.ID_LAYOUTS, sl.ID_PROTOTIPO, sl.LAYOUT_CAD, sl.LAYOUT_PDF,"
+			+ "sl.FECHA_CARGA, sl.ID_ESTATUS, sl.ULTIMA_MODIFICACION, sl.COMENTARIOS,  '0' DESC_ESTATUS "
+			+ "FROM SC_LAYOUTS sl "
+			+ "WHERE sl.ID_LAYOUTS = ?1", nativeQuery = true)
+	public LayoutsModel findByIdLayout(long idLayout);
 }
+
+
+

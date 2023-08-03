@@ -9,5 +9,7 @@ public interface LayoutInterfaceService {
 	public void guardarLayouts(LayoutsModel layouts); 
 	
 	public List<LayoutsModel> obtenerLayouts(long idFormato);
+	public LayoutsModel getLayout(Integer idLayout);
+	public LayoutsModel updateLayout(LayoutsModel layoutsModel);
 	
 }
