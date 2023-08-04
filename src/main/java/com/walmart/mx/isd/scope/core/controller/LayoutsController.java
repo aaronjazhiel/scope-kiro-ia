@@ -59,26 +59,31 @@ public class LayoutsController {
 		return ResponseEntity.ok().body(HttpStatus.OK);
 	}
 	
-	@PostMapping(value = "/guardar/prototipos/descripcion", produces = MediaType.APPLICATION_JSON_VALUE, consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.MULTIPART_FORM_DATA_VALUE})
+	@PostMapping(value = "/guardar/prototipos/descripcion", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE},  produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<HttpStatus> upload(RequestLayout request) {
 		log.info("MS para guardar layouts correspondientes: "+request);
 		LayoutsModel laymodel = new LayoutsModel(); 
 		laymodel.setIdPrototipo(Integer.valueOf( request.getPrototipo()));
 		log.info(request.getPrototipo());
-		request.getDescripcion().forEach(v -> {
-			log.info(v.getOriginalFilename());
-			if(v.getOriginalFilename().contains(".cad") ){
-				laymodel.setLayoutCad(v.getOriginalFilename());
-			} if (v.getOriginalFilename().contains(".pdf") ) {
-				laymodel.setLayoutPdf(v.getOriginalFilename());
-			}
-			
-		});
-		laymodel.setIdEstatus(estatusService.findByIdEstatus(0L).get());
-		laymodel.setFechaCarga(ScopeUtils.obtenerFechaActualMx());
-		laymodel.setUltimaModificacion(ScopeUtils.obtenerFechaActualMx());
-		layoutInterfaceService.guardarLayouts(laymodel);
-		log.info("Se guardo correctamente el layout.");
+		try {
+			request.getDescripcion().forEach(v -> {
+				log.info(v.getOriginalFilename());
+				if(v.getOriginalFilename().contains(".cad") ){
+					laymodel.setLayoutCad(v.getOriginalFilename());
+				} if (v.getOriginalFilename().contains(".pdf") ) {
+					laymodel.setLayoutPdf(v.getOriginalFilename());
+				}
+				
+			});
+			laymodel.setIdEstatus(estatusService.findByIdEstatus(0L).get());
+			laymodel.setFechaCarga(ScopeUtils.obtenerFechaActualMx());
+			laymodel.setUltimaModificacion(ScopeUtils.obtenerFechaActualMx());
+			layoutInterfaceService.guardarLayouts(laymodel);
+			log.info("Se guardo correctamente el layout.");
+		} catch (NullPointerException e) {
+			return ResponseEntity.badRequest().body(HttpStatus.BAD_REQUEST);
+		}
+		
 		return ResponseEntity.ok().body(HttpStatus.CREATED);
 	}
 
