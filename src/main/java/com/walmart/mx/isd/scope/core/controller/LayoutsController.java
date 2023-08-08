@@ -66,12 +66,14 @@ public class LayoutsController {
 		laymodel.setIdPrototipo(Integer.valueOf( request.getPrototipo()));
 		log.info(request.getPrototipo());
 		try {
-			request.getDescripcion().forEach(v -> {
-				log.info(v.getOriginalFilename());
-				if(v.getOriginalFilename().contains(".cad") ){
-					laymodel.setLayoutCad(v.getOriginalFilename());
-				} if (v.getOriginalFilename().contains(".pdf") ) {
-					laymodel.setLayoutPdf(v.getOriginalFilename());
+			request.getDescripcion().forEach(prototipo -> {
+				log.info(prototipo.getOriginalFilename());
+				if(prototipo.getOriginalFilename().contains(".cad") ){
+					laymodel.setLayoutCad(prototipo.getOriginalFilename());
+					layoutInterfaceService.blobPrototipos(prototipo);
+				} if (prototipo.getOriginalFilename().contains(".pdf") ) {
+					laymodel.setLayoutPdf(prototipo.getOriginalFilename());
+					layoutInterfaceService.blobPrototipos(prototipo);
 				}
 				
 			});
