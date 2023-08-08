@@ -54,7 +54,7 @@ public class LayoutsModel implements Serializable {
 	private Date fechaCarga;
 	
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "ID_ESTATUS", referencedColumnName = "ID_ESTATUS" )
+	@JoinColumn(name = "ID_ESTATUS", referencedColumnName = "ID_ESTATUS")
 	@JsonBackReference
 	private EstatusModel idEstatus;
 	

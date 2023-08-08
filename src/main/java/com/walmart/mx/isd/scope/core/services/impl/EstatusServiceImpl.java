@@ -1,5 +1,6 @@
 package com.walmart.mx.isd.scope.core.services.impl;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +19,11 @@ public class EstatusServiceImpl implements EstatusService{
 	@Override
 	public Optional<EstatusModel> findByIdEstatus(Long idEstatus) {
 		return estatusRepository.findById(idEstatus);
+	}
+
+	@Override
+	public List<EstatusModel> findByIdEstatusAprobadores(List<Long> idList) {
+		return estatusRepository.findByIdEstatusAprobadores(idList);
 	}
 
 }

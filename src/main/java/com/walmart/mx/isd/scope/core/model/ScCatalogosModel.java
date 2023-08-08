@@ -11,6 +11,8 @@ import javax.persistence.Table;
 
 import org.springframework.lang.Nullable;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+
 import lombok.Data;
 
 @Entity
@@ -21,7 +23,7 @@ public class ScCatalogosModel {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "ID_CATALOGO")
-	private long idCatalogo;	
+	private Long idCatalogo;	
 	
 	@Column(name = "ID_PROTOTIPO")
 	private long idPrototipo;
@@ -58,6 +60,7 @@ public class ScCatalogosModel {
 	
 	@Nullable
 	@Column(name = "ULTIMA_MODIFICACION")
+	@JsonFormat(pattern = "dd/MM/YYYY - hh:mm:ss")
 	private Date ultimaModificacion;
 
 }

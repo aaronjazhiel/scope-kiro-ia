@@ -2,10 +2,10 @@ package com.walmart.mx.isd.scope.core.services.impl;
 
 import java.util.List;
 
-import javax.transaction.Transactional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.walmart.mx.isd.scope.core.model.ScCatalogosModel;
 import com.walmart.mx.isd.scope.core.repositories.CatalogosRepository;
@@ -27,6 +27,12 @@ public class CatalogosServiceImpl implements CatalogosService{
 	@Override
 	public List<ScCatalogosModel> findByIdPrototipo(Long idPrototipo) {
 		return catalogosRepository.findByIdPrototipo(idPrototipo);
+	}
+	
+	@Transactional
+	@Override
+	public ScCatalogosModel guardarCatalogo(ScCatalogosModel scCatalogosModels) {
+		return catalogosRepository.save(scCatalogosModels);
 	}
 	
 }

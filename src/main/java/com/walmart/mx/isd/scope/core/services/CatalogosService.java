@@ -7,7 +7,7 @@ import com.walmart.mx.isd.scope.core.model.ScCatalogosModel;
 public interface CatalogosService {
 	
 	public List<ScCatalogosModel> guardarCatalogo(List<ScCatalogosModel> scCatalogosModels);
-	
+	public ScCatalogosModel guardarCatalogo(ScCatalogosModel scCatalogosModels);
 	public List<ScCatalogosModel> findByIdPrototipo(Long idPrototipo);
 
 }
