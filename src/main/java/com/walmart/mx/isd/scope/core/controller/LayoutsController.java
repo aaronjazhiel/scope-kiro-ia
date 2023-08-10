@@ -39,7 +39,13 @@ public class LayoutsController {
 	@GetMapping(path = "/obtener/layouts/estatus/{idFormato}", produces = MediaType.APPLICATION_JSON_VALUE)
 	public  ResponseEntity<List<LayoutsModel>> getLayoutsEstatus(@PathVariable("idFormato") long idFormato) {
 		log.info("MS para buscar layouts correspondientes al id de formato: "+idFormato);
-		return ResponseEntity.ok().body(layoutInterfaceService.obtenerLayouts(idFormato));
+		List<LayoutsModel> layouts = layoutInterfaceService.obtenerLayouts(idFormato);
+		layouts.forEach(v -> {
+			if (v.getTipoSolicitud().equals("SCOPE")) {
+				v.setDescEstatus(layoutInterfaceService.findEstatusSolicitud(v.getIdLayouts()));
+			}
+		});
+		return ResponseEntity.ok().body(layouts);
 	}
 	
 	@GetMapping(path = "/obtener/layout/{idLayout}", produces = MediaType.APPLICATION_JSON_VALUE)

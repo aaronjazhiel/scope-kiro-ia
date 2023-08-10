@@ -12,7 +12,9 @@ import com.walmart.mx.isd.scope.core.model.LayoutsModel;
 public interface JpaLayoutRepository extends JpaRepository<LayoutsModel, Integer> {
 	
 	@Query(value ="SELECT sl.ID_LAYOUTS, sl.ID_PROTOTIPO, sl.LAYOUT_CAD, sl.LAYOUT_PDF,"
-			+ "sl.FECHA_CARGA, sl.ID_ESTATUS, sl.ULTIMA_MODIFICACION, sl.COMENTARIOS, se.DESC_ESTATUS "
+			+ "sl.FECHA_CARGA, sl.ID_ESTATUS, sl.ULTIMA_MODIFICACION, sl.COMENTARIOS, se.DESC_ESTATUS, "
+			+ "  CASE WHEN sl.ID_ESTATUS NOT IN (0) THEN "
+			+ "	 'SCOPE' ELSE 'LAYOUT' END AS TIPO_SOLICITUD "
 			+ "FROM SC_LAYOUTS sl "
 			+ "INNER JOIN  SC_PROTOTIPOS sp ON sl.ID_PROTOTIPO = sp.ID_PROTOTIPO "
 			+ "INNER JOIN SC_FORMATOS_NEGOCIO sfn ON sfn.ID_FORMATO = sp.ID_FORMATO "
@@ -25,6 +27,12 @@ public interface JpaLayoutRepository extends JpaRepository<LayoutsModel, Integer
 			+ "FROM SC_LAYOUTS sl "
 			+ "WHERE sl.ID_LAYOUTS = ?1", nativeQuery = true)
 	public LayoutsModel findByIdLayout(long idLayout);
+	
+	@Query(value ="SELECT DISTINCT se.DESC_ESTATUS  FROM SC_ORDERS_LAYOUTS_CATALOGS solc "
+			+ "INNER JOIN SC_LAYOUTS sl ON sl.ID_LAYOUTS = solc.ID_LAYOUTS "
+			+ "INNER JOIN SC_ESTATUS se ON se.ID_ESTATUS = solc.ID_ESTATUS "
+			+ "WHERE sl.ID_LAYOUTS = ?1", nativeQuery = true)
+	public String findEstatusSolicitud(long idLayout);
 }
 
 

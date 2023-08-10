@@ -76,4 +76,9 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 			log.error("Error al cargar el archivo: "+prototipos.getOriginalFilename() + " :"+e);
 		}
 	}
+
+	@Override
+	public String findEstatusSolicitud(long idLayout) {
+		return jpaLayoutRepository.findEstatusSolicitud(idLayout);
+	}
 }

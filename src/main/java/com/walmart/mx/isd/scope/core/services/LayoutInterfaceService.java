@@ -15,5 +15,6 @@ public interface LayoutInterfaceService {
 	public List<LayoutsModel> obtenerLayouts(long idFormato);
 	public LayoutsModel getLayout(Integer idLayout);
 	public LayoutsModel updateLayout(LayoutsModel layoutsModel);
+	public String findEstatusSolicitud(long idLayout);
 	
 }
