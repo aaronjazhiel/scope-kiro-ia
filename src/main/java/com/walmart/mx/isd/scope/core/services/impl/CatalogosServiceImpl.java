@@ -34,5 +34,10 @@ public class CatalogosServiceImpl implements CatalogosService{
 	public ScCatalogosModel guardarCatalogo(ScCatalogosModel scCatalogosModels) {
 		return catalogosRepository.save(scCatalogosModels);
 	}
+
+	@Override
+	public List<ScCatalogosModel> findOrderCatalogs(Long idLayout) {
+		return catalogosRepository.findOrderCatalogs(idLayout);
+	}
 	
 }

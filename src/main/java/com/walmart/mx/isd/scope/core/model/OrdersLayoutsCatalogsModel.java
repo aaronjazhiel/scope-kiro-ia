@@ -53,5 +53,8 @@ public class OrdersLayoutsCatalogsModel implements Serializable{
 	
 	@Column(name = "FLUJO_APROBACION")
 	private String flujoAprobacion;
+	
+	@Column(name = "ESTADO_APROBACION")
+	private String estadoAprobacion;
 
 }
