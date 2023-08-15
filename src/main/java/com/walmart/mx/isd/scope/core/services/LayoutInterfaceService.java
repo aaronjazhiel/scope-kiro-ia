@@ -1,5 +1,7 @@
 package com.walmart.mx.isd.scope.core.services;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.util.List;
 
 import org.springframework.web.multipart.MultipartFile;
@@ -16,5 +18,6 @@ public interface LayoutInterfaceService {
 	public LayoutsModel getLayout(Integer idLayout);
 	public LayoutsModel updateLayout(LayoutsModel layoutsModel);
 	public String findEstatusSolicitud(long idLayout);
+	public ByteArrayInputStream descargarFicha(String nombre) throws IOException;
 	
 }

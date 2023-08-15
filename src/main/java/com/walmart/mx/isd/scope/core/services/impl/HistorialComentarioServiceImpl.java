@@ -20,4 +20,9 @@ public class HistorialComentarioServiceImpl implements historialComentarioServic
 		return historialComentarioRepository.save(scHistorialComentario);
 	}
 
+	@Override
+	public List<ScHistorialComentario> findByOrderWithComments(Long idOrder) {
+		return historialComentarioRepository.findByIdOrder(idOrder);
+	}
+
 }

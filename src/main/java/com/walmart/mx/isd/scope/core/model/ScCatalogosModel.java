@@ -62,5 +62,7 @@ public class ScCatalogosModel {
 	@Column(name = "ULTIMA_MODIFICACION")
 	@JsonFormat(pattern = "dd/MM/YYYY - hh:mm:ss")
 	private Date ultimaModificacion;
-
+	
+	@Column(name = "ID_ORDER", insertable = false, updatable = false)
+	private long idOrder;
 }
