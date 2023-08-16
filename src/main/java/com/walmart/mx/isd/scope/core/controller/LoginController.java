@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.view.RedirectView;
 
 import com.walmart.mx.isd.scope.core.dto.UserInfoResponse;
+import com.walmart.mx.isd.scope.core.model.EstatusModel;
 import com.walmart.mx.isd.scope.core.model.GruposNegociosFormatosModel;
 import com.walmart.mx.isd.scope.core.services.GruposService;
 
@@ -77,4 +78,12 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 		return ResponseEntity.ok().body(gruposService.findByDesc(grupos));
 
 	}
+	
+//	@GetMapping(value = "/api/perfilamiento/aprobadores", produces = MediaType.APPLICATION_JSON_VALUE)
+//	public ResponseEntity<List<EstatusModel>> getPerfilAprobadores(@RequestParam (name = "grupo") String grupo) {
+//		
+//		log.info("Buscara los formatos del grupo: "+gruposService.findByDesc(grupos).size());
+//		return ResponseEntity.ok().body(gruposService.findByDesc(grupos));
+//
+//	}
 }

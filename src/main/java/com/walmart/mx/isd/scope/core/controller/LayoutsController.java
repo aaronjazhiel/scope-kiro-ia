@@ -49,9 +49,7 @@ public class LayoutsController {
 		log.info("MS para buscar layouts correspondientes al id de formato: "+idFormato);
 		List<LayoutsModel> layouts = layoutInterfaceService.obtenerLayouts(idFormato);
 		layouts.forEach(v -> {
-			if (v.getTipoSolicitud().equals("SCOPE")) {
-				v.setDescEstatus(layoutInterfaceService.findEstatusSolicitud(v.getIdLayouts()));
-			}
+				v.setDescEstatus(estatusService.findByIdEstatus(v.getIdEstatus().getIdEstatus()).get().getDescEstatus());
 		});
 		return ResponseEntity.ok().body(layouts);
 	}
