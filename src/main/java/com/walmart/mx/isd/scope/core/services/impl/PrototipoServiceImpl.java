@@ -11,7 +11,7 @@ import com.walmart.mx.isd.scope.core.repositories.PrototipoRepository;
 import com.walmart.mx.isd.scope.core.services.PrototipoService;
 
 @Service
-public class PrototipoServiceImpl implements PrototipoService { 
+public class PrototipoServiceImpl implements PrototipoService {
 
 	@Autowired
 	PrototipoRepository prototipoRepository;
@@ -21,10 +21,4 @@ public class PrototipoServiceImpl implements PrototipoService {
 		return prototipoRepository.findByIdFormato(idFormato);
 	}
 
-	@Override
-	public PrototipoModelo getJson(String prototipo, List<MultipartFile> descripcion) {
-		PrototipoModelo prototipoJson = new PrototipoModelo();
-		return prototipoJson;
-	}
-	
 }

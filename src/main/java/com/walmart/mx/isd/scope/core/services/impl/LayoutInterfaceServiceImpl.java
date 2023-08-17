@@ -34,12 +34,12 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 
 	@Autowired
 	JpaLayoutRepository jpaLayoutRepository;
-	
+
 	@Override
 	@Transactional
 	public void guardarLayouts(LayoutsModel layouts) {
 		jpaLayoutRepository.save(layouts);
-		
+
 	}
 
 	@Override
@@ -56,8 +56,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 	public LayoutsModel updateLayout(LayoutsModel layoutsModel) {
 		return jpaLayoutRepository.save(layoutsModel);
 	}
-	
-	
+
 	@Override
 	public void blobPrototipos(MultipartFile prototipos) {
 		String storageConnectionAzure = connectionString;
@@ -73,7 +72,12 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 			blobprototipos.upload(prototipos.getInputStream(), prototipos.getSize());
 
 		} catch (Exception e) {
-			log.error("Error al cargar el archivo: "+prototipos.getOriginalFilename() + " :"+e);
+			log.error("Error al cargar el archivo: " + prototipos.getOriginalFilename() + " :" + e);
 		}
+	}
+
+	@Override
+	public List<LayoutsModel> LayoutsEstatusAprobaciones() {
+		return jpaLayoutRepository.LayoutsEstatusAprobaciones();
 	}
 }
