@@ -141,4 +141,10 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 
 		return byteArrayInputStream;
 	}
+	
+	@Override
+	public List<LayoutsModel> getSolicitudesAprobadores() {
+		return jpaLayoutRepository.getSolicitudesAprobadores();
+	}
+	
 }
