@@ -20,4 +20,8 @@ public interface EstatusRepository extends JpaRepository<EstatusModel, Long>{
 	@Transactional(readOnly = true)
 	@Query(value = "SELECT * FROM SC_ESTATUS WHERE ID_ESTATUS IN (?1)", nativeQuery = true)
 	List<EstatusModel> findByIdEstatusAprobadores(List<Long> idEstatus);
+	
+	@Transactional(readOnly = true)
+	@Query(value = "SELECT DESC_ESTATUS FROM SC_ESTATUS WHERE ID_ESTATUS IN (?1)", nativeQuery = true)
+	List<String> findByIdEstadoForOrder(List<Long> idEstatus);
 }

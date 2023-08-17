@@ -26,4 +26,9 @@ public class EstatusServiceImpl implements EstatusService{
 		return estatusRepository.findByIdEstatusAprobadores(idList);
 	}
 
+	@Override
+	public List<String> findByIdEstadoForOrder(List<Long> list) {
+		return estatusRepository.findByIdEstadoForOrder(list);
+	}
+
 }

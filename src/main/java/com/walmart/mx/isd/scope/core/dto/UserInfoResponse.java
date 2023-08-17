@@ -3,31 +3,43 @@ package com.walmart.mx.isd.scope.core.dto;
 import java.io.Serializable;
 import java.util.List;
 
-import com.walmart.mx.isd.scope.core.model.GruposNegociosFormatosModel;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
 
-import lombok.Data;
+import com.fasterxml.jackson.annotation.JsonInclude;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 
-public @Data class UserInfoResponse implements Serializable{
+@Builder
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@JsonInclude(JsonInclude.Include.NON_DEFAULT)
+public class UserInfoResponse implements Serializable {
 
-	/**
-	 * 
-	 */
-	private static final long serialVersionUID = 8122194171916869678L;
-	
-	private String nombre;
-	private List<String> grupoAD;
-	private boolean usuarioValido;
-	private List<GruposNegociosFormatosModel> formatosModel;
-	
-	
-	public UserInfoResponse (){}
-	
-	public UserInfoResponse (String nombre, List<String> grupoAD, boolean usuarioValido, List<GruposNegociosFormatosModel> formatosModel){
-		super();
-		this.nombre = nombre;
-		this.grupoAD = grupoAD;
-		this.usuarioValido = usuarioValido;
-		this.formatosModel = formatosModel;
-	}
+  private static final long serialVersionUID = -5362563344130714731L;
+  
+  private List<String> grupo;
+
+  private String username;
+
+  private String email;
+
+  private String rol;
+
+  private String rolKey;
+
+  private String session;
+
+
+    @Override
+    public String toString() {
+        return ToStringBuilder.reflectionToString(this, ToStringStyle.JSON_STYLE);
+    }
 }

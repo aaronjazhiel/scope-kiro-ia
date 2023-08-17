@@ -8,4 +8,5 @@ import com.walmart.mx.isd.scope.core.model.EstatusModel;
 public interface EstatusService {
 	public Optional<EstatusModel> findByIdEstatus(Long idEstatus);
 	public List<EstatusModel> findByIdEstatusAprobadores(List<Long> list);
+	public List<String> findByIdEstadoForOrder(List<Long> list);
 }

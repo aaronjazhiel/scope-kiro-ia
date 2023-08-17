@@ -68,4 +68,8 @@ public class LayoutsModel implements Serializable {
 	
 	@Column(name = "DESC_ESTATUS", insertable = false, updatable = false)
 	private String descEstatus;
+	
+	@Column(name = "TIPO_SOLICITUD", insertable = false, updatable = false)
+	private String tipoSolicitud;
+	
 }

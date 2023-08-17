@@ -1,12 +1,19 @@
 package com.walmart.mx.isd.scope.core.controller;
 
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.util.List;
 
+import javax.servlet.http.HttpServletResponse;
+
+import org.apache.commons.io.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,6 +27,7 @@ import com.walmart.mx.isd.scope.core.dto.RequestLayout;
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
 import com.walmart.mx.isd.scope.core.services.EstatusService;
 import com.walmart.mx.isd.scope.core.services.LayoutInterfaceService;
+import com.walmart.mx.isd.scope.core.utils.Constantes;
 import com.walmart.mx.isd.scope.core.utils.ScopeUtils;
 
 import lombok.extern.slf4j.Slf4j;
@@ -39,7 +47,11 @@ public class LayoutsController {
 	@GetMapping(path = "/obtener/layouts/estatus/{idFormato}", produces = MediaType.APPLICATION_JSON_VALUE)
 	public  ResponseEntity<List<LayoutsModel>> getLayoutsEstatus(@PathVariable("idFormato") long idFormato) {
 		log.info("MS para buscar layouts correspondientes al id de formato: "+idFormato);
-		return ResponseEntity.ok().body(layoutInterfaceService.obtenerLayouts(idFormato));
+		List<LayoutsModel> layouts = layoutInterfaceService.obtenerLayouts(idFormato);
+		layouts.forEach(v -> {
+				v.setDescEstatus(estatusService.findByIdEstatus(v.getIdEstatus().getIdEstatus()).get().getDescEstatus());
+		});
+		return ResponseEntity.ok().body(layouts);
 	}
 	
 	@GetMapping(path = "/obtener/layout/{idLayout}", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -87,6 +99,31 @@ public class LayoutsController {
 		}
 		
 		return ResponseEntity.ok().body(HttpStatus.CREATED);
+	}
+	
+	@GetMapping("/descargarArchivo/{nombre}")
+	public ResponseEntity<ByteArrayResource> descargarReporte(@PathVariable(name = "nombre") String nombre,
+			HttpServletResponse response, Model model) throws IOException {
+
+		log.info("-::Archivo a descargar: " + nombre);
+		byte[] bytes = null;
+		ByteArrayResource byteArrayResource = null;
+		try {
+			ByteArrayInputStream data = layoutInterfaceService.descargarFicha(nombre);
+			bytes = IOUtils.toByteArray(data);
+			byteArrayResource = new ByteArrayResource(bytes);
+		} catch (Exception e) {
+			log.error("ErrorExcepcion: ocurrio un error al descargar la ficha. " + e);
+			model.addAttribute("error", true);
+			model.addAttribute("message", "Ocurrio un error al intentar descargar la ficha.");
+
+		}
+
+		return ResponseEntity.ok().contentLength(bytes.length).header(Constantes.APPLICATION_STREAM)
+				.header(Constantes.CONTENT_DISPOSITION,
+						"attachment; filename=" + nombre)
+				.body(byteArrayResource);
+
 	}
 
 }
