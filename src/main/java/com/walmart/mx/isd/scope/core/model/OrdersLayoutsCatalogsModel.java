@@ -12,7 +12,6 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
-
 import com.fasterxml.jackson.annotation.JsonBackReference;
 
 import lombok.AllArgsConstructor;
@@ -24,8 +23,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class OrdersLayoutsCatalogsModel implements Serializable{
-	
+public class OrdersLayoutsCatalogsModel implements Serializable {
 
 	/**
 	 * 
@@ -36,21 +34,21 @@ public class OrdersLayoutsCatalogsModel implements Serializable{
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "ID_ORDER")
 	private Long idOrder;
-	
+
 	@Column(name = "ID_LAYOUTS")
 	private Long idLayouts;
-	
+
 	@Column(name = "ID_CATALOGO")
 	private Long idCatalogo;
-	
+
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "ID_ESTATUS", referencedColumnName = "ID_ESTATUS")
 	@JsonBackReference
 	private EstatusModel idEstatus;
-	
+
 	@Column(name = "CANTIDAD_DISPOSITIVOS")
 	private String cantidadDispositivos;
-	
+
 	@Column(name = "FLUJO_APROBACION")
 	private String flujoAprobacion;
 	

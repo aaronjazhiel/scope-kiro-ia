@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
 
@@ -46,7 +47,21 @@ public interface JpaLayoutRepository extends JpaRepository<LayoutsModel, Integer
 			+ "INNER JOIN SC_ESTATUS se ON se.ID_ESTATUS = solc.ID_ESTATUS "
 			+ "WHERE sl.ID_LAYOUTS = ?1", nativeQuery = true)
 	public String findEstatusSolicitud(long idLayout);
+
+	@Query(value = "SELECT DISTINCT  sl.ID_LAYOUTS, sl.ID_PROTOTIPO, sl.LAYOUT_CAD, sl.LAYOUT_PDF , " + //
+			"sl.FECHA_CARGA, sl.ULTIMA_MODIFICACION, '' COMENTARIOS, solc.ID_ESTATUS, " + //
+			" 'SCOPE'  " + //
+			"AS TIPO_SOLICITUD, se.DESC_ESTATUS  " + //
+			"FROM SC_LAYOUTS sl  " + //
+			"INNER JOIN SC_ORDERS_LAYOUTS_CATALOGS solc  " + //
+			"ON solc.ID_LAYOUTS = sl.ID_LAYOUTS " + //
+			"INNER JOIN  SC_PROTOTIPOS sp  " + //
+			"ON sl.ID_PROTOTIPO = sp.ID_PROTOTIPO " + //
+			"INNER JOIN SC_FORMATOS_NEGOCIO sfn  " + //
+			"ON sfn.ID_FORMATO = sp.ID_FORMATO " + //
+			"INNER JOIN SC_ESTATUS se  " + //
+			"ON solc.ID_ESTATUS = se.ID_ESTATUS " + //
+			"WHERE solc.ID_ESTATUS = 0", nativeQuery = true)
+	public List<LayoutsModel> LayoutsEstatusAprobaciones();
+
 }
-
-
-

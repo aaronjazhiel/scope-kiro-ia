@@ -43,12 +43,12 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 
 	@Autowired
 	JpaLayoutRepository jpaLayoutRepository;
-	
+
 	@Override
 	@Transactional
 	public void guardarLayouts(LayoutsModel layouts) {
 		jpaLayoutRepository.save(layouts);
-		
+
 	}
 
 	@Override
@@ -145,6 +145,11 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 	@Override
 	public List<LayoutsModel> getSolicitudesAprobadores() {
 		return jpaLayoutRepository.getSolicitudesAprobadores();
+	}
+	
+	@Override
+	public List<LayoutsModel> LayoutsEstatusAprobaciones() {
+		return jpaLayoutRepository.LayoutsEstatusAprobaciones();
 	}
 	
 }

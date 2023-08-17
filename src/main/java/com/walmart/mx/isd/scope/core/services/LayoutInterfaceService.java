@@ -20,5 +20,7 @@ public interface LayoutInterfaceService {
 	public String findEstatusSolicitud(long idLayout);
 	public ByteArrayInputStream descargarFicha(String nombre) throws IOException;
 	public List<LayoutsModel> getSolicitudesAprobadores();
-	
+
+	public List<LayoutsModel> LayoutsEstatusAprobaciones();
+
 }

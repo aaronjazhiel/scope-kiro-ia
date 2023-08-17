@@ -8,4 +8,5 @@ public @Data class OrderDTO {
 		private Long idEstatus;
 		private String comentario;
 		private String usuario;
+		private String grupo;
 }
