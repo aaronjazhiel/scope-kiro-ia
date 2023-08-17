@@ -65,8 +65,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 	public LayoutsModel updateLayout(LayoutsModel layoutsModel) {
 		return jpaLayoutRepository.save(layoutsModel);
 	}
-	
-	
+
 	@Override
 	public void blobPrototipos(MultipartFile prototipos) {
 		String storageConnectionAzure = connectionString;
@@ -82,11 +81,11 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 			blobprototipos.upload(prototipos.getInputStream(), prototipos.getSize());
 
 		} catch (Exception e) {
-			log.error("Error al cargar el archivo: "+prototipos.getOriginalFilename() + " :"+e);
+			log.error("Error al cargar el archivo: " + prototipos.getOriginalFilename() + " :" + e);
 		}
 	}
 
-	@Override
+
 	public String findEstatusSolicitud(long idLayout) {
 		return jpaLayoutRepository.findEstatusSolicitud(idLayout);
 	}
@@ -151,5 +150,5 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 	public List<LayoutsModel> LayoutsEstatusAprobaciones() {
 		return jpaLayoutRepository.LayoutsEstatusAprobaciones();
 	}
-	
+
 }
