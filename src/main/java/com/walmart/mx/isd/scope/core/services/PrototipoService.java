@@ -9,10 +9,5 @@ import com.walmart.mx.isd.scope.core.model.PrototipoModelo;
 public interface PrototipoService {
 
 	public List<PrototipoModelo> getPrototipos(long idFormato);
-	public PrototipoModelo getJson(String prototipo, List<MultipartFile> descripcion);
-	
-	
-	
-	
-		
+
 }

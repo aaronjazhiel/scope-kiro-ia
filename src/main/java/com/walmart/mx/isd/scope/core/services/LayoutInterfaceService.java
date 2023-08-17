@@ -13,7 +13,11 @@ public interface LayoutInterfaceService {
 	public void blobPrototipos(MultipartFile prototipos);
 
 	public List<LayoutsModel> obtenerLayouts(long idFormato);
+
 	public LayoutsModel getLayout(Integer idLayout);
+
 	public LayoutsModel updateLayout(LayoutsModel layoutsModel);
-	
+
+	public List<LayoutsModel> LayoutsEstatusAprobaciones();
+
 }
