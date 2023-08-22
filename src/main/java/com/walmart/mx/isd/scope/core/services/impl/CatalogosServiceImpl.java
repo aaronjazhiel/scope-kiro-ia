@@ -39,5 +39,20 @@ public class CatalogosServiceImpl implements CatalogosService{
 	public List<ScCatalogosModel> findOrderCatalogs(Long idLayout) {
 		return catalogosRepository.findOrderCatalogs(idLayout);
 	}
+
+	@Override
+	public List<ScCatalogosModel> findOrderCatalogsPlataformas(Long idLayout) {
+		return catalogosRepository.findOrderCatalogsPlataformas(idLayout);
+	}
+
+	@Override
+	public List<ScCatalogosModel> findOrderCatalogsGuiasMecanicas(Long idLayout) {
+		return catalogosRepository.findOrderCatalogsGuiasMecanicas(idLayout);
+	}
+
+	@Override
+	public List<ScCatalogosModel> findOrderCatalogsTelecomunicaciones(Long idLayout) {
+		return catalogosRepository.findOrderCatalogsTelecomunaciones(idLayout);
+	}
 	
 }

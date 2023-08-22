@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.walmart.mx.isd.scope.core.dto.CatalogosDTO;
 import com.walmart.mx.isd.scope.core.dto.HistorialComentariosDTO;
 import com.walmart.mx.isd.scope.core.dto.LayoutDTO;
+import com.walmart.mx.isd.scope.core.dto.OrderCatalogDTO;
 import com.walmart.mx.isd.scope.core.dto.OrderDTO;
 import com.walmart.mx.isd.scope.core.dto.OrderFullDTO;
 import com.walmart.mx.isd.scope.core.dto.OrdersLayoutsDTO;
@@ -91,12 +92,26 @@ public class CatalogosController {
 	}
 	
 	
-	@GetMapping(path = "/obtener/orden/catalogo/{idLayout}", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<OrderFullDTO> getOrdenCatalogo(@PathVariable(name = "idLayout") Long idLayout) {
-		log.info("MS para buscar la orden del catalogo del layout : " + idLayout);
+	@PostMapping(path = "/obtener/orden/catalogo", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<OrderFullDTO> getOrdenCatalogo(@RequestBody OrderCatalogDTO catalogDTO) {
+		log.info("MS para buscar la orden del catalogo del layout : " + catalogDTO.getIdLayout());
 		OrderFullDTO orderFullDTO = new OrderFullDTO();
+		List<ScCatalogosModel> catalogosModels = new ArrayList<ScCatalogosModel>();
+		
+		if (catalogDTO.getGrupo().contains("APROBADOR")) {
+			if (catalogDTO.getGrupo().contains("PROTOTIPOS")) {
+				catalogosModels = catalogosService.findOrderCatalogs(catalogDTO.getIdLayout());
+			}else if (catalogDTO.getGrupo().contains("PLATAFORMAS")) {
+				catalogosModels = catalogosService.findOrderCatalogsPlataformas(catalogDTO.getIdLayout());
+			}else if (catalogDTO.getGrupo().contains("GUIAS")) {
+				catalogosModels = catalogosService.findOrderCatalogsGuiasMecanicas(catalogDTO.getIdLayout());
+			}else if (catalogDTO.getGrupo().contains("TELECOMUNICACIONES")) {
+				catalogosModels = catalogosService.findOrderCatalogsTelecomunicaciones(catalogDTO.getIdLayout());
+			}
+		}else {
+			catalogosModels = catalogosService.findOrderCatalogs(catalogDTO.getIdLayout());
+		}
 
-		List<ScCatalogosModel> catalogosModels = catalogosService.findOrderCatalogs(idLayout);
 		OrdersLayoutsCatalogsModel ordersLayoutsCatalogsModel = ordersLayoutsCatalogsService
 				.findById(catalogosModels.get(0).getIdOrder());
 		List<ScHistorialComentario> comentarios = historialComentarioService
@@ -124,6 +139,7 @@ public class CatalogosController {
 				orderFullDTO.setAprobados(estatusService.findByIdEstadoForOrder(listAprobacion));
 			}
 			
+		}
 			List<CatalogosDTO> listC = new ArrayList<CatalogosDTO>();
 			catalogosModels.forEach(v ->{
 				listC.add(new CatalogosDTO(v));
@@ -137,8 +153,6 @@ public class CatalogosController {
 			});
 			orderFullDTO.setHistorialComentariosDTOs(listH);
 
-
-		}
 		return ResponseEntity.ok().body(orderFullDTO);
 	}
 	
@@ -147,13 +161,21 @@ public class CatalogosController {
 		ScHistorialComentario scHistorialComentario = new ScHistorialComentario();
 		log.info("MS para actualizar orders correspondientes: "+orderDTO.getIdOrder());
 		OrdersLayoutsCatalogsModel ordersLayoutsCatalogsModel = ordersLayoutsCatalogsService.findById(orderDTO.getIdOrder());
-		if (ordersLayoutsCatalogsModel.getEstadoAprobacion() == null || ordersLayoutsCatalogsModel.getEstadoAprobacion().isEmpty()) {
-			ordersLayoutsCatalogsModel.setEstadoAprobacion(String.valueOf(orderDTO.getIdEstatus()));
-
-		}else {
-			ordersLayoutsCatalogsModel.setEstadoAprobacion(ordersLayoutsCatalogsModel.getEstadoAprobacion().concat(","+orderDTO.getIdEstatus()));
-
+		
+		ordersLayoutsCatalogsModel = ScopeUtils.setEstadosAprobacion(ordersLayoutsCatalogsModel, orderDTO);
+		
+		List<Long> listEstado = Stream.of(ordersLayoutsCatalogsModel.getEstadoAprobacion().split(","))
+				.map(Long::parseLong).collect(Collectors.toList());
+		listEstado.sort(Collections.reverseOrder());
+		List<Long> estatus= new ArrayList<Long>();
+		estatus.add(6L);
+		estatus.add(5L);
+		estatus.add(4L);
+		estatus.add(3L);
+		if (listEstado.contains(estatus)) {
+			ordersLayoutsCatalogsModel.setIdEstatus(estatusService.findByIdEstatus(1L).get());
 		}
+		
 		scHistorialComentario.setIdOrder(ordersLayoutsCatalogsModel);
 		scHistorialComentario.setComentario(orderDTO.getComentario());
 		scHistorialComentario.setUsuario(orderDTO.getUsuario());

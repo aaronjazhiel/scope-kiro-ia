@@ -10,6 +10,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.Locale;
 
+import com.walmart.mx.isd.scope.core.dto.OrderDTO;
+import com.walmart.mx.isd.scope.core.model.OrdersLayoutsCatalogsModel;
+
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -36,4 +39,84 @@ public class ScopeUtils {
 		return dateExternal;
 
 	}
+	
+	public static OrdersLayoutsCatalogsModel setEstadosAprobacion(OrdersLayoutsCatalogsModel ordersLayoutsCatalogsModel, OrderDTO orderDTO) {
+		if (orderDTO.getGrupo().contains("APROBADOR")) {
+			if (orderDTO.getGrupo().contains("PROTOTIPOS")) {
+				if (orderDTO.getIdEstatus().equals(1L)) {
+					if (ordersLayoutsCatalogsModel.getEstadoAprobacion() == null || ordersLayoutsCatalogsModel.getEstadoAprobacion().isEmpty()) {
+						ordersLayoutsCatalogsModel.setEstadoAprobacion(String.valueOf("6"));
+
+					}else {
+						ordersLayoutsCatalogsModel.setEstadoAprobacion(ordersLayoutsCatalogsModel.getEstadoAprobacion().concat(",6"));
+
+					}
+				}else if(orderDTO.getIdEstatus().equals(2L)) {
+					if (ordersLayoutsCatalogsModel.getRechazo() == null || ordersLayoutsCatalogsModel.getRechazo().isEmpty()) {
+						ordersLayoutsCatalogsModel.setRechazo(String.valueOf("6"));
+					}else {
+						ordersLayoutsCatalogsModel.setRechazo(ordersLayoutsCatalogsModel.getRechazo().concat(",6"));
+
+					}
+				}
+				
+				
+			}else if (orderDTO.getGrupo().contains("PLATAFORMAS")) {
+				if (orderDTO.getIdEstatus().equals(1L)) {
+					if (ordersLayoutsCatalogsModel.getEstadoAprobacion() == null || ordersLayoutsCatalogsModel.getEstadoAprobacion().isEmpty()) {
+						ordersLayoutsCatalogsModel.setEstadoAprobacion(String.valueOf("3"));
+
+					}else {
+						ordersLayoutsCatalogsModel.setEstadoAprobacion(ordersLayoutsCatalogsModel.getEstadoAprobacion().concat(",3"));
+
+					}
+				}else if(orderDTO.getIdEstatus().equals(2L)) {
+					if (ordersLayoutsCatalogsModel.getRechazo() == null || ordersLayoutsCatalogsModel.getRechazo().isEmpty()) {
+						ordersLayoutsCatalogsModel.setRechazo(String.valueOf("3"));
+					}else {
+						ordersLayoutsCatalogsModel.setRechazo(ordersLayoutsCatalogsModel.getRechazo().concat(",3"));
+
+					}
+				}
+			}else if (orderDTO.getGrupo().contains("GUIAS")) {
+				if (orderDTO.getIdEstatus().equals(1L)) {
+					if (ordersLayoutsCatalogsModel.getEstadoAprobacion() == null || ordersLayoutsCatalogsModel.getEstadoAprobacion().isEmpty()) {
+						ordersLayoutsCatalogsModel.setEstadoAprobacion(String.valueOf("5"));
+
+					}else {
+						ordersLayoutsCatalogsModel.setEstadoAprobacion(ordersLayoutsCatalogsModel.getEstadoAprobacion().concat(",5"));
+
+					}
+				}else if(orderDTO.getIdEstatus().equals(2L)) {
+					if (ordersLayoutsCatalogsModel.getRechazo() == null || ordersLayoutsCatalogsModel.getRechazo().isEmpty()) {
+						ordersLayoutsCatalogsModel.setRechazo(String.valueOf("5"));
+					}else {
+						ordersLayoutsCatalogsModel.setRechazo(ordersLayoutsCatalogsModel.getRechazo().concat(",5"));
+
+					}
+				}
+			}else if (orderDTO.getGrupo().contains("TELECOMUNICACIONES")) {
+				if (orderDTO.getIdEstatus().equals(1L)) {
+					if (ordersLayoutsCatalogsModel.getEstadoAprobacion() == null || ordersLayoutsCatalogsModel.getEstadoAprobacion().isEmpty()) {
+						ordersLayoutsCatalogsModel.setEstadoAprobacion(String.valueOf("4"));
+
+					}else {
+						ordersLayoutsCatalogsModel.setEstadoAprobacion(ordersLayoutsCatalogsModel.getEstadoAprobacion().concat(",4"));
+
+					}
+				}else if(orderDTO.getIdEstatus().equals(2L)) {
+					if (ordersLayoutsCatalogsModel.getRechazo() == null || ordersLayoutsCatalogsModel.getRechazo().isEmpty()) {
+						ordersLayoutsCatalogsModel.setRechazo(String.valueOf("4"));
+					}else {
+						ordersLayoutsCatalogsModel.setRechazo(ordersLayoutsCatalogsModel.getRechazo().concat(",4"));
+
+					}
+				}
+			}
+			
+			
+		}
+		return ordersLayoutsCatalogsModel;
+	}
+
 }
