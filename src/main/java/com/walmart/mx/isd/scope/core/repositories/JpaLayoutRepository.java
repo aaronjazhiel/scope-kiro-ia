@@ -12,6 +12,7 @@ import com.walmart.mx.isd.scope.core.model.LayoutsModel;
 @Repository
 public interface JpaLayoutRepository extends JpaRepository<LayoutsModel, Integer> {
 
+
 	@Query(value = "SELECT DISTINCT  sl.ID_LAYOUTS, sl.ID_PROTOTIPO, sl.LAYOUT_CAD, sl.LAYOUT_PDF,"
 			+ "			sl.FECHA_CARGA, sl.ULTIMA_MODIFICACION, sl.COMENTARIOS,"
 			+ "			  CASE WHEN solc.ID_ESTATUS IS NULL THEN "
@@ -30,7 +31,7 @@ public interface JpaLayoutRepository extends JpaRepository<LayoutsModel, Integer
 			+ "sl.FECHA_CARGA, sl.ID_ESTATUS, sl.ULTIMA_MODIFICACION, sl.COMENTARIOS,  '0' DESC_ESTATUS, '' TIPO_SOLICITUD "
 			+ "FROM SC_LAYOUTS sl " + "WHERE sl.ID_LAYOUTS = ?1", nativeQuery = true)
 	public LayoutsModel findByIdLayout(long idLayout);
-	
+
 	@Query(value = "SELECT DISTINCT  sl.ID_LAYOUTS, sl.ID_PROTOTIPO, sl.LAYOUT_CAD, sl.LAYOUT_PDF, "
 			+ "	sl.FECHA_CARGA, sl.ULTIMA_MODIFICACION, se.ID_ESTATUS ,se.DESC_ESTATUS, "
 			+ "	'SCOPE' AS TIPO_SOLICITUD , '' COMENTARIOS"
@@ -63,5 +64,6 @@ public interface JpaLayoutRepository extends JpaRepository<LayoutsModel, Integer
 			"ON solc.ID_ESTATUS = se.ID_ESTATUS " + //
 			"WHERE solc.ID_ESTATUS = 0", nativeQuery = true)
 	public List<LayoutsModel> LayoutsEstatusAprobaciones();
+
 
 }
