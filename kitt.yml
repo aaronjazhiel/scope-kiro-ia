@@ -74,7 +74,7 @@ deploy:
             akeyless: true
             config:
               akeyless:
-                 path: "/Prod/WCNP/homeoffice/MX - Automation SCOPE/scope/dev"  
+                 path: "/Prod/WCNP/homeoffice/MX - Automation SCOPE/scope/stg"  
             files:
               - destination: scope_db.properties
                 content: scope_db
