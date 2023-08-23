@@ -66,6 +66,15 @@ public class LayoutsModel implements Serializable {
 	@Column(name = "COMENTARIOS")
 	private String comentarios;
 	
+	@Column(name = "FLUJO_APROBACION")
+	private String flujoAprobacion;
+	
+	@Column(name = "ESTADO_APROBACION")
+	private String estadoAprobacion;
+	
+	@Column(name = "RECHAZO")
+	private String rechazo;
+	
 	@Column(name = "DESC_ESTATUS", insertable = false, updatable = false)
 	private String descEstatus;
 	

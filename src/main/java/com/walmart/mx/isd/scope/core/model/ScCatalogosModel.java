@@ -64,5 +64,5 @@ public class ScCatalogosModel {
 	private Date ultimaModificacion;
 	
 	@Column(name = "ID_ORDER", insertable = false, updatable = false)
-	private long idOrder;
+	private Long idOrder;
 }

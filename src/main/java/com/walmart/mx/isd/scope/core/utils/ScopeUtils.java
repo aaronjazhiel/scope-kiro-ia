@@ -11,6 +11,7 @@ import java.util.Date;
 import java.util.Locale;
 
 import com.walmart.mx.isd.scope.core.dto.OrderDTO;
+import com.walmart.mx.isd.scope.core.model.LayoutsModel;
 import com.walmart.mx.isd.scope.core.model.OrdersLayoutsCatalogsModel;
 
 import lombok.extern.slf4j.Slf4j;
@@ -40,15 +41,25 @@ public class ScopeUtils {
 
 	}
 	
-	public static OrdersLayoutsCatalogsModel setEstadosAprobacion(OrdersLayoutsCatalogsModel ordersLayoutsCatalogsModel, OrderDTO orderDTO) {
+	public static LayoutsModel setEstadosAprobacion(LayoutsModel ordersLayoutsCatalogsModel, OrderDTO orderDTO) {
 		if (orderDTO.getGrupo().contains("APROBADOR")) {
 			if (orderDTO.getGrupo().contains("PROTOTIPOS")) {
 				if (orderDTO.getIdEstatus().equals(1L)) {
 					if (ordersLayoutsCatalogsModel.getEstadoAprobacion() == null || ordersLayoutsCatalogsModel.getEstadoAprobacion().isEmpty()) {
 						ordersLayoutsCatalogsModel.setEstadoAprobacion(String.valueOf("6"));
+						if (ordersLayoutsCatalogsModel.getRechazo() == null || ordersLayoutsCatalogsModel.getRechazo().isEmpty()) {
+							ordersLayoutsCatalogsModel.setRechazo(null);
+						}else {
+							ordersLayoutsCatalogsModel.setRechazo(null);
+						}
 
 					}else {
 						ordersLayoutsCatalogsModel.setEstadoAprobacion(ordersLayoutsCatalogsModel.getEstadoAprobacion().concat(",6"));
+						if (ordersLayoutsCatalogsModel.getRechazo() == null || ordersLayoutsCatalogsModel.getRechazo().isEmpty()) {
+							ordersLayoutsCatalogsModel.setRechazo(null);
+						}else {
+							ordersLayoutsCatalogsModel.setRechazo(null);
+						}
 
 					}
 				}else if(orderDTO.getIdEstatus().equals(2L)) {
@@ -65,10 +76,18 @@ public class ScopeUtils {
 				if (orderDTO.getIdEstatus().equals(1L)) {
 					if (ordersLayoutsCatalogsModel.getEstadoAprobacion() == null || ordersLayoutsCatalogsModel.getEstadoAprobacion().isEmpty()) {
 						ordersLayoutsCatalogsModel.setEstadoAprobacion(String.valueOf("3"));
-
+						if (ordersLayoutsCatalogsModel.getRechazo() == null || ordersLayoutsCatalogsModel.getRechazo().isEmpty()) {
+							ordersLayoutsCatalogsModel.setRechazo(null);
+						}else {
+							ordersLayoutsCatalogsModel.setRechazo(null);
+						}
 					}else {
 						ordersLayoutsCatalogsModel.setEstadoAprobacion(ordersLayoutsCatalogsModel.getEstadoAprobacion().concat(",3"));
-
+						if (ordersLayoutsCatalogsModel.getRechazo() == null || ordersLayoutsCatalogsModel.getRechazo().isEmpty()) {
+							ordersLayoutsCatalogsModel.setRechazo(null);
+						}else {
+							ordersLayoutsCatalogsModel.setRechazo(null);
+						}
 					}
 				}else if(orderDTO.getIdEstatus().equals(2L)) {
 					if (ordersLayoutsCatalogsModel.getRechazo() == null || ordersLayoutsCatalogsModel.getRechazo().isEmpty()) {
@@ -82,10 +101,18 @@ public class ScopeUtils {
 				if (orderDTO.getIdEstatus().equals(1L)) {
 					if (ordersLayoutsCatalogsModel.getEstadoAprobacion() == null || ordersLayoutsCatalogsModel.getEstadoAprobacion().isEmpty()) {
 						ordersLayoutsCatalogsModel.setEstadoAprobacion(String.valueOf("5"));
-
+						if (ordersLayoutsCatalogsModel.getRechazo() == null || ordersLayoutsCatalogsModel.getRechazo().isEmpty()) {
+							ordersLayoutsCatalogsModel.setRechazo(null);
+						}else {
+							ordersLayoutsCatalogsModel.setRechazo(null);
+						}
 					}else {
 						ordersLayoutsCatalogsModel.setEstadoAprobacion(ordersLayoutsCatalogsModel.getEstadoAprobacion().concat(",5"));
-
+						if (ordersLayoutsCatalogsModel.getRechazo() == null || ordersLayoutsCatalogsModel.getRechazo().isEmpty()) {
+							ordersLayoutsCatalogsModel.setRechazo(null);
+						}else {
+							ordersLayoutsCatalogsModel.setRechazo(null);
+						}
 					}
 				}else if(orderDTO.getIdEstatus().equals(2L)) {
 					if (ordersLayoutsCatalogsModel.getRechazo() == null || ordersLayoutsCatalogsModel.getRechazo().isEmpty()) {
@@ -99,10 +126,18 @@ public class ScopeUtils {
 				if (orderDTO.getIdEstatus().equals(1L)) {
 					if (ordersLayoutsCatalogsModel.getEstadoAprobacion() == null || ordersLayoutsCatalogsModel.getEstadoAprobacion().isEmpty()) {
 						ordersLayoutsCatalogsModel.setEstadoAprobacion(String.valueOf("4"));
-
+						if (ordersLayoutsCatalogsModel.getRechazo() == null || ordersLayoutsCatalogsModel.getRechazo().isEmpty()) {
+							ordersLayoutsCatalogsModel.setRechazo(null);
+						}else {
+							ordersLayoutsCatalogsModel.setRechazo(null);
+						}
 					}else {
 						ordersLayoutsCatalogsModel.setEstadoAprobacion(ordersLayoutsCatalogsModel.getEstadoAprobacion().concat(",4"));
-
+						if (ordersLayoutsCatalogsModel.getRechazo() == null || ordersLayoutsCatalogsModel.getRechazo().isEmpty()) {
+							ordersLayoutsCatalogsModel.setRechazo(null);
+						}else {
+							ordersLayoutsCatalogsModel.setRechazo(null);
+						}
 					}
 				}else if(orderDTO.getIdEstatus().equals(2L)) {
 					if (ordersLayoutsCatalogsModel.getRechazo() == null || ordersLayoutsCatalogsModel.getRechazo().isEmpty()) {

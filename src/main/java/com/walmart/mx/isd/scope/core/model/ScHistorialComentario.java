@@ -40,9 +40,9 @@ public class ScHistorialComentario implements Serializable{
 	private Integer idHistorial;
 	
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "ID_ORDER", referencedColumnName = "ID_ORDER")
+	@JoinColumn(name = "ID_LAYOUTS", referencedColumnName = "ID_LAYOUTS")
 	@JsonBackReference
-	private OrdersLayoutsCatalogsModel idOrder;
+	private LayoutsModel idLayout;
 	
 	@Temporal(TemporalType.TIMESTAMP)
 	@JsonFormat(pattern = "dd/MM/YYYY - hh:mm:ss")

@@ -19,11 +19,11 @@ public interface HistorialComentarioRepository extends JpaRepository<ScHistorial
 //	public List<ScHistorialComentario> findByOrderWithComments(Long idFormato);
 	
 	
-	@Query(value ="SELECT SHC.ID_HISTORIAL,shc.ID_ORDER, shc.FECHA_COMENTARIO ,shc.COMENTARIOS, "
+	@Query(value ="SELECT SHC.ID_HISTORIAL,shc.ID_LAYOUTS, shc.FECHA_COMENTARIO ,shc.COMENTARIOS, "
 	+ "shc.USUARIO "
 	+ "FROM SC_HISTORIAL_COMENTARIO shc  "
-	+ "INNER JOIN SC_ORDERS_LAYOUTS_CATALOGS solc ON solc.ID_ORDER = shc.ID_ORDER  "
-	+ "WHERE solc.ID_ORDER = ?1", nativeQuery = true)
+	+ "INNER JOIN SC_LAYOUTS solc ON solc.ID_LAYOUTS = shc.ID_LAYOUTS  "
+	+ "WHERE solc.ID_LAYOUTS  = ?1", nativeQuery = true)
 	public List<ScHistorialComentario> findByIdOrder(Long idOrder);
 
 }

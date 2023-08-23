@@ -6,6 +6,7 @@ import lombok.Data;
 
 public @Data class OrderFullDTO {
 	
+	private Long idLayout;
 	private List<String> aprobados;
 	private List<String> faltaAprobacion;
 	public List<HistorialComentariosDTO> historialComentariosDTOs;

@@ -7,7 +7,7 @@ import com.walmart.mx.isd.scope.core.model.OrdersLayoutsCatalogsModel;
 public interface OrdersLayoutsCatalogsService {
 	
 	public List<OrdersLayoutsCatalogsModel> guardarOrden(List<OrdersLayoutsCatalogsModel> ordersLayoutsCatalogsModels);
-	public OrdersLayoutsCatalogsModel findById(Long idOrder);
-	public OrdersLayoutsCatalogsModel updateOrder(OrdersLayoutsCatalogsModel ordersLayoutsCatalogsModel);
+	public List<OrdersLayoutsCatalogsModel> findById(Long idOrder);
+	public List<OrdersLayoutsCatalogsModel> updateOrder(List<OrdersLayoutsCatalogsModel> ordersLayoutsCatalogsModel);
 
 }

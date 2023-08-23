@@ -92,6 +92,7 @@ public class LayoutsController {
 			laymodel.setIdEstatus(estatusService.findByIdEstatus(0L).get());
 			laymodel.setFechaCarga(ScopeUtils.obtenerFechaActualMx());
 			laymodel.setUltimaModificacion(ScopeUtils.obtenerFechaActualMx());
+			laymodel.setFlujoAprobacion("3,4,5,6");
 			layoutInterfaceService.guardarLayouts(laymodel);
 			log.info("Se guardo correctamente el layout.");
 		} catch (NullPointerException e) {

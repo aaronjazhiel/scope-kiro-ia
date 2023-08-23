@@ -23,14 +23,14 @@ public class OrdersLayoutsCatalogsServiceImpl implements OrdersLayoutsCatalogsSe
 	}
 
 	@Override
-	public OrdersLayoutsCatalogsModel findById(Long idOrder) {
-		return ordersLayoutsCatalogsRepository.findById(idOrder).get();
+	public List<OrdersLayoutsCatalogsModel> findById(Long idLayout) {
+		return ordersLayoutsCatalogsRepository.findByIdLayouts(idLayout);
 	}
 	
 	@Transactional
 	@Override
-	public OrdersLayoutsCatalogsModel updateOrder(OrdersLayoutsCatalogsModel ordersLayoutsCatalogsModel) {
-		return ordersLayoutsCatalogsRepository.save(ordersLayoutsCatalogsModel);
+	public List<OrdersLayoutsCatalogsModel> updateOrder(List<OrdersLayoutsCatalogsModel> ordersLayoutsCatalogsModel) {
+		return ordersLayoutsCatalogsRepository.saveAll(ordersLayoutsCatalogsModel);
 	}
 
 }
