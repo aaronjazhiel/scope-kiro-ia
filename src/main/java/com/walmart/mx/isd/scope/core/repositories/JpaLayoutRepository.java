@@ -35,7 +35,7 @@ public interface JpaLayoutRepository extends JpaRepository<LayoutsModel, Integer
 
 	@Query(value = "SELECT DISTINCT  sl.ID_LAYOUTS, sl.ID_PROTOTIPO, sl.LAYOUT_CAD, sl.LAYOUT_PDF, "
 			+ "	sl.FECHA_CARGA, sl.ULTIMA_MODIFICACION, se.ID_ESTATUS ,se.DESC_ESTATUS, "
-			+ "	'SCOPE' AS TIPO_SOLICITUD , '' COMENTARIOS "
+			+ "	'SCOPE' AS TIPO_SOLICITUD , '' COMENTARIOS, "
 			+ " sl.FLUJO_APROBACION, sl.ESTADO_APROBACION, sl.RECHAZO "
 			+ "	FROM SC_LAYOUTS sl "
 			+ "	INNER JOIN  SC_ORDERS_LAYOUTS_CATALOGS solc ON solc.ID_LAYOUTS = sl.ID_LAYOUTS  "
