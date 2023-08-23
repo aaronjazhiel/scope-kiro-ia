@@ -57,7 +57,7 @@ deploy:
 
   stages:
     - name: stage
-      refs: [ "stg" ]
+      refs: [ "qa" ]
       events: [ onPush ]
       target:
         cluster_id: [ "uscentral-stage-az-300" ]
