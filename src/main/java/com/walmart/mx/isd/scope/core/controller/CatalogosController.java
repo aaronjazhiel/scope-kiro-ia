@@ -16,12 +16,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.walmart.mx.isd.scope.core.dto.CatalogosDTO;
 import com.walmart.mx.isd.scope.core.dto.HistorialComentariosDTO;
-import com.walmart.mx.isd.scope.core.dto.OrderCatalogDTO;
 import com.walmart.mx.isd.scope.core.dto.OrderDTO;
 import com.walmart.mx.isd.scope.core.dto.OrderFullDTO;
 import com.walmart.mx.isd.scope.core.dto.OrdersLayoutsDTO;
@@ -94,26 +93,26 @@ public class CatalogosController {
 	}
 	
 	
-	@PostMapping(path = "/obtener/orden/catalogo", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	@ResponseBody
-	public ResponseEntity<OrderFullDTO> getOrdenCatalogo(@RequestBody OrderCatalogDTO catalogDTO) {
-		log.info("MS para buscar la orden del catalogo del layout : " + catalogDTO.getIdLayout());
+	@GetMapping(path = "/obtener/orden/catalogo", produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<OrderFullDTO> getOrdenCatalogo(@RequestParam(name = "idLayout", required = true) Long idLayout, 
+			@RequestParam(name = "grupo", required = true) String grupo) {
+		log.info("MS para buscar la orden del catalogo del layout : " + idLayout);
 		OrderFullDTO orderFullDTO = new OrderFullDTO();
 		List<ScCatalogosModel> catalogosModels = new ArrayList<ScCatalogosModel>();
-		orderFullDTO.setIdLayout(catalogDTO.getIdLayout());
-		if (catalogDTO.getGrupo().contains("APROBADOR")) {
-			if (catalogDTO.getGrupo().contains("PROTOTIPOS")) {
-				catalogosModels = catalogosService.findOrderCatalogs(catalogDTO.getIdLayout());
-			}else if (catalogDTO.getGrupo().contains("PLATAFORMAS")) {
-				catalogosModels = catalogosService.findOrderCatalogsPlataformas(catalogDTO.getIdLayout());
-			}else if (catalogDTO.getGrupo().contains("GUIAS")) {
-				catalogosModels = catalogosService.findOrderCatalogsGuiasMecanicas(catalogDTO.getIdLayout());
-			}else if (catalogDTO.getGrupo().contains("TELECOMUNICACIONES")) {
-				catalogosModels = catalogosService.findOrderCatalogsTelecomunicaciones(catalogDTO.getIdLayout());
+		orderFullDTO.setIdLayout(idLayout);
+		if (grupo.contains("APROBADOR")) {
+			if (grupo.contains("PROTOTIPOS")) {
+				catalogosModels = catalogosService.findOrderCatalogs(idLayout);
+			}else if (grupo.contains("PLATAFORMAS")) {
+				catalogosModels = catalogosService.findOrderCatalogsPlataformas(idLayout);
+			}else if (grupo.contains("GUIAS")) {
+				catalogosModels = catalogosService.findOrderCatalogsGuiasMecanicas(idLayout);
+			}else if (grupo.contains("TELECOMUNICACIONES")) {
+				catalogosModels = catalogosService.findOrderCatalogsTelecomunicaciones(idLayout);
 			}
 		}else {
-//			catalogosModels = catalogosService.findOrderCatalogs(catalogDTO.getIdLayout());
-			LayoutsModel layout = layoutInterfaceService.getLayout(Integer.valueOf(catalogDTO.getIdLayout().toString()));
+//			catalogosModels = catalogosService.findOrderCatalogs(idLayout);
+			LayoutsModel layout = layoutInterfaceService.getLayout(Integer.valueOf(idLayout.toString()));
 //			List<Long> idOrders = catalogosModels.stream().map(ScCatalogosModel::getIdOrder).collect(Collectors.toList());
 //			List<OrdersLayoutsCatalogsModel> ordersLayoutsCatalogsModel = ordersLayoutsCatalogsService
 //					.findById(idOrders);
@@ -122,20 +121,20 @@ public class CatalogosController {
 			
 			
 			if (layout.getRechazo() == null || layout.getRechazo().isEmpty()) {
-				catalogosModels = catalogosService.findOrderCatalogs(catalogDTO.getIdLayout());
+				catalogosModels = catalogosService.findOrderCatalogs(idLayout);
 			}else {
 				List<Long> listRechazo = Stream.of(layout.getRechazo().split(","))
 						.map(Long::parseLong).collect(Collectors.toList());
 				
 				for (Long rechazo : listRechazo) {
 					if (rechazo.equals(3L)) {
-						catalogosModels.addAll(catalogosService.findOrderCatalogsPlataformas(catalogDTO.getIdLayout()));
+						catalogosModels.addAll(catalogosService.findOrderCatalogsPlataformas(idLayout));
 					}
 					if (rechazo.equals(4L)) {
-						catalogosModels.addAll(catalogosService.findOrderCatalogsTelecomunicaciones(catalogDTO.getIdLayout()));
+						catalogosModels.addAll(catalogosService.findOrderCatalogsTelecomunicaciones(idLayout));
 					}
 					if (rechazo.equals(5L)) {
-						catalogosModels.addAll(catalogosService.findOrderCatalogsGuiasMecanicas(catalogDTO.getIdLayout()));
+						catalogosModels.addAll(catalogosService.findOrderCatalogsGuiasMecanicas(idLayout));
 					}
 				}
 					
@@ -150,8 +149,8 @@ public class CatalogosController {
 //		List<OrdersLayoutsCatalogsModel>  ordersLayoutsCatalogsModel = ordersLayoutsCatalogsService
 //				.findById(idOrders);
 		List<ScHistorialComentario> comentarios = historialComentarioService
-				.findByOrderWithComments(catalogDTO.getIdLayout());
-		LayoutsModel layout = layoutInterfaceService.getLayout(Integer.valueOf(catalogDTO.getIdLayout().toString()));
+				.findByOrderWithComments(idLayout);
+		LayoutsModel layout = layoutInterfaceService.getLayout(Integer.valueOf(idLayout.toString()));
 
 		if (layout.getEstadoAprobacion() == null
 				|| layout.getEstadoAprobacion().isEmpty()) {
