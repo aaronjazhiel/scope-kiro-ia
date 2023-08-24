@@ -42,7 +42,7 @@ public interface JpaLayoutRepository extends JpaRepository<LayoutsModel, Integer
 			+ "	INNER JOIN  SC_PROTOTIPOS sp ON sl.ID_PROTOTIPO = sp.ID_PROTOTIPO  "
 			+ "	INNER JOIN SC_FORMATOS_NEGOCIO sfn ON sfn.ID_FORMATO = sp.ID_FORMATO  "
 			+ "	INNER JOIN SC_ESTATUS se ON solc.ID_ESTATUS = se.ID_ESTATUS  "
-			+ "	WHERE solc.ID_ESTATUS IN (0,2)", nativeQuery = true)
+			+ "	WHERE solc.ID_ESTATUS IN (0,1,2)", nativeQuery = true)
 	public List<LayoutsModel> getSolicitudesAprobadores();
 
 	@Query(value = "SELECT DISTINCT se.DESC_ESTATUS "
