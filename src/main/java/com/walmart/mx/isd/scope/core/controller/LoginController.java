@@ -25,6 +25,7 @@ import com.walmart.mx.isd.scope.core.model.GruposNegociosFormatosModel;
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
 import com.walmart.mx.isd.scope.core.services.GruposService;
 import com.walmart.mx.isd.scope.core.services.LayoutInterfaceService;
+import com.walmart.mx.isd.scope.core.services.UsuariosService;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -37,12 +38,19 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 
 	@Value("${success.logout}")
 	private String successLogout;
+	
+
+	@Value("${success.error}")
+	private String successError;
 
 	@Autowired
 	GruposService gruposService;
 	
 	@Autowired 
 	LayoutInterfaceService layoutInterfaceService;
+	
+	@Autowired
+	UsuariosService usuariosService;
 	
 	 @GetMapping("/oauth-login")
 		public RedirectView login(final RedirectAttributes attributes, final HttpServletRequest req) {
@@ -67,10 +75,14 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 						}
 
 					} else {
-						String[] aD = { "MX-SCOPE-W2" };
-						groups = Arrays.asList(aD);
+						
+						groups.add(usuariosService.findByUsuario(principal.getName()));
+						
 					}
-
+					
+					if (groups.isEmpty()) {
+						return new RedirectView(successError);
+					}
 					
 					UserInfoResponse userInfoResponse = UserInfoResponse.builder().grupo(groups).username(principal.getNickName())
 							.email(principal.getPreferredUsername()).build();
@@ -84,37 +96,6 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 
 			return new RedirectView(successLogin);
 		}
-
-//	@GetMapping(path =  "/oauth-login", produces = MediaType.APPLICATION_JSON_VALUE)
-//	public ResponseEntity<UserInfoResponse> login() {
-//
-//		final DefaultOidcUser principal = (DefaultOidcUser) SecurityContextHolder.getContext().getAuthentication()
-//				.getPrincipal();
-//
-//		log.info("usr: {}", principal);
-//		Map<String, Object> attr = principal.getAttributes();
-//		List<String> groups = new ArrayList<>();
-//
-//		DefaultOidcUser defaultOidcUser = ((DefaultOidcUser) principal);
-//		if (attr.get("memberOf") != null) {
-//			String[] groupsArray = attr.get("memberOf").toString().split(",");
-//			for (int i = 0; i < groupsArray.length; i++) {
-//				String grupo = groupsArray[i];
-//				String grupoLimpio = grupo.replaceFirst("\\[", "").replaceFirst("\\]", "").trim();
-//				groups.add(grupoLimpio);
-//			}
-//
-//		} else {
-//			String[] aD = { "MX-SCOPE-W2" };
-//			groups = Arrays.asList(aD);
-//		}
-//		List<GruposNegociosFormatosModel> permisos = gruposService.findByDesc(groups);
-//		UserInfoResponse userResponse = new UserInfoResponse(principal.getName(), groups, true,permisos);
-//
-//	
-//
-//		return ResponseEntity.ok().body(userResponse);
-//	}
 
 
 	@GetMapping(value = "/api/perfilamiento", produces = MediaType.APPLICATION_JSON_VALUE)
