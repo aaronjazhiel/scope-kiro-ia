@@ -20,5 +20,6 @@ public interface LayoutInterfaceService {
 	public List<LayoutsModel> getSolicitudesAprobadores();
 	public List<LayoutsModel> LayoutsEstatusAprobaciones();
 	public List<LayoutsModel> getSolicitudesCompras();
+	public List<LayoutsModel> getSolicitudesAprobadoresCatalogos();
 
 }

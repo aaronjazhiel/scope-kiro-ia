@@ -96,6 +96,17 @@ public interface JpaLayoutRepository extends JpaRepository<LayoutsModel, Integer
 			+ "			INNER JOIN SC_ESTATUS se ON se.ID_ESTATUS = sl.ID_ESTATUS OR solc.ID_ESTATUS = se.ID_ESTATUS "
 			+ " WHERE solc.ID_ESTATUS = 1", nativeQuery = true)
 	public List<LayoutsModel> getSolicitudesCompras();
+	
+	@Query(value = "SELECT DISTINCT  sl.ID_LAYOUTS, sl.ID_PROTOTIPO, sl.LAYOUT_CAD, sl.LAYOUT_PDF,  "
+			+ "	sl.FECHA_CARGA, sl.ULTIMA_MODIFICACION, se.ID_ESTATUS ,se.DESC_ESTATUS,  "
+			+ "	'SCOPE' AS TIPO_SOLICITUD , '' COMENTARIOS,  "
+			+ " sl.FLUJO_APROBACION, sl.ESTADO_APROBACION, sl.RECHAZO  "
+			+ "	FROM SC_LAYOUTS sl  "
+			+ "	INNER JOIN  SC_ORDERS_LAYOUTS_CATALOGS solc ON solc.ID_LAYOUTS = sl.ID_LAYOUTS   "
+			+ "	INNER JOIN  SC_PROTOTIPOS sp ON sl.ID_PROTOTIPO = sp.ID_PROTOTIPO   "
+			+ "	INNER JOIN SC_FORMATOS_NEGOCIO sfn ON sfn.ID_FORMATO = sp.ID_FORMATO   "
+			+ "	INNER JOIN SC_ESTATUS se ON solc.ID_ESTATUS = se.ID_ESTATUS ", nativeQuery = true)
+	public List<LayoutsModel> getSolicitudesAprobadoresCatalogos();
 
 
 }

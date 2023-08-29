@@ -124,12 +124,19 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	
 	@GetMapping(value = "/api/perfilamiento/compras", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<List<LayoutsModel>> getPerfilCompras() {
-		log.info("Buscara las solicitudes para los aprobadores SCOPE: ");
+		log.info("Buscara las solicitudes para compras: ");
 		List<LayoutsModel> layouts = layoutInterfaceService.getSolicitudesCompras();
 		layouts.forEach(v -> {
 			v.setDescEstatus(estatusService.findByIdEstatus(v.getIdEstatus().getIdEstatus()).get().getDescEstatus());
 		});
 		return ResponseEntity.ok().body(layouts);
+
+	}
+	
+	@GetMapping(value = "/api/perfilamiento/aprobadores/catalogos", produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<List<LayoutsModel>> getPerfilAprobadoresCatalogos() {
+		log.info("Buscara las solicitudes para los aprobadores SCOPE de catalogos: ");
+		return ResponseEntity.ok().body(layoutInterfaceService.getSolicitudesAprobadoresCatalogos());
 
 	}
 }
