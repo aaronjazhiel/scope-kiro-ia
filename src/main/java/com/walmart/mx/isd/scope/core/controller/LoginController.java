@@ -23,6 +23,7 @@ import org.springframework.web.servlet.view.RedirectView;
 import com.walmart.mx.isd.scope.core.dto.UserInfoResponse;
 import com.walmart.mx.isd.scope.core.model.GruposNegociosFormatosModel;
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
+import com.walmart.mx.isd.scope.core.services.EstatusService;
 import com.walmart.mx.isd.scope.core.services.GruposService;
 import com.walmart.mx.isd.scope.core.services.LayoutInterfaceService;
 import com.walmart.mx.isd.scope.core.services.UsuariosService;
@@ -51,6 +52,9 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	
 	@Autowired
 	UsuariosService usuariosService;
+	
+	@Autowired
+	EstatusService estatusService;
 	
 	 @GetMapping("/oauth-login")
 		public RedirectView login(final RedirectAttributes attributes, final HttpServletRequest req) {
@@ -110,7 +114,11 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	@GetMapping(value = "/api/perfilamiento/aprobadores", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<List<LayoutsModel>> getPerfilAprobadores() {
 		log.info("Buscara las solicitudes para los aprobadores SCOPE: ");
-		return ResponseEntity.ok().body(layoutInterfaceService.getSolicitudesAprobadores());
+		List<LayoutsModel> layouts = layoutInterfaceService.getSolicitudesAprobadores();
+		layouts.forEach(v -> {
+			v.setDescEstatus(estatusService.findByIdEstatus(v.getIdEstatus().getIdEstatus()).get().getDescEstatus());
+		});
+		return ResponseEntity.ok().body(layouts);
 
 	}
 }
