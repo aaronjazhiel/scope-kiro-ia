@@ -85,11 +85,19 @@ public class CatalogosController {
 				log.info("Se guardara la orden correspondiente:");
 				ordersLayoutsCatalogsService.guardarOrden(orders);	
 			}else {
+				
+				
 				ordersExistentes.forEach(v ->{
-					v.setCantidadDispositivos(v.getCantidadDispositivos());
+					ordersLayoutsDTO.getOrders().stream().filter(f -> f.getIdCatalogo().equals(v.getIdCatalogo()))
+					.collect(Collectors.toList())
+					.forEach(v2 ->{
+						v.setCantidadDispositivos(v2.getCantidadDispositivos());
+					});
 				});
 				
-				ordersLayoutsCatalogsService.guardarOrden(ordersExistentes);	
+				
+				ordersLayoutsCatalogsService.guardarOrden(ordersExistentes);
+				return ResponseEntity.ok().body(HttpStatus.ACCEPTED);
 			}
 			
 			
