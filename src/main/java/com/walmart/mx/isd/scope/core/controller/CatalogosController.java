@@ -182,6 +182,9 @@ public class CatalogosController {
 				|| layout.getEstadoAprobacion().isEmpty()) {
 			List<Long> list = Stream.of(layout.getFlujoAprobacion().split(",")).map(Long::parseLong)
 					.collect(Collectors.toList());
+			if (listRechazo != null && !listRechazo.isEmpty()) {
+				list.removeAll(listRechazo);
+			}
 			orderFullDTO.setFaltaAprobacion(estatusService.findByIdEstadoForOrder(list));
 		} else {
 			List<Long> listAprobacion = Stream.of(layout.getFlujoAprobacion().split(","))
