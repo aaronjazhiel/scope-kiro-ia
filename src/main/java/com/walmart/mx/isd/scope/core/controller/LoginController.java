@@ -23,8 +23,10 @@ import org.springframework.web.servlet.view.RedirectView;
 import com.walmart.mx.isd.scope.core.dto.UserInfoResponse;
 import com.walmart.mx.isd.scope.core.model.GruposNegociosFormatosModel;
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
+import com.walmart.mx.isd.scope.core.services.EstatusService;
 import com.walmart.mx.isd.scope.core.services.GruposService;
 import com.walmart.mx.isd.scope.core.services.LayoutInterfaceService;
+import com.walmart.mx.isd.scope.core.services.UsuariosService;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -37,12 +39,22 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 
 	@Value("${success.logout}")
 	private String successLogout;
+	
+
+	@Value("${success.error}")
+	private String successError;
 
 	@Autowired
 	GruposService gruposService;
 	
 	@Autowired 
 	LayoutInterfaceService layoutInterfaceService;
+	
+	@Autowired
+	UsuariosService usuariosService;
+	
+	@Autowired
+	EstatusService estatusService;
 	
 	 @GetMapping("/oauth-login")
 		public RedirectView login(final RedirectAttributes attributes, final HttpServletRequest req) {
@@ -67,10 +79,14 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 						}
 
 					} else {
-						String[] aD = { "MX-SCOPE-W2" };
-						groups = Arrays.asList(aD);
+						
+						groups.add(usuariosService.findByUsuario(principal.getName()));
+						
 					}
-
+					
+					if (groups.isEmpty()) {
+						return new RedirectView(successError);
+					}
 					
 					UserInfoResponse userInfoResponse = UserInfoResponse.builder().grupo(groups).username(principal.getNickName())
 							.email(principal.getPreferredUsername()).build();
@@ -85,37 +101,6 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 			return new RedirectView(successLogin);
 		}
 
-//	@GetMapping(path =  "/oauth-login", produces = MediaType.APPLICATION_JSON_VALUE)
-//	public ResponseEntity<UserInfoResponse> login() {
-//
-//		final DefaultOidcUser principal = (DefaultOidcUser) SecurityContextHolder.getContext().getAuthentication()
-//				.getPrincipal();
-//
-//		log.info("usr: {}", principal);
-//		Map<String, Object> attr = principal.getAttributes();
-//		List<String> groups = new ArrayList<>();
-//
-//		DefaultOidcUser defaultOidcUser = ((DefaultOidcUser) principal);
-//		if (attr.get("memberOf") != null) {
-//			String[] groupsArray = attr.get("memberOf").toString().split(",");
-//			for (int i = 0; i < groupsArray.length; i++) {
-//				String grupo = groupsArray[i];
-//				String grupoLimpio = grupo.replaceFirst("\\[", "").replaceFirst("\\]", "").trim();
-//				groups.add(grupoLimpio);
-//			}
-//
-//		} else {
-//			String[] aD = { "MX-SCOPE-W2" };
-//			groups = Arrays.asList(aD);
-//		}
-//		List<GruposNegociosFormatosModel> permisos = gruposService.findByDesc(groups);
-//		UserInfoResponse userResponse = new UserInfoResponse(principal.getName(), groups, true,permisos);
-//
-//	
-//
-//		return ResponseEntity.ok().body(userResponse);
-//	}
-
 
 	@GetMapping(value = "/api/perfilamiento", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<List<GruposNegociosFormatosModel>> getPerfil(@RequestParam (name = "grupo") String grupo) {
@@ -129,7 +114,29 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	@GetMapping(value = "/api/perfilamiento/aprobadores", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<List<LayoutsModel>> getPerfilAprobadores() {
 		log.info("Buscara las solicitudes para los aprobadores SCOPE: ");
-		return ResponseEntity.ok().body(layoutInterfaceService.getSolicitudesAprobadores());
+		List<LayoutsModel> layouts = layoutInterfaceService.getSolicitudesAprobadores();
+		layouts.forEach(v -> {
+			v.setDescEstatus(estatusService.findByIdEstatus(v.getIdEstatus().getIdEstatus()).get().getDescEstatus());
+		});
+		return ResponseEntity.ok().body(layouts);
+
+	}
+	
+	@GetMapping(value = "/api/perfilamiento/compras", produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<List<LayoutsModel>> getPerfilCompras() {
+		log.info("Buscara las solicitudes para compras: ");
+		List<LayoutsModel> layouts = layoutInterfaceService.getSolicitudesCompras();
+		layouts.forEach(v -> {
+			v.setDescEstatus(estatusService.findByIdEstatus(v.getIdEstatus().getIdEstatus()).get().getDescEstatus());
+		});
+		return ResponseEntity.ok().body(layouts);
+
+	}
+	
+	@GetMapping(value = "/api/perfilamiento/aprobadores/catalogos", produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<List<LayoutsModel>> getPerfilAprobadoresCatalogos() {
+		log.info("Buscara las solicitudes para los aprobadores SCOPE de catalogos: ");
+		return ResponseEntity.ok().body(layoutInterfaceService.getSolicitudesAprobadoresCatalogos());
 
 	}
 }

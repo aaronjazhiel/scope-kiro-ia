@@ -74,32 +74,60 @@ public class LayoutsController {
 	@PostMapping(value = "/guardar/prototipos/descripcion", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE},  produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<HttpStatus> upload(RequestLayout request) {
 		log.info("MS para guardar layouts correspondientes: "+request);
-		LayoutsModel laymodel = new LayoutsModel(); 
-		laymodel.setIdPrototipo(Integer.valueOf( request.getPrototipo()));
-		log.info(request.getPrototipo());
-		try {
-			request.getDescripcion().forEach(prototipo -> {
-				log.info(prototipo.getOriginalFilename());
-				if(prototipo.getOriginalFilename().contains(".cad") ){
-					laymodel.setLayoutCad(prototipo.getOriginalFilename());
-					layoutInterfaceService.blobPrototipos(prototipo);
-				} if (prototipo.getOriginalFilename().contains(".pdf") ) {
-					laymodel.setLayoutPdf(prototipo.getOriginalFilename());
-					layoutInterfaceService.blobPrototipos(prototipo);
-				}
-				
-			});
-			laymodel.setIdEstatus(estatusService.findByIdEstatus(0L).get());
-			laymodel.setFechaCarga(ScopeUtils.obtenerFechaActualMx());
-			laymodel.setUltimaModificacion(ScopeUtils.obtenerFechaActualMx());
-			laymodel.setFlujoAprobacion("3,4,5,6");
-			layoutInterfaceService.guardarLayouts(laymodel);
-			log.info("Se guardo correctamente el layout.");
-		} catch (NullPointerException e) {
-			return ResponseEntity.badRequest().body(HttpStatus.BAD_REQUEST);
+		
+		if (request.getIdLayouts() == null) {
+			LayoutsModel laymodel = new LayoutsModel(); 
+			laymodel.setIdPrototipo(Integer.valueOf( request.getPrototipo()));
+			log.info(request.getPrototipo());
+			try {
+				request.getDescripcion().forEach(prototipo -> {
+					log.info(prototipo.getOriginalFilename());
+					if(prototipo.getOriginalFilename().contains(".cad") ){
+						laymodel.setLayoutCad(prototipo.getOriginalFilename());
+						layoutInterfaceService.blobPrototipos(prototipo);
+					} if (prototipo.getOriginalFilename().contains(".pdf") ) {
+						laymodel.setLayoutPdf(prototipo.getOriginalFilename());
+						layoutInterfaceService.blobPrototipos(prototipo);
+					}
+					
+				});
+				laymodel.setIdEstatus(estatusService.findByIdEstatus(0L).get());
+				laymodel.setFechaCarga(ScopeUtils.obtenerFechaActualMx());
+				laymodel.setUltimaModificacion(ScopeUtils.obtenerFechaActualMx());
+				laymodel.setFlujoAprobacion("3,4,5,6");
+				layoutInterfaceService.guardarLayouts(laymodel);
+				log.info("Se guardo correctamente el layout.");
+			} catch (NullPointerException e) {
+				return ResponseEntity.badRequest().body(HttpStatus.BAD_REQUEST);
+			}
+			
+		}else {
+			LayoutsModel laymodel =	layoutInterfaceService.getLayout(Integer.valueOf(request.getIdLayouts().toString()));
+			laymodel.setIdPrototipo(Integer.valueOf( request.getPrototipo()));
+			try {
+				request.getDescripcion().forEach(prototipo -> {
+					log.info(prototipo.getOriginalFilename());
+					if(prototipo.getOriginalFilename().contains(".cad") ){
+						laymodel.setLayoutCad(prototipo.getOriginalFilename());
+						layoutInterfaceService.blobPrototipos(prototipo);
+					} if (prototipo.getOriginalFilename().contains(".pdf") ) {
+						laymodel.setLayoutPdf(prototipo.getOriginalFilename());
+						layoutInterfaceService.blobPrototipos(prototipo);
+					}
+					
+				});
+				laymodel.setIdEstatus(estatusService.findByIdEstatus(0L).get());
+				laymodel.setUltimaModificacion(ScopeUtils.obtenerFechaActualMx());
+				layoutInterfaceService.guardarLayouts(laymodel);
+				log.info("Se guardo correctamente el layout.");
+			} catch (NullPointerException e) {
+				return ResponseEntity.badRequest().body(HttpStatus.BAD_REQUEST);
+			}
 		}
 		
 		return ResponseEntity.ok().body(HttpStatus.CREATED);
+
+		
 	}
 	
 	@GetMapping("/descargarArchivo/{nombre}")

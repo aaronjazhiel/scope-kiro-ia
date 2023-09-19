@@ -33,4 +33,5 @@ public class OrdersLayoutsCatalogsServiceImpl implements OrdersLayoutsCatalogsSe
 		return ordersLayoutsCatalogsRepository.saveAll(ordersLayoutsCatalogsModel);
 	}
 
+
 }

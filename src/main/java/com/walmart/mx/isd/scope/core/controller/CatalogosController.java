@@ -68,17 +68,44 @@ public class CatalogosController {
 	public  ResponseEntity<HttpStatus> saveOrderCatalogs(@RequestBody OrdersLayoutsDTO ordersLayoutsDTO) {
 		log.info("MS para guardar la orden de los catalogo:" );
 		List<OrdersLayoutsCatalogsModel> orders = new ArrayList<OrdersLayoutsCatalogsModel>();
-		ordersLayoutsDTO.getOrders().forEach(v ->{
-			OrdersLayoutsCatalogsModel ordersLayouts = new OrdersLayoutsCatalogsModel();
-			ordersLayouts.setIdLayouts(v.getIdLayouts());
-			ordersLayouts.setIdCatalogo(v.getIdCatalogo());
-			ordersLayouts.setIdEstatus(estatusService.findByIdEstatus(0L).get());
-			ordersLayouts.setCantidadDispositivos(v.getCantidadDispositivos());
-			orders.add(ordersLayouts);
-		});
+		List<OrdersLayoutsCatalogsModel> ordersExistentes = new ArrayList<OrdersLayoutsCatalogsModel>();
+		try {
+			ordersExistentes = ordersLayoutsCatalogsService.findById(ordersLayoutsDTO.getOrders().get(0).getIdLayouts());
+			
+			if (ordersExistentes == null || ordersExistentes.isEmpty()) {
+				ordersLayoutsDTO.getOrders().forEach(v ->{
+					OrdersLayoutsCatalogsModel ordersLayouts =   new OrdersLayoutsCatalogsModel();
+					ordersLayouts.setIdLayouts(v.getIdLayouts());
+					ordersLayouts.setIdCatalogo(v.getIdCatalogo());
+					ordersLayouts.setIdEstatus(estatusService.findByIdEstatus(0L).get());
+					ordersLayouts.setCantidadDispositivos(v.getCantidadDispositivos());
+					orders.add(ordersLayouts);
+				});
+				
+				log.info("Se guardara la orden correspondiente:");
+				ordersLayoutsCatalogsService.guardarOrden(orders);	
+			}else {
+				
+				
+				ordersExistentes.forEach(v ->{
+					ordersLayoutsDTO.getOrders().stream().filter(f -> f.getIdCatalogo().equals(v.getIdCatalogo()))
+					.collect(Collectors.toList())
+					.forEach(v2 ->{
+						v.setCantidadDispositivos(v2.getCantidadDispositivos());
+					});
+				});
+				
+				
+				ordersLayoutsCatalogsService.guardarOrden(ordersExistentes);
+				return ResponseEntity.ok().body(HttpStatus.ACCEPTED);
+			}
+			
+			
+		} catch (Exception e) {
+			return ResponseEntity.ok().body(HttpStatus.BAD_REQUEST);
+		}
 		
-		log.info("Se guardara la orden correspondiente:");
-		ordersLayoutsCatalogsService.guardarOrden(orders);	
+		
 		return ResponseEntity.ok().body(HttpStatus.CREATED);
 	}
 	
@@ -99,6 +126,7 @@ public class CatalogosController {
 		log.info("MS para buscar la orden del catalogo del layout : " + idLayout);
 		OrderFullDTO orderFullDTO = new OrderFullDTO();
 		List<ScCatalogosModel> catalogosModels = new ArrayList<ScCatalogosModel>();
+		List<Long> listRechazo = new ArrayList<Long>();
 		orderFullDTO.setIdLayout(idLayout);
 		if (grupo.contains("APROBADOR")) {
 			if (grupo.contains("PROTOTIPOS")) {
@@ -110,47 +138,45 @@ public class CatalogosController {
 			}else if (grupo.contains("TELECOMUNICACIONES")) {
 				catalogosModels = catalogosService.findOrderCatalogsTelecomunicaciones(idLayout);
 			}
-		}else {
-//			catalogosModels = catalogosService.findOrderCatalogs(idLayout);
-			LayoutsModel layout = layoutInterfaceService.getLayout(Integer.valueOf(idLayout.toString()));
-//			List<Long> idOrders = catalogosModels.stream().map(ScCatalogosModel::getIdOrder).collect(Collectors.toList());
-//			List<OrdersLayoutsCatalogsModel> ordersLayoutsCatalogsModel = ordersLayoutsCatalogsService
-//					.findById(idOrders);
-			
-			
-			
-			
-			if (layout.getRechazo() == null || layout.getRechazo().isEmpty()) {
-				catalogosModels = catalogosService.findOrderCatalogs(idLayout);
-			}else {
-				List<Long> listRechazo = Stream.of(layout.getRechazo().split(","))
-						.map(Long::parseLong).collect(Collectors.toList());
-				
-				for (Long rechazo : listRechazo) {
-					if (rechazo.equals(3L)) {
-						catalogosModels.addAll(catalogosService.findOrderCatalogsPlataformas(idLayout));
-					}
-					if (rechazo.equals(4L)) {
-						catalogosModels.addAll(catalogosService.findOrderCatalogsTelecomunicaciones(idLayout));
-					}
-					if (rechazo.equals(5L)) {
-						catalogosModels.addAll(catalogosService.findOrderCatalogsGuiasMecanicas(idLayout));
-					}
-				}
-					
-				
-
-			}
 		}
-		
-		
-		
-//		List<Long> idOrders = catalogosModels.stream().map(ScCatalogosModel::getIdOrder).collect(Collectors.toList());
-//		List<OrdersLayoutsCatalogsModel>  ordersLayoutsCatalogsModel = ordersLayoutsCatalogsService
-//				.findById(idOrders);
+
 		List<ScHistorialComentario> comentarios = historialComentarioService
 				.findByOrderWithComments(idLayout);
 		LayoutsModel layout = layoutInterfaceService.getLayout(Integer.valueOf(idLayout.toString()));
+		
+		
+		if (layout.getRechazo() == null || layout.getRechazo().isEmpty()) {
+			catalogosModels = catalogosService.findOrderCatalogs(idLayout);
+		}else {
+			 listRechazo = Stream.of(layout.getRechazo().split(","))
+					.map(Long::parseLong).collect(Collectors.toList());
+			
+			List<String> rechazos = new ArrayList<String>();
+			for (Long rechazo : listRechazo) {
+				if (rechazo.equals(3L)) {
+					rechazos.add(estatusService.findByIdEstatus(3L).get().getDescEstatus());
+					if (!grupo.contains("APROBADOR")) {
+					catalogosModels.addAll(catalogosService.findOrderCatalogsPlataformas(idLayout));
+					}
+				}
+				if (rechazo.equals(4L)) {
+					rechazos.add(estatusService.findByIdEstatus(4L).get().getDescEstatus());
+					if (!grupo.contains("APROBADOR")) {
+					catalogosModels.addAll(catalogosService.findOrderCatalogsTelecomunicaciones(idLayout));
+					}
+				}
+				if (rechazo.equals(5L)) {
+					rechazos.add(estatusService.findByIdEstatus(5L).get().getDescEstatus());
+					if (!grupo.contains("APROBADOR")) {
+					catalogosModels.addAll(catalogosService.findOrderCatalogsGuiasMecanicas(idLayout));
+					}
+				}
+			}
+				
+			orderFullDTO.setRechazos(rechazos);
+
+		}
+		
 
 		if (layout.getEstadoAprobacion() == null
 				|| layout.getEstadoAprobacion().isEmpty()) {
@@ -166,7 +192,7 @@ public class CatalogosController {
 			listEstado.sort(Collections.reverseOrder());
 
 			listAprobacion.removeAll(listEstado);
-
+			listAprobacion.removeAll(listRechazo);
 			if (!listAprobacion.isEmpty()) {
 				orderFullDTO.setFaltaAprobacion(estatusService.findByIdEstadoForOrder(listAprobacion));
 				orderFullDTO.setAprobados(estatusService.findByIdEstadoForOrder(listEstado));
@@ -200,22 +226,25 @@ public class CatalogosController {
 
 		layout = ScopeUtils.setEstadosAprobacion(layout, orderDTO);
 		
-		
-		List<Long> listEstado = Stream.of(layout.
-				getEstadoAprobacion().split(","))
-				.map(Long::parseLong).collect(Collectors.toList());
-		listEstado.sort(Collections.reverseOrder());
-		List<Long> estatus= new ArrayList<Long>();
-		estatus.add(6L);
-		estatus.add(5L);
-		estatus.add(4L);
-		estatus.add(3L);
-		if (listEstado.equals(estatus)) {
-			ordersLayoutsCatalogsModel.forEach(v ->{
-				v.setIdEstatus(estatusService.findByIdEstatus(1L).get());
+		if (layout.getEstadoAprobacion() != null) {
+			List<Long> listEstado = Stream.of(layout.
+					getEstadoAprobacion().split(","))
+					.map(Long::parseLong).collect(Collectors.toList());
+			listEstado.sort(Collections.reverseOrder());
+			List<Long> estatus= new ArrayList<Long>();
+			estatus.add(6L);
+			estatus.add(5L);
+			estatus.add(4L);
+			estatus.add(3L);
+			if (listEstado.equals(estatus)) {
+				ordersLayoutsCatalogsModel.forEach(v ->{
+					v.setIdEstatus(estatusService.findByIdEstatus(1L).get());
 
-			});
+				});
+			}
 		}
+		
+		
 		
 		scHistorialComentario.setIdLayout(layout);
 		scHistorialComentario.setComentario(orderDTO.getComentario());

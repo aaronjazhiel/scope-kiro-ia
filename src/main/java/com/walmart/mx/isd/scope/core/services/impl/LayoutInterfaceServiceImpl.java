@@ -151,4 +151,14 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 		return jpaLayoutRepository.LayoutsEstatusAprobaciones();
 	}
 
+	@Override
+	public List<LayoutsModel> getSolicitudesCompras() {
+		return jpaLayoutRepository.getSolicitudesCompras();
+	}
+
+	@Override
+	public List<LayoutsModel> getSolicitudesAprobadoresCatalogos() {
+		return jpaLayoutRepository.getSolicitudesAprobadoresCatalogos();
+	}
+
 }
