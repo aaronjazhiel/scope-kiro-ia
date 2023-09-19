@@ -226,22 +226,25 @@ public class CatalogosController {
 
 		layout = ScopeUtils.setEstadosAprobacion(layout, orderDTO);
 		
-		
-		List<Long> listEstado = Stream.of(layout.
-				getEstadoAprobacion().split(","))
-				.map(Long::parseLong).collect(Collectors.toList());
-		listEstado.sort(Collections.reverseOrder());
-		List<Long> estatus= new ArrayList<Long>();
-		estatus.add(6L);
-		estatus.add(5L);
-		estatus.add(4L);
-		estatus.add(3L);
-		if (listEstado.equals(estatus)) {
-			ordersLayoutsCatalogsModel.forEach(v ->{
-				v.setIdEstatus(estatusService.findByIdEstatus(1L).get());
+		if (layout.getEstadoAprobacion() != null) {
+			List<Long> listEstado = Stream.of(layout.
+					getEstadoAprobacion().split(","))
+					.map(Long::parseLong).collect(Collectors.toList());
+			listEstado.sort(Collections.reverseOrder());
+			List<Long> estatus= new ArrayList<Long>();
+			estatus.add(6L);
+			estatus.add(5L);
+			estatus.add(4L);
+			estatus.add(3L);
+			if (listEstado.equals(estatus)) {
+				ordersLayoutsCatalogsModel.forEach(v ->{
+					v.setIdEstatus(estatusService.findByIdEstatus(1L).get());
 
-			});
+				});
+			}
 		}
+		
+		
 		
 		scHistorialComentario.setIdLayout(layout);
 		scHistorialComentario.setComentario(orderDTO.getComentario());
