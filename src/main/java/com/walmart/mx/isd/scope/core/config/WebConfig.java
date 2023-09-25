@@ -4,7 +4,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
-
+// webconfig es la configuración para delimitiar el tipo de peticiones que estará recibiendo el microservicio
 @Configuration
 @EnableWebMvc
 public class WebConfig implements WebMvcConfigurer {

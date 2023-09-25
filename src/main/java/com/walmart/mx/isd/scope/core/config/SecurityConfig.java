@@ -37,7 +37,7 @@ import com.nimbusds.jwt.JWTParser;
 import com.walmart.mx.isd.scope.core.controller.LoginController;
 
 import lombok.extern.slf4j.Slf4j;
-
+//securityconfig que esa clse se encargad erealizar el login del sso y decodificar el token
 @Configuration
 @Slf4j
 public class SecurityConfig {
