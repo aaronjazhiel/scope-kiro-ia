@@ -9,10 +9,10 @@ import org.springframework.stereotype.Repository;
 import com.walmart.mx.isd.scope.core.model.GruposNegociosFormatosModel;
 
 import java.util.List;
-
+// clase encargada de interactuar con la tabla Grupos de nuestra base de datos
 @Repository
 public interface GruposRepository extends JpaRepository<GruposNegociosFormatosModel, Long>{
-	
+//query que trae una lista de los diferentes grupos de negocio	
  	@Query(value = "SELECT sfn.ID_FORMATO, sg.DESC_GRUPO, sn.DESC_NEGOCIO, sfn.DESC_FORMATO FROM SC_NEGOCIOS_GRUPOS sng "
 			+ "INNER JOIN SC_GRUPOS sg ON sg .ID_GRUPO = sng.ID_GRUPO "
 			+ "INNER JOIN SC_NEGOCIOS sn ON sn.ID_NEGOCIO = sng.ID_NEGOCIO "
