@@ -3,7 +3,7 @@ package com.walmart.mx.isd.scope.core.dto;
 import java.util.List;
 
 import lombok.Data;
-
+//DTO que se encarga de mosntrar los layouts totales aprobados, rechazados y faltantes.
 public @Data class OrderFullDTO {
 	
 	private Long idLayout;
