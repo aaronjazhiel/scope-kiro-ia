@@ -17,7 +17,7 @@ import com.fasterxml.jackson.annotation.JsonBackReference;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
+// Model encargado de representar los campos de la tabla SC_OrdersLayoutsCatalogs en la base de datos
 @Entity
 @Table(name = "SC_ORDERS_LAYOUTS_CATALOGS")
 @Data

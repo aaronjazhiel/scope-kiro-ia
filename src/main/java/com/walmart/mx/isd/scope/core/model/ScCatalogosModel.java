@@ -14,7 +14,7 @@ import org.springframework.lang.Nullable;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import lombok.Data;
-
+// Model encargado de representar los campos de la tabla SC_Catalogos en la base de datos
 @Entity
 @Table(name = "SC_CATALOGOS")
 @Data

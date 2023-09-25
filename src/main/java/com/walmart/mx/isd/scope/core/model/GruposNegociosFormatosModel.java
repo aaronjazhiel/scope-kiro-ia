@@ -10,7 +10,7 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 import lombok.Data;
-
+//// Model encargado de representar los campos de la tabla SC_GruposNegociosFormatosModel en la base de datos
 @Entity
 @Table(name = "SC_NEGOCIOS_GRUPOS")
 public @Data class GruposNegociosFormatosModel implements Serializable{
