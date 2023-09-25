@@ -29,33 +29,33 @@ import com.walmart.mx.isd.scope.core.services.LayoutInterfaceService;
 import com.walmart.mx.isd.scope.core.services.UsuariosService;
 
 import lombok.extern.slf4j.Slf4j;
-
+//Controlador de las peticiones http a la tabla Login
 @Slf4j
 @RestController
 public class LoginController /* implements AuthenticationSuccessHandler */ {
-
+// peticion para asignar valores predeterminados a una clase, en este caso, para el inicio de sesion
 	@Value("${success.login}")
 	private String successLogin;
-
+// peticion para asignar valores predeterminados a una clase, en este caso, para el cierre de sesion
 	@Value("${success.logout}")
 	private String successLogout;
 	
-
+// peticion para asignar valores predeterminados a una clase, en este caso, para el error de sesion
 	@Value("${success.error}")
 	private String successError;
-
+// Autowired que inyecta las dependecias de la clase gruposService
 	@Autowired
 	GruposService gruposService;
-	
+// Autowired que inyecta las dependecias de la clase layoutInterfaceService	
 	@Autowired 
 	LayoutInterfaceService layoutInterfaceService;
-	
+// Autowired que inyecta las dependecias de la clase usuariosService	
 	@Autowired
 	UsuariosService usuariosService;
-	
+// Autowired que inyecta las dependecias de la clase estatusService	
 	@Autowired
 	EstatusService estatusService;
-	
+//codigo para el inicio de sesion de los deferentes usuarios
 	 @GetMapping("/oauth-login")
 		public RedirectView login(final RedirectAttributes attributes, final HttpServletRequest req) {
 
@@ -101,7 +101,7 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 			return new RedirectView(successLogin);
 		}
 
-
+// codigo que permite el perfilamiente de los diferentes usuarios dentro de la base de datos
 	@GetMapping(value = "/api/perfilamiento", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<List<GruposNegociosFormatosModel>> getPerfil(@RequestParam (name = "grupo") String grupo) {
 		List<String> grupos = new ArrayList<String>();
@@ -110,7 +110,7 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 		return ResponseEntity.ok().body(gruposService.findByDesc(grupos));
 
 	}
-	
+// codigo que permite el perfilamiente de los diferentes usuarios aprobadores dentro de la base de datos
 	@GetMapping(value = "/api/perfilamiento/aprobadores", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<List<LayoutsModel>> getPerfilAprobadores() {
 		log.info("Buscara las solicitudes para los aprobadores SCOPE: ");
@@ -121,7 +121,7 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 		return ResponseEntity.ok().body(layouts);
 
 	}
-	
+// codigo que permite el perfilamiente de los diferentes usuarios de compras dentro de la base de datos	
 	@GetMapping(value = "/api/perfilamiento/compras", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<List<LayoutsModel>> getPerfilCompras() {
 		log.info("Buscara las solicitudes para compras: ");
@@ -132,7 +132,7 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 		return ResponseEntity.ok().body(layouts);
 
 	}
-	
+// codigo que permite el perfilamiente de los diferentes usuarios aprobadores dentro de la base de datos	
 	@GetMapping(value = "/api/perfilamiento/aprobadores/catalogos", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<List<LayoutsModel>> getPerfilAprobadoresCatalogos() {
 		log.info("Buscara las solicitudes para los aprobadores SCOPE de catalogos: ");

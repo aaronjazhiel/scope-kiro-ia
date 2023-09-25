@@ -16,15 +16,15 @@ import com.walmart.mx.isd.scope.core.model.PrototipoModelo;
 import com.walmart.mx.isd.scope.core.services.PrototipoService;
 
 import lombok.extern.slf4j.Slf4j;
-
+//Controlador de las peticiones http a la tabla catalogos
 @RestController
 @RequestMapping("/api")
 @Slf4j
 public class PrototipoController {
-
+// Autowired que inyecta las dependecias de la clase prototipoService
 	@Autowired
 	PrototipoService prototipoService;
-
+// Peticion que Busca los protitipos con base en su id de formato
 	@GetMapping(path = "/obtener/prototipos/{idFormato}", produces = MediaType.APPLICATION_JSON_VALUE)
 	public  ResponseEntity<List<PrototipoModelo>> prototipos(@PathVariable("idFormato") long idFormato) {
 		log.info("MS para buscar prototipos correspondientes al id de formato: "+idFormato);

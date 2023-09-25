@@ -37,33 +37,33 @@ import com.walmart.mx.isd.scope.core.services.historialComentarioService;
 import com.walmart.mx.isd.scope.core.utils.ScopeUtils;
 
 import lombok.extern.slf4j.Slf4j;
-
+//Controlador de las peticiones http a la tabla catalogos
 @RestController
 @RequestMapping("/api")
 @Slf4j
 public class CatalogosController {
-	
+// Autowired que inyecta las dependecias de la clase CatalogosService
 	@Autowired
 	CatalogosService catalogosService;
-	
+// Autowired que inyecta las dependecias de la clase EstatusService
 	@Autowired
 	EstatusService estatusService;
-	
+// Autowired que inyecta las dependecias de la clase ordersLayoutsCatalogsService
 	@Autowired
 	OrdersLayoutsCatalogsService ordersLayoutsCatalogsService;
-	
+// Autowired que inyecta las dependecias de la clase historialComentarioService
 	@Autowired
 	historialComentarioService historialComentarioService;
-	
+// Autowired que inyecta las dependecias de la clase layoutInterfaceService
 	@Autowired
 	LayoutInterfaceService layoutInterfaceService;
-	
+// Peticion que trae un prototipo por medio de su id
 	@GetMapping(path = "/obtener/catalogo/{idPrototipo}", produces = MediaType.APPLICATION_JSON_VALUE)
 	public  ResponseEntity<List<ScCatalogosModel>> getCatalogo(@PathVariable("idPrototipo") long idPrototipo) {
 		log.info("MS para buscar el catalogo correspondientes al idPrototipo: "+idPrototipo);
 		return ResponseEntity.ok().body(catalogosService.findByIdPrototipo(idPrototipo));
 	}
-	
+// Peticion que guarda la orden de los catalogos solicitados al momento de crear la peticion
 	@PostMapping(path = "/guardar/orden/catalogo", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
 	public  ResponseEntity<HttpStatus> saveOrderCatalogs(@RequestBody OrdersLayoutsDTO ordersLayoutsDTO) {
 		log.info("MS para guardar la orden de los catalogo:" );
@@ -108,7 +108,7 @@ public class CatalogosController {
 		
 		return ResponseEntity.ok().body(HttpStatus.CREATED);
 	}
-	
+// Peticion para buscar los aprobadores en la tabla catalogo
 	@GetMapping(path = "/obtener/aprobadores", produces = MediaType.APPLICATION_JSON_VALUE)
 	public  ResponseEntity<List<EstatusModel>> getCatalogoAprobadores() {
 		log.info("MS para buscar el catalogo de aprobadores: ");
@@ -119,7 +119,7 @@ public class CatalogosController {
 		return ResponseEntity.ok().body(estatusService.findByIdEstatusAprobadores(ids));
 	}
 	
-	
+// Peticion que trae una lista de layouts con base en su orden aprobada por los difetentes aprobadores 
 	@GetMapping(path = "/obtener/orden/catalogo", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<OrderFullDTO> getOrdenCatalogo(@RequestParam(name = "idLayout", required = true) Long idLayout, 
 			@RequestParam(name = "grupo", required = true) String grupo) {
@@ -150,7 +150,7 @@ public class CatalogosController {
 		}else {
 			 listRechazo = Stream.of(layout.getRechazo().split(","))
 					.map(Long::parseLong).collect(Collectors.toList());
-			
+//Peticion que trae todos los Layouts con estatus aprobado del operador Plataformas
 			List<String> rechazos = new ArrayList<String>();
 			for (Long rechazo : listRechazo) {
 				if (rechazo.equals(3L)) {
@@ -159,12 +159,14 @@ public class CatalogosController {
 					catalogosModels.addAll(catalogosService.findOrderCatalogsPlataformas(idLayout));
 					}
 				}
+//Peticion que trae todos los Layouts con estatus aprobado del aprobador de Guias
 				if (rechazo.equals(4L)) {
 					rechazos.add(estatusService.findByIdEstatus(4L).get().getDescEstatus());
 					if (!grupo.contains("APROBADOR")) {
 					catalogosModels.addAll(catalogosService.findOrderCatalogsTelecomunicaciones(idLayout));
 					}
 				}
+//Peticion que trae todos los Layouts con estatus aprobado del aprobador de Telecomunicaciones				
 				if (rechazo.equals(5L)) {
 					rechazos.add(estatusService.findByIdEstatus(5L).get().getDescEstatus());
 					if (!grupo.contains("APROBADOR")) {
@@ -172,7 +174,7 @@ public class CatalogosController {
 					}
 				}
 			}
-				
+// Codigo que en caso de no ser aprobado, se mandara a este punto donde estara el estatus de Rechazo
 			orderFullDTO.setRechazos(rechazos);
 
 		}
@@ -219,7 +221,7 @@ public class CatalogosController {
 			
 		return ResponseEntity.ok().body(orderFullDTO);
 	}
-	
+// Codigo para actualizar una orden de solicitud
 	@PatchMapping(path = "/update/order", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
 	public  ResponseEntity<HttpStatus> UpdateLayout(@RequestBody OrderDTO orderDTO) {
 		ScHistorialComentario scHistorialComentario = new ScHistorialComentario();
