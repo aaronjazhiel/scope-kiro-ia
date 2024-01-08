@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
+//DTO encargado de octener el flujo de aprobacion de un layout
 @AllArgsConstructor
 @NoArgsConstructor
 public @Data class OrdersLayoutsDTO {

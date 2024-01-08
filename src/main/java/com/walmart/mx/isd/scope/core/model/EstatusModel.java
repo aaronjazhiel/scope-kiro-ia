@@ -13,7 +13,7 @@ import javax.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
+// Model encargado de representar los campos de la tabla SC_EstatusModel en la base de datos
 @Entity
 @Table(name = "SC_ESTATUS")
 @Data
@@ -33,7 +33,7 @@ public class EstatusModel implements Serializable{
 	
 	@Column(name = "DESC_ESTATUS")
 	private String descEstatus;
-	
+	// codigo encargado de conectar con el id estatus de la tabla layout
 	public EstatusModel(long idEstatus) {
 		super();
 		this.idEstatus = idEstatus;

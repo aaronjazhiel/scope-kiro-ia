@@ -12,10 +12,10 @@ import com.walmart.mx.isd.scope.core.services.PrototipoService;
 
 @Service
 public class PrototipoServiceImpl implements PrototipoService {
-
+// Autowired que inyecta las dependecias de la clase prototipoRepository	
 	@Autowired
 	PrototipoRepository prototipoRepository;
-
+//peticion que trae una lista de los prototipos por medio de su id de formato
 	@Override
 	public List<PrototipoModelo> getPrototipos(long idFormato) {
 		return prototipoRepository.findByIdFormato(idFormato);

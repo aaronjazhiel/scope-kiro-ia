@@ -5,7 +5,7 @@ import java.util.Date;
 import com.walmart.mx.isd.scope.core.model.ScCatalogosModel;
 
 import lombok.Data;
-
+//Dto encargado de transportar los datos de la tabla Catalogos
 
 public @Data class CatalogosDTO {
 	

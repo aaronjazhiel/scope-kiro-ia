@@ -4,7 +4,7 @@ package com.walmart.mx.isd.scope.core.model;
 import javax.persistence.*;
 
 import lombok.Data;
-
+// Model encargado de representar los campos de la tabla SC_Prototipos en la base de datos
 @Entity
 @Table(name = "SC_PROTOTIPOS")
 @Data

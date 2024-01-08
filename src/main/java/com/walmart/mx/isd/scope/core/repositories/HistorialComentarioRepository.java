@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import com.walmart.mx.isd.scope.core.model.ScHistorialComentario;
-
+// clase encargada de interactuar con la tabla HistorialComentario de nuestra base de datos
 @Repository
 public interface HistorialComentarioRepository extends JpaRepository<ScHistorialComentario, Long>{
 	
@@ -18,7 +18,7 @@ public interface HistorialComentarioRepository extends JpaRepository<ScHistorial
 //			+ "WHERE solc.ID_ORDER = ?1", nativeQuery = true)
 //	public List<ScHistorialComentario> findByOrderWithComments(Long idFormato);
 	
-	
+//query que trar el comentario del leyout solicitado	
 	@Query(value ="SELECT SHC.ID_HISTORIAL,shc.ID_LAYOUTS, shc.FECHA_COMENTARIO ,shc.COMENTARIOS, "
 	+ "shc.USUARIO "
 	+ "FROM SC_HISTORIAL_COMENTARIO shc  "

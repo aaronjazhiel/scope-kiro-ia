@@ -12,21 +12,21 @@ import com.walmart.mx.isd.scope.core.services.OrdersLayoutsCatalogsService;
 
 @Service
 public class OrdersLayoutsCatalogsServiceImpl implements OrdersLayoutsCatalogsService{
-	
+// Autowired que inyecta las dependecias de la clase ordersLayoutsCatalogsRepository	
 	@Autowired
 	OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository;
-	
+//peticion que guarda la orden de los layauts 
 	@Transactional
 	@Override
 	public List<OrdersLayoutsCatalogsModel> guardarOrden(List<OrdersLayoutsCatalogsModel> ordersLayoutsCatalogsModels) {
 		return ordersLayoutsCatalogsRepository.saveAll(ordersLayoutsCatalogsModels);
 	}
-
+//Peticion que trae una lista de las orders de los layauts por medio de su id
 	@Override
 	public List<OrdersLayoutsCatalogsModel> findById(Long idLayout) {
 		return ordersLayoutsCatalogsRepository.findByIdLayouts(idLayout);
 	}
-	
+//peticion que actualiza la order de loyouts 	
 	@Transactional
 	@Override
 	public List<OrdersLayoutsCatalogsModel> updateOrder(List<OrdersLayoutsCatalogsModel> ordersLayoutsCatalogsModel) {

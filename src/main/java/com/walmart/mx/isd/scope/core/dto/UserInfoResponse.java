@@ -14,7 +14,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-
+//DTO encargado de admininstrar los datos de inicio de sesion de los usuarios y su rol
 @Builder
 @Getter
 @Setter
