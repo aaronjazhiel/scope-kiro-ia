@@ -60,7 +60,7 @@ deploy:
       refs: [ "qa" ]
       events: [ onPush ]
       target:
-        cluster_id: [ "uscentral-stage-az-300" ]
+        cluster_id: [ "uscentral-stage-az-301" ]
       helm:
         values:
           env:
