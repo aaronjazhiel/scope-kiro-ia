@@ -2,6 +2,7 @@ package com.walmart.mx.isd.scope.core.controller;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 
@@ -92,9 +93,9 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 							.email(principal.getPreferredUsername()).build();
 
 					String info = userInfoResponse.toString();
-//					String infoEncode = Base64.getEncoder().encodeToString(info.getBytes());
+					String infoEncode = Base64.getEncoder().encodeToString(info.getBytes());
 
-					attributes.addAttribute("x", info);
+					attributes.addAttribute("x", infoEncode);
 			}
 
 
