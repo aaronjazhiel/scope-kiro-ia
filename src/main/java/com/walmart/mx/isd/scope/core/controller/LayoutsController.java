@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -45,7 +46,7 @@ public class LayoutsController {
 	
 // Peticion para traer un layouts con base a su id Formato
 	@GetMapping(path = "/obtener/layouts/estatus/{idFormato}", produces = MediaType.APPLICATION_JSON_VALUE)
-	public  ResponseEntity<List<LayoutsModel>> getLayoutsEstatus(@PathVariable("idFormato") long idFormato) {
+	public  ResponseEntity<List<LayoutsModel>> getLayoutsEstatus(@RequestHeader (name = "x", required = true) String header, @PathVariable("idFormato") long idFormato) {
 		log.info("MS para buscar layouts correspondientes al id de formato: "+idFormato);
 		List<LayoutsModel> layouts = layoutInterfaceService.obtenerLayouts(idFormato);
 		layouts.forEach(v -> {
@@ -61,7 +62,7 @@ public class LayoutsController {
 	}
 // Peticion para actualizar layouts correspondiente al id de formato	
 	@PatchMapping(path = "/update/layout", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public  ResponseEntity<HttpStatus> UpdateLayout(@RequestBody LayoutDTO layoutDTO) {
+	public  ResponseEntity<HttpStatus> UpdateLayout(@RequestHeader (name = "x", required = true) String header, @RequestBody LayoutDTO layoutDTO) {
 		log.info("MS para actualizar layouts correspondientes al id de formato: "+layoutDTO.getIdLayouts());
 		LayoutsModel layoutsModel = layoutInterfaceService.getLayout(layoutDTO.getIdLayouts());
 		layoutsModel.setIdEstatus(layoutDTO.getIdEstatus());
@@ -131,7 +132,7 @@ public class LayoutsController {
 	}
 // Peticion para descargar los arvhivos selecionados	
 	@GetMapping("/descargarArchivo/{nombre}")
-	public ResponseEntity<ByteArrayResource> descargarReporte(@PathVariable(name = "nombre") String nombre,
+	public ResponseEntity<ByteArrayResource> descargarReporte(@RequestHeader (name = "x", required = true) String header, @PathVariable(name = "nombre") String nombre,
 			HttpServletResponse response, Model model) throws IOException {
 
 		log.info("-::Archivo a descargar: " + nombre);
