@@ -7,6 +7,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -26,7 +27,7 @@ public class PrototipoController {
 	PrototipoService prototipoService;
 // Peticion que Busca los protitipos con base en su id de formato
 	@GetMapping(path = "/obtener/prototipos/{idFormato}", produces = MediaType.APPLICATION_JSON_VALUE)
-	public  ResponseEntity<List<PrototipoModelo>> prototipos(@PathVariable("idFormato") long idFormato) {
+	public  ResponseEntity<List<PrototipoModelo>> prototipos(@RequestHeader (name = "x", required = true) String header, @PathVariable("idFormato") long idFormato) {
 		log.info("MS para buscar prototipos correspondientes al id de formato: "+idFormato);
 		return ResponseEntity.ok().body(prototipoService.getPrototipos(idFormato));
 	}

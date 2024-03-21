@@ -16,6 +16,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -113,7 +114,7 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	}
 // codigo que permite el perfilamiente de los diferentes usuarios aprobadores dentro de la base de datos
 	@GetMapping(value = "/api/perfilamiento/aprobadores", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<List<LayoutsModel>> getPerfilAprobadores() {
+	public ResponseEntity<List<LayoutsModel>> getPerfilAprobadores(@RequestHeader (name = "x", required = true) String header) {
 		log.info("Buscara las solicitudes para los aprobadores SCOPE: ");
 		List<LayoutsModel> layouts = layoutInterfaceService.getSolicitudesAprobadores();
 		layouts.forEach(v -> {
@@ -138,6 +139,13 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	public ResponseEntity<List<LayoutsModel>> getPerfilAprobadoresCatalogos() {
 		log.info("Buscara las solicitudes para los aprobadores SCOPE de catalogos: ");
 		return ResponseEntity.ok().body(layoutInterfaceService.getSolicitudesAprobadoresCatalogos());
+
+	}
+	
+
+	@GetMapping(value = "/error", produces = MediaType.APPLICATION_JSON_VALUE)
+	public String error() {
+		return "Access denied";
 
 	}
 }
