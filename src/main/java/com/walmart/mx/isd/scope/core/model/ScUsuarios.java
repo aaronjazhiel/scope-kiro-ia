@@ -31,5 +31,8 @@ public class ScUsuarios {
 	
 	@Column(name = "USUARIO")
 	private String usuario;
+	
+	@Column(name = "TOKEN")
+	private String token;
 
 }
