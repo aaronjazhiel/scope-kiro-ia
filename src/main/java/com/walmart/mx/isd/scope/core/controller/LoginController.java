@@ -105,7 +105,7 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 					}
 					
 					UserInfoResponse userInfoResponse = UserInfoResponse.builder().grupo(groups).username(principal.getNickName())
-							.email(principal.getPreferredUsername()).build();
+							.email(principal.getName()).build();
 
 					String info = userInfoResponse.toString();
 					String infoEncode = Base64.getEncoder().encodeToString(info.getBytes());
