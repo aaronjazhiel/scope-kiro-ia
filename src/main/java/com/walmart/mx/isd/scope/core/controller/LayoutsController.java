@@ -11,6 +11,7 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.commons.io.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -165,9 +166,9 @@ public class LayoutsController {
 	}
 // Peticion para descargar los arvhivos selecionados	
 	@GetMapping("/descargarArchivo/{nombre}")
-	public ResponseEntity<ByteArrayResource> descargarReporte(@RequestHeader (name = "token", required = true) String token,
-			@RequestHeader (name = "user", required = true) String user,
-			@RequestHeader (name = "expire", required = true) String expire,
+	public ResponseEntity<ByteArrayResource> descargarReporte(@Param (value  = "token") String token,
+			@Param (value  = "expire") String expire,
+			@Param (value  = "user") String user,
 			@PathVariable(name = "nombre") String nombre,
 			HttpServletResponse response, Model model) throws IOException {
 		log.info("-::Archivo a descargar: " + nombre);
