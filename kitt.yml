@@ -1,5 +1,5 @@
 setup:
-  releaseRefs: [ "dev" ]
+  releaseRefs: [ "qa" ]
   featureFlagMap:
     updateGitStatusAlways: true
 
@@ -24,8 +24,8 @@ deploy:
     httpsPortEnabled: true
     enabled: true
     lbRoutings:
-      dev:
-        cnames: [ wcnp-scope-core-dev.walmart.net ]
+      stage:
+        cnames: [ wcnp-scope-core-stg.walmart.net ]
   helm:
     values:
       min:
@@ -56,11 +56,11 @@ deploy:
         internalPort: "8080"
 
   stages:
-    - name: dev
-      refs: [ "dev" ]
+    - name: stage
+      refs: [ "qa" ]
       events: [ onPush ]
       target:
-        cluster_id: [ "scus-dev-a5" ]
+        cluster_id: [ "uscentral-stage-az-301" ]
       helm:
         values:
           env:
@@ -74,7 +74,7 @@ deploy:
             akeyless: true
             config:
               akeyless:
-                 path: "/Prod/WCNP/homeoffice/MX - Automation SCOPE/scope/dev"  
+                 path: "/Prod/WCNP/homeoffice/MX - Automation SCOPE/scope/stg"  
             files:
               - destination: scope_db.properties
                 content: scope_db
