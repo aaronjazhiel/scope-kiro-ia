@@ -12,4 +12,8 @@ public interface UsuariosRepository extends JpaRepository<ScUsuarios, Long>{
 	@Query(value = "SELECT sg.DESC_GRUPO  FROM SC_USUARIOS su INNER JOIN SC_GRUPOS sg "
 			+ "ON su.ID_GRUPO = sg.ID_GRUPO WHERE USUARIO LIKE ?1%", nativeQuery = true)
 	 public String findbyUsuario(String usuario);
+	
+	@Query(value = "SELECT * FROM SC_USUARIOS WHERE USUARIO LIKE ?1%", nativeQuery = true)
+	 public ScUsuarios loadbyUsuario(String usuario);
+
 }
