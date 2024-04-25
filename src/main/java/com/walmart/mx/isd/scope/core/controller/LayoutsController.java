@@ -3,6 +3,7 @@ package com.walmart.mx.isd.scope.core.controller;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.Base64;
 import java.util.List;
 
 import javax.servlet.http.HttpServletResponse;
@@ -10,6 +11,7 @@ import javax.servlet.http.HttpServletResponse;
 import org.apache.commons.io.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -23,12 +25,14 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.nimbusds.jose.util.StandardCharset;
 import com.walmart.mx.isd.scope.core.dto.LayoutDTO;
 import com.walmart.mx.isd.scope.core.dto.RequestLayout;
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
 import com.walmart.mx.isd.scope.core.services.EstatusService;
 import com.walmart.mx.isd.scope.core.services.LayoutInterfaceService;
 import com.walmart.mx.isd.scope.core.utils.Constantes;
+import com.walmart.mx.isd.scope.core.utils.JwtUtil;
 import com.walmart.mx.isd.scope.core.utils.ScopeUtils;
 
 import lombok.extern.slf4j.Slf4j;
@@ -43,11 +47,27 @@ public class LayoutsController {
 // Autowired que inyecta las dependecias de la clase estatusService
 	@Autowired
 	EstatusService estatusService;
+
+	@Autowired
+	private JwtUtil jwtUtil;
 	
 // Peticion para traer un layouts con base a su id Formato
 	@GetMapping(path = "/obtener/layouts/estatus/{idFormato}", produces = MediaType.APPLICATION_JSON_VALUE)
-	public  ResponseEntity<List<LayoutsModel>> getLayoutsEstatus(@RequestHeader (name = "x", required = true) String header, @PathVariable("idFormato") long idFormato) {
-		log.info("MS para buscar layouts correspondientes al id de formato: "+idFormato);
+	public  ResponseEntity<List<LayoutsModel>> getLayoutsEstatus(@RequestHeader (name = "token", required = true) String token,
+			@RequestHeader (name = "user", required = true) String user,
+			@RequestHeader (name = "expire", required = true) String expire,@PathVariable("idFormato") long idFormato) {
+		log.info("MS para buscar layouts correspondientes al id de formato: "+idFormato);	
+		try {
+			byte [] expireBytes = Base64.getDecoder().decode(expire);
+			String expireAt = new String (expireBytes, StandardCharset.UTF_8);
+			if (!jwtUtil.validateToken(token, expireAt, user)) {
+				return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			log.error("Error en validacion de token");
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+		}
 		List<LayoutsModel> layouts = layoutInterfaceService.obtenerLayouts(idFormato);
 		layouts.forEach(v -> {
 				v.setDescEstatus(estatusService.findByIdEstatus(v.getIdEstatus().getIdEstatus()).get().getDescEstatus());
@@ -62,8 +82,22 @@ public class LayoutsController {
 	}
 // Peticion para actualizar layouts correspondiente al id de formato	
 	@PatchMapping(path = "/update/layout", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public  ResponseEntity<HttpStatus> UpdateLayout(@RequestHeader (name = "x", required = true) String header, @RequestBody LayoutDTO layoutDTO) {
+	public  ResponseEntity<HttpStatus> UpdateLayout(@RequestHeader (name = "token", required = true) String token,
+			@RequestHeader (name = "user", required = true) String user,
+			@RequestHeader (name = "expire", required = true) String expire,
+			@RequestBody LayoutDTO layoutDTO) {
 		log.info("MS para actualizar layouts correspondientes al id de formato: "+layoutDTO.getIdLayouts());
+		try {
+			byte [] expireBytes = Base64.getDecoder().decode(expire);
+			String expireAt = new String (expireBytes, StandardCharset.UTF_8);
+			if (!jwtUtil.validateToken(token, expireAt, user)) {
+				return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			log.error("Error en validacion de token");
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+		}
 		LayoutsModel layoutsModel = layoutInterfaceService.getLayout(layoutDTO.getIdLayouts());
 		layoutsModel.setIdEstatus(layoutDTO.getIdEstatus());
 		layoutsModel.setComentarios(layoutDTO.getComentarios());
@@ -132,10 +166,23 @@ public class LayoutsController {
 	}
 // Peticion para descargar los arvhivos selecionados	
 	@GetMapping("/descargarArchivo/{nombre}")
-	public ResponseEntity<ByteArrayResource> descargarReporte(@RequestHeader (name = "x", required = true) String header, @PathVariable(name = "nombre") String nombre,
+	public ResponseEntity<ByteArrayResource> descargarReporte(@Param (value  = "token") String token,
+			@Param (value  = "expire") String expire,
+			@Param (value  = "user") String user,
+			@PathVariable(name = "nombre") String nombre,
 			HttpServletResponse response, Model model) throws IOException {
-
 		log.info("-::Archivo a descargar: " + nombre);
+		try {
+			byte [] expireBytes = Base64.getDecoder().decode(expire);
+			String expireAt = new String (expireBytes, StandardCharset.UTF_8);
+			if (!jwtUtil.validateToken(token, expireAt, user)) {
+				return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			log.error("Error en validacion de token");
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+		}
 		byte[] bytes = null;
 		ByteArrayResource byteArrayResource = null;
 		try {

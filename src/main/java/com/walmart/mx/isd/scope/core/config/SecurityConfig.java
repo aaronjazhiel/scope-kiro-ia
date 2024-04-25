@@ -15,6 +15,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.oauth2.client.endpoint.NimbusAuthorizationCodeTokenResponseClient;
 import org.springframework.security.oauth2.client.endpoint.OAuth2AccessTokenResponseClient;
@@ -35,7 +37,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.nimbusds.jwt.JWT;
 import com.nimbusds.jwt.JWTParser;
-import com.walmart.mx.isd.scope.core.controller.LoginController;
 
 import lombok.extern.slf4j.Slf4j;
 //securityconfig que esa clse se encargad erealizar el login del sso y decodificar el token
@@ -49,12 +50,7 @@ public class SecurityConfig {
 	  @Value("${cross.origin.localhost}")
 	  private String allowedOriginLocalhost;
 
-	  @Value("${success.logout}")
-	  private String successLogout;
-	  
-	  @Autowired
-	  LoginController loginController;
-	  
+
 	  @Bean
 	  public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
