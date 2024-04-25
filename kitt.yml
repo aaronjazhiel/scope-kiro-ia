@@ -56,6 +56,9 @@ deploy:
         failureThreshold: 3
         timeout: 5
       networking:
+        httpsEnabled: true
+        httpEnabled: true
+        httpsRedirect: true
         externalPort: "8080"
         internalPort: "8080"
 
