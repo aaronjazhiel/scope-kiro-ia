@@ -6,6 +6,10 @@ setup:
 profiles:
   - springboot-web
 
+build:
+  artifact: mx-isd-scope-core-qa
+  buildType: maven 
+
 deploy:
   changeRecord:
     type: "auto" 
@@ -24,7 +28,7 @@ deploy:
     httpsPortEnabled: true
     enabled: true
     lbRoutings:
-      stage:
+      dev:
         cnames: [ wcnp-scope-core-stg.walmart.net ]
   helm:
     values:
@@ -56,11 +60,11 @@ deploy:
         internalPort: "8080"
 
   stages:
-    - name: stage
+    - name: dev
       refs: [ "qa" ]
       events: [ onPush ]
       target:
-        cluster_id: [ "uscentral-stage-az-301" ]
+        cluster_id: [ "eus2-dev-a3" ]
       helm:
         values:
           env:
