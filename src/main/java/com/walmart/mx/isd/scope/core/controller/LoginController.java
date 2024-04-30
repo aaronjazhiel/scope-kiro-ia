@@ -120,7 +120,7 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 					attributes.addAttribute("expire", expire);
 					log.info("name: "+principal.getName());
 					ScUsuarios usuarioLogueado = usuariosService.loadByUsuario(principal.getName()) ==  null ?
-							 usuariosService.loadByUsuario(attr.get("sAMAccountName").toString()) : null ;
+							 usuariosService.loadByUsuario(attr.get("sAMAccountName").toString()) : usuariosService.loadByUsuario(principal.getName()) ;
 					
 					if (usuarioLogueado == null) {
 						log.info("Usuario no encontrado");
