@@ -118,9 +118,8 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 					log.info("Token del usuario: "+ principal.getPreferredUsername() + " - "+ token.getTokenValue());
 					attributes.addAttribute("token", token.getTokenValue());
 					attributes.addAttribute("expire", expire);
-					log.info("name: "+principal.getName());
-					ScUsuarios usuarioLogueado = usuariosService.loadByUsuario(principal.getName()) ==  null ?
-							 usuariosService.loadByUsuario(attr.get("sAMAccountName").toString()) : usuariosService.loadByUsuario(principal.getName()) ;
+					log.info("name: "+attr.get("sAMAccountName").toString());
+					ScUsuarios usuarioLogueado = usuariosService.loadByUsuario(attr.get("sAMAccountName").toString()) ;
 					
 					if (usuarioLogueado == null) {
 						log.info("Usuario no encontrado");
