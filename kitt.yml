@@ -1,5 +1,5 @@
 setup:
-  releaseRefs: [ "dev" ]
+  releaseRefs: [ "qa" ]
   featureFlagMap:
     updateGitStatusAlways: true
 
@@ -7,7 +7,7 @@ profiles:
   - springboot-web
 
 build:
-  artifact: mx-isd-scope-core-dev
+  artifact: mx-isd-scope-core-qa
   buildType: maven 
 
 deploy:
@@ -29,7 +29,7 @@ deploy:
     enabled: true
     lbRoutings:
       dev:
-        cnames: [ wcnp-scope-core-dev.walmart.net ]
+        cnames: [ wcnp-scope-core-stg.walmart.net ]
   helm:
     values:
       min:
@@ -64,10 +64,10 @@ deploy:
 
   stages:
     - name: dev
-      refs: [ "dev" ]
+      refs: [ "qa" ]
       events: [ onPush ]
       target:
-        cluster_id: [ "scus-dev-a5" ]
+        cluster_id: [ "eus2-dev-a3" ]
       helm:
         values:
           env:
