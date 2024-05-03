@@ -76,7 +76,20 @@ public class LayoutsController {
 	}
 // Peticion para traer un layouts con base a su id layout	
 	@GetMapping(path = "/obtener/layout/{idLayout}", produces = MediaType.APPLICATION_JSON_VALUE)
-	public  ResponseEntity<LayoutsModel> getLayout(@PathVariable("idLayout") Integer idLayout) {
+	public  ResponseEntity<LayoutsModel> getLayout(@RequestHeader (name = "token", required = true) String token,
+			@RequestHeader (name = "user", required = true) String user,
+			@RequestHeader (name = "expire", required = true) String expire,@PathVariable("idLayout") Integer idLayout) {
+		try {
+			byte [] expireBytes = Base64.getDecoder().decode(expire);
+			String expireAt = new String (expireBytes, StandardCharset.UTF_8);
+			if (!jwtUtil.validateToken(token, expireAt, user)) {
+				return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			log.error("Error en validacion de token");
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+		}
 		log.info("MS para mostar layout correspondientes al id de layout: "+idLayout);
 		return ResponseEntity.ok().body(layoutInterfaceService.getLayout(idLayout));
 	}
@@ -107,8 +120,22 @@ public class LayoutsController {
 	}
 // Peticion para guardar layouts con su informacion correspondiente
 	@PostMapping(value = "/guardar/prototipos/descripcion", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE},  produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<HttpStatus> upload(RequestLayout request) {
+	public ResponseEntity<HttpStatus> upload(@RequestHeader (name = "token", required = true) String token,
+			@RequestHeader (name = "user", required = true) String user,
+			@RequestHeader (name = "expire", required = true) String expire,RequestLayout request) {
 		log.info("MS para guardar layouts correspondientes: "+request);
+		
+		try {
+			byte [] expireBytes = Base64.getDecoder().decode(expire);
+			String expireAt = new String (expireBytes, StandardCharset.UTF_8);
+			if (!jwtUtil.validateToken(token, expireAt, user)) {
+				return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			log.error("Error en validacion de token");
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+		}
 		
 		if (request.getIdLayouts() == null) {
 			LayoutsModel laymodel = new LayoutsModel(); 

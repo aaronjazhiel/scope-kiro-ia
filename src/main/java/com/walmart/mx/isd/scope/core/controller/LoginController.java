@@ -83,6 +83,7 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 			if (principal instanceof DefaultOidcUser) {
 				
 				Map<String, Object> attr = principal.getAttributes();
+				String attrName = attr.get("sAMAccountName").toString();
 					List<String> groups = new ArrayList<>();
 
 					
@@ -96,11 +97,13 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 
 					} else {
 						
-						groups.add(usuariosService.findByUsuario(principal.getName()));
-						
+						String grupo = usuariosService.findByUsuario(attrName.trim()) == null ? 
+								null : usuariosService.findByUsuario(attrName.trim());
+						if (grupo != null )
+							groups.add(grupo);		
 					}
 					
-					if (groups.isEmpty()) {
+					if (groups == null || groups.isEmpty()) {
 						return new RedirectView(successError);
 					}
 					
@@ -118,8 +121,9 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 					log.info("Token del usuario: "+ principal.getPreferredUsername() + " - "+ token.getTokenValue());
 					attributes.addAttribute("token", token.getTokenValue());
 					attributes.addAttribute("expire", expire);
+					
 					log.info("name: "+attr.get("sAMAccountName").toString());
-					ScUsuarios usuarioLogueado = usuariosService.loadByUsuario(attr.get("sAMAccountName").toString()) ;
+					ScUsuarios usuarioLogueado = usuariosService.loadByUsuario(attrName.trim()) ;
 					
 					if (usuarioLogueado == null) {
 						log.info("Usuario no encontrado");
@@ -138,7 +142,20 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 
 // codigo que permite el perfilamiente de los diferentes usuarios dentro de la base de datos
 	@GetMapping(value = "/api/perfilamiento", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<List<GruposNegociosFormatosModel>> getPerfil(@RequestParam (name = "grupo") String grupo) {
+	public ResponseEntity<List<GruposNegociosFormatosModel>> getPerfil(@RequestHeader (name = "token", required = true) String token,
+			@RequestHeader (name = "user", required = true) String user,
+			@RequestHeader (name = "expire", required = true) String expire,@RequestParam (name = "grupo") String grupo) {
+		try {
+			byte [] expireBytes = Base64.getDecoder().decode(expire);
+			String expireAt = new String (expireBytes, StandardCharset.UTF_8);
+			if (!jwtUtil.validateToken(token, expireAt, user)) {
+				return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			log.error("Error en validacion de token");
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+		}
 		List<String> grupos = new ArrayList<String>();
 		grupos.add(grupo.toString());
 		log.info("Buscara los formatos del grupo: "+gruposService.findByDesc(grupos).size());
@@ -171,8 +188,21 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	}
 // codigo que permite el perfilamiente de los diferentes usuarios de compras dentro de la base de datos	
 	@GetMapping(value = "/api/perfilamiento/compras", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<List<LayoutsModel>> getPerfilCompras() {
+	public ResponseEntity<List<LayoutsModel>> getPerfilCompras(@RequestHeader (name = "token", required = true) String token,
+			@RequestHeader (name = "user", required = true) String user,
+			@RequestHeader (name = "expire", required = true) String expire) {
 		log.info("Buscara las solicitudes para compras: ");
+		try {
+			byte [] expireBytes = Base64.getDecoder().decode(expire);
+			String expireAt = new String (expireBytes, StandardCharset.UTF_8);
+			if (!jwtUtil.validateToken(token, expireAt, user)) {
+				return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			log.error("Error en validacion de token");
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+		}
 		List<LayoutsModel> layouts = layoutInterfaceService.getSolicitudesCompras();
 		layouts.forEach(v -> {
 			v.setDescEstatus(estatusService.findByIdEstatus(v.getIdEstatus().getIdEstatus()).get().getDescEstatus());
@@ -182,8 +212,21 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	}
 // codigo que permite el perfilamiente de los diferentes usuarios aprobadores dentro de la base de datos	
 	@GetMapping(value = "/api/perfilamiento/aprobadores/catalogos", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<List<LayoutsModel>> getPerfilAprobadoresCatalogos() {
+	public ResponseEntity<List<LayoutsModel>> getPerfilAprobadoresCatalogos(@RequestHeader (name = "token", required = true) String token,
+			@RequestHeader (name = "user", required = true) String user,
+			@RequestHeader (name = "expire", required = true) String expire) {
 		log.info("Buscara las solicitudes para los aprobadores SCOPE de catalogos: ");
+		try {
+			byte [] expireBytes = Base64.getDecoder().decode(expire);
+			String expireAt = new String (expireBytes, StandardCharset.UTF_8);
+			if (!jwtUtil.validateToken(token, expireAt, user)) {
+				return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			log.error("Error en validacion de token");
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+		}
 		return ResponseEntity.ok().body(layoutInterfaceService.getSolicitudesAprobadoresCatalogos());
 
 	}

@@ -26,28 +26,6 @@
 		<tag>HEAD</tag>
 	</scm>
 
-	<distributionManagement>
-		<repository>
-			<id>proximity</id>
-			<url>
-				https://repository.walmart.com/content/repositories/pangaea_releases
-			</url>
-		</repository>
-		<snapshotRepository>
-			<id>proximity</id>
-			<url>
-				https://repository.walmart.com/content/repositories/pangaea_snapshots
-			</url>
-		</snapshotRepository>
-		<site>
-			<id>proximity</id>
-			<url>
-				dav:https://repository.walmart.com/repository/mvn-site/looper-example-maven/
-			</url>
-		</site>
-	</distributionManagement>
-
-
 	<properties>
 		<java.version>1.8</java.version>
 	</properties>
