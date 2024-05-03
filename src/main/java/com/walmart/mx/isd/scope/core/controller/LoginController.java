@@ -159,7 +159,7 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 		}
 		List<String> grupos = new ArrayList<String>();
 		grupos.add(grupo.toString());
-		log.info("Buscara los formatos del grupo: "+gruposService.findByDesc(grupos).size());
+		log.info("Buscara los formatos del grupo: "+gruposService.findByDesc(grupos).size() + " - " + grupo.toString());
 		return ResponseEntity.ok().body(gruposService.findByDesc(grupos));
 
 	}
