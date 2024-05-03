@@ -108,7 +108,7 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 					}
 					
 					UserInfoResponse userInfoResponse = UserInfoResponse.builder().grupo(groups).username(principal.getNickName())
-							.email(principal.getName()).build();
+							.email(attrName).build();
 
 					String info = userInfoResponse.toString();
 					String infoEncode = Base64.getEncoder().encodeToString(info.getBytes());
@@ -119,6 +119,7 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 					Date myDate = Date.from(token.getExpiresAt());
 					String expire = Base64.getEncoder().encodeToString(formatter.format(myDate).getBytes());
 					log.info("Token del usuario: "+ principal.getPreferredUsername() + " - "+ token.getTokenValue());
+					log.info("tokenExpire: "+formatter.format(myDate));
 					attributes.addAttribute("token", token.getTokenValue());
 					attributes.addAttribute("expire", expire);
 					
