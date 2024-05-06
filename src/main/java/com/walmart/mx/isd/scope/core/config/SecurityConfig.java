@@ -75,9 +75,19 @@ public class SecurityConfig {
 		        .csrf()
 		        .disable()
 		        .oauth2Login()
-		        .defaultSuccessUrl("/oauth-login", true)
 		        .tokenEndpoint()
-				.accessTokenResponseClient(accessTokenResponseClient());
+				.accessTokenResponseClient(accessTokenResponseClient())
+				.and()
+				.defaultSuccessUrl("/oauth-login", true)
+				.and()
+				.logout().logoutRequestMatcher(new AntPathRequestMatcher("/salir"))
+				.deleteCookies("JSESSIONID")
+				.clearAuthentication(true)
+				.invalidateHttpSession(true)
+				.logoutSuccessUrl("/login")
+				.and()
+				.sessionManagement()
+				.invalidSessionUrl("/login");;
 
 		    return http.build();
 	  }
