@@ -146,17 +146,6 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	public ResponseEntity<List<GruposNegociosFormatosModel>> getPerfil(@RequestHeader (name = "token", required = true) String token,
 			@RequestHeader (name = "user", required = true) String user,
 			@RequestHeader (name = "expire", required = true) String expire,@RequestParam (name = "grupo") String grupo) {
-		try {
-			byte [] expireBytes = Base64.getDecoder().decode(expire);
-			String expireAt = new String (expireBytes, StandardCharset.UTF_8);
-			if (!jwtUtil.validateToken(token, expireAt, user)) {
-				return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-			log.error("Error en validacion de token");
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-		}
 		List<String> grupos = new ArrayList<String>();
 		grupos.add(grupo.toString());
 		log.info("Buscara los formatos del grupo: "+gruposService.findByDesc(grupos).size() + " - " + grupo.toString());
@@ -169,17 +158,6 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 			@RequestHeader (name = "user", required = true) String user,
 			@RequestHeader (name = "expire", required = true) String expire) {
 		log.info("Buscara las solicitudes para los aprobadores SCOPE: ");
-		try {
-			byte [] expireBytes = Base64.getDecoder().decode(expire);
-			String expireAt = new String (expireBytes, StandardCharset.UTF_8);
-			if (!jwtUtil.validateToken(token, expireAt, user)) {
-				return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-			log.error("Error en validacion de token");
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-		}
 		List<LayoutsModel> layouts = layoutInterfaceService.getSolicitudesAprobadores();
 		layouts.forEach(v -> {
 			v.setDescEstatus(estatusService.findByIdEstatus(v.getIdEstatus().getIdEstatus()).get().getDescEstatus());
@@ -193,17 +171,6 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 			@RequestHeader (name = "user", required = true) String user,
 			@RequestHeader (name = "expire", required = true) String expire) {
 		log.info("Buscara las solicitudes para compras: ");
-		try {
-			byte [] expireBytes = Base64.getDecoder().decode(expire);
-			String expireAt = new String (expireBytes, StandardCharset.UTF_8);
-			if (!jwtUtil.validateToken(token, expireAt, user)) {
-				return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-			log.error("Error en validacion de token");
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-		}
 		List<LayoutsModel> layouts = layoutInterfaceService.getSolicitudesCompras();
 		layouts.forEach(v -> {
 			v.setDescEstatus(estatusService.findByIdEstatus(v.getIdEstatus().getIdEstatus()).get().getDescEstatus());
@@ -217,17 +184,6 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 			@RequestHeader (name = "user", required = true) String user,
 			@RequestHeader (name = "expire", required = true) String expire) {
 		log.info("Buscara las solicitudes para los aprobadores SCOPE de catalogos: ");
-		try {
-			byte [] expireBytes = Base64.getDecoder().decode(expire);
-			String expireAt = new String (expireBytes, StandardCharset.UTF_8);
-			if (!jwtUtil.validateToken(token, expireAt, user)) {
-				return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-			log.error("Error en validacion de token");
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-		}
 		return ResponseEntity.ok().body(layoutInterfaceService.getSolicitudesAprobadoresCatalogos());
 
 	}
