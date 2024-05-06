@@ -84,24 +84,24 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 				
 				Map<String, Object> attr = principal.getAttributes();
 				String attrName = attr.get("sAMAccountName").toString();
-					List<String> groups = new ArrayList<>();
-
+					List<String> groups = new ArrayList<>();				
+//					if (attr.get("memberOf") != null) {
+//						String[] groupsArray = attr.get("memberOf").toString().split(",");
+//						for (int i = 0; i < groupsArray.length; i++) {
+//							String grupo = groupsArray[i];
+//							String grupoLimpio = grupo.replaceFirst("\\[", "").replaceFirst("\\]", "").trim();
+//							groups.add(grupoLimpio);
+//						}
+//
+//					} else {
+//						
+//								
+//					}
 					
-					if (attr.get("memberOf") != null) {
-						String[] groupsArray = attr.get("memberOf").toString().split(",");
-						for (int i = 0; i < groupsArray.length; i++) {
-							String grupo = groupsArray[i];
-							String grupoLimpio = grupo.replaceFirst("\\[", "").replaceFirst("\\]", "").trim();
-							groups.add(grupoLimpio);
-						}
-
-					} else {
-						
-						String grupo = usuariosService.findByUsuario(attrName.trim()) == null ? 
-								null : usuariosService.findByUsuario(attrName.trim());
-						if (grupo != null )
-							groups.add(grupo);		
-					}
+					String grupo = usuariosService.findByUsuario(attrName.trim()) == null ? 
+							null : usuariosService.findByUsuario(attrName.trim());
+					if (grupo != null )
+						groups.add(grupo);
 					
 					if (groups == null || groups.isEmpty()) {
 						return new RedirectView(successError);
