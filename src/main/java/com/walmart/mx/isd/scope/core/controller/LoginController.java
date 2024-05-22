@@ -1,33 +1,5 @@
 package com.walmart.mx.isd.scope.core.controller;
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Base64;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-
-import javax.servlet.http.HttpServletRequest;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.core.oidc.OidcIdToken;
-import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
-
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import org.springframework.web.servlet.view.RedirectView;
-
-import com.nimbusds.jose.util.StandardCharset;
 import com.walmart.mx.isd.scope.core.dto.UserInfoResponse;
 import com.walmart.mx.isd.scope.core.model.GruposNegociosFormatosModel;
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
@@ -37,8 +9,24 @@ import com.walmart.mx.isd.scope.core.services.GruposService;
 import com.walmart.mx.isd.scope.core.services.LayoutInterfaceService;
 import com.walmart.mx.isd.scope.core.services.UsuariosService;
 import com.walmart.mx.isd.scope.core.utils.JwtUtil;
-
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.core.oidc.OidcIdToken;
+import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.view.RedirectView;
+
+import javax.servlet.http.HttpServletRequest;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.*;
 //Controlador de las peticiones http a la tabla Login
 @Slf4j
 @RestController
@@ -143,9 +131,7 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 
 // codigo que permite el perfilamiente de los diferentes usuarios dentro de la base de datos
 	@GetMapping(value = "/api/perfilamiento", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<List<GruposNegociosFormatosModel>> getPerfil(@RequestHeader (name = "token", required = true) String token,
-			@RequestHeader (name = "user", required = true) String user,
-			@RequestHeader (name = "expire", required = true) String expire,@RequestParam (name = "grupo") String grupo) {
+	public ResponseEntity<List<GruposNegociosFormatosModel>> getPerfil(@RequestParam (name = "grupo") String grupo) {
 		List<String> grupos = new ArrayList<String>();
 		grupos.add(grupo.toString());
 		log.info("Buscara los formatos del grupo: "+gruposService.findByDesc(grupos).size() + " - " + grupo.toString());
@@ -154,9 +140,7 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	}
 // codigo que permite el perfilamiente de los diferentes usuarios aprobadores dentro de la base de datos
 	@GetMapping(value = "/api/perfilamiento/aprobadores", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<List<LayoutsModel>> getPerfilAprobadores(@RequestHeader (name = "token", required = true) String token,
-			@RequestHeader (name = "user", required = true) String user,
-			@RequestHeader (name = "expire", required = true) String expire) {
+	public ResponseEntity<List<LayoutsModel>> getPerfilAprobadores() {
 		log.info("Buscara las solicitudes para los aprobadores SCOPE: ");
 		List<LayoutsModel> layouts = layoutInterfaceService.getSolicitudesAprobadores();
 		layouts.forEach(v -> {
@@ -167,9 +151,7 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	}
 // codigo que permite el perfilamiente de los diferentes usuarios de compras dentro de la base de datos	
 	@GetMapping(value = "/api/perfilamiento/compras", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<List<LayoutsModel>> getPerfilCompras(@RequestHeader (name = "token", required = true) String token,
-			@RequestHeader (name = "user", required = true) String user,
-			@RequestHeader (name = "expire", required = true) String expire) {
+	public ResponseEntity<List<LayoutsModel>> getPerfilCompras() {
 		log.info("Buscara las solicitudes para compras: ");
 		List<LayoutsModel> layouts = layoutInterfaceService.getSolicitudesCompras();
 		layouts.forEach(v -> {
@@ -180,9 +162,7 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	}
 // codigo que permite el perfilamiente de los diferentes usuarios aprobadores dentro de la base de datos	
 	@GetMapping(value = "/api/perfilamiento/aprobadores/catalogos", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<List<LayoutsModel>> getPerfilAprobadoresCatalogos(@RequestHeader (name = "token", required = true) String token,
-			@RequestHeader (name = "user", required = true) String user,
-			@RequestHeader (name = "expire", required = true) String expire) {
+	public ResponseEntity<List<LayoutsModel>> getPerfilAprobadoresCatalogos() {
 		log.info("Buscara las solicitudes para los aprobadores SCOPE de catalogos: ");
 		return ResponseEntity.ok().body(layoutInterfaceService.getSolicitudesAprobadoresCatalogos());
 
