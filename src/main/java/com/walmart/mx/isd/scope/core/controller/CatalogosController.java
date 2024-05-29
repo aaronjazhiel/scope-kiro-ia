@@ -206,7 +206,17 @@ public class CatalogosController {
 		
 		
 		if (layout.getRechazo() == null || layout.getRechazo().isEmpty()) {
-			catalogosModels = catalogosService.findOrderCatalogs(idLayout);
+			if (grupo.contains("APROBADOR")) {
+				if (grupo.contains("PROTOTIPOS")) {
+					catalogosModels = catalogosService.findOrderCatalogs(idLayout);
+				}else if (grupo.contains("PLATAFORMAS")) {
+					catalogosModels = catalogosService.findOrderCatalogsPlataformas(idLayout);
+				}else if (grupo.contains("GUIAS")) {
+					catalogosModels = catalogosService.findOrderCatalogsGuiasMecanicas(idLayout);
+				}else if (grupo.contains("TELECOMUNICACIONES")) {
+					catalogosModels = catalogosService.findOrderCatalogsTelecomunicaciones(idLayout);
+				}
+			}
 		}else {
 			 listRechazo = Stream.of(layout.getRechazo().split(","))
 					.map(Long::parseLong).collect(Collectors.toList());
