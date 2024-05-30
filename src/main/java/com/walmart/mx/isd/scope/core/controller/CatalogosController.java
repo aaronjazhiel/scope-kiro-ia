@@ -216,6 +216,8 @@ public class CatalogosController {
 				}else if (grupo.contains("TELECOMUNICACIONES")) {
 					catalogosModels = catalogosService.findOrderCatalogsTelecomunicaciones(idLayout);
 				}
+			}else {
+				catalogosModels = catalogosService.findOrderCatalogs(idLayout);
 			}
 		}else {
 			 listRechazo = Stream.of(layout.getRechazo().split(","))
