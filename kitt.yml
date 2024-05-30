@@ -1,5 +1,5 @@
 setup:
-  releaseRefs: [ "dev" ]
+  releaseRefs: [ "qa" ]
   featureFlagMap:
     updateGitStatusAlways: true
 
@@ -7,12 +7,12 @@ profiles:
   - springboot-web
 
 build:
-  artifact: mx-isd-scope-core-dev
-  buildType: maven 
+  artifact: mx-isd-scope-core-qa
+  buildType: maven
 
 deploy:
   changeRecord:
-    type: "auto" 
+    type: "auto"
     group: "Associate Onboarding App"
     managerGroup: "Change Managers - US"
     affectedGEOs: [ "US" ]
@@ -29,7 +29,7 @@ deploy:
     enabled: true
     lbRoutings:
       dev:
-        cnames: [ wcnp-scope-core-dev.walmart.net ]
+        cnames: [ wcnp-scope-core-stg.walmart.net ]
   helm:
     values:
       min:
@@ -64,10 +64,10 @@ deploy:
 
   stages:
     - name: dev
-      refs: [ "dev" ]
+      refs: [ "qa" ]
       events: [ onPush ]
       target:
-        cluster_id: [ "scus-dev-a5" ]
+        cluster_id: [ "eus2-dev-a3" ]
       helm:
         values:
           env:
@@ -81,11 +81,11 @@ deploy:
             akeyless: true
             config:
               akeyless:
-                 path: "/Prod/WCNP/homeoffice/MX - Automation SCOPE/scope/dev"  
+                 path: "/Prod/WCNP/homeoffice/MX - Automation SCOPE/scope/dev"
             files:
               - destination: scope_db.properties
                 content: scope_db
-                      
+
 owner:
   group: MX - Automation SCOPE
 
