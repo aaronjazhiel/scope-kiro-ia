@@ -1,5 +1,5 @@
 setup:
-  releaseRefs: [ "preprod" ]
+  releaseRefs: [ "qa" ]
   featureFlagMap:
     updateGitStatusAlways: true
 
@@ -7,12 +7,12 @@ profiles:
   - springboot-web
 
 build:
-  artifact: mx-isd-scope-core-pre
-  buildType: maven 
+  artifact: mx-isd-scope-core-qa
+  buildType: maven
 
 deploy:
   changeRecord:
-    type: "auto" 
+    type: "auto"
     group: "Associate Onboarding App"
     managerGroup: "Change Managers - US"
     affectedGEOs: [ "US" ]
@@ -28,8 +28,8 @@ deploy:
     httpsPortEnabled: true
     enabled: true
     lbRoutings:
-      stage:
-        cnames: [ wcnp-scope-core-pre.walmart.net ]
+      dev:
+        cnames: [ wcnp-scope-core-stg.walmart.net ]
   helm:
     values:
       min:
@@ -63,11 +63,11 @@ deploy:
         internalPort: "8080"
 
   stages:
-    - name: stage
-      refs: [ "preprod" ]
+    - name: dev
+      refs: [ "qa" ]
       events: [ onPush ]
       target:
-        cluster_id: [ "uscentral-stage-az-301" ]
+        cluster_id: [ "eus2-dev-a3" ]
       helm:
         values:
           env:
@@ -81,11 +81,11 @@ deploy:
             akeyless: true
             config:
               akeyless:
-                 path: "/Prod/WCNP/homeoffice/MX - Automation SCOPE/scope/preprod"  
+                 path: "/Prod/WCNP/homeoffice/MX - Automation SCOPE/scope/dev"
             files:
               - destination: scope_db.properties
                 content: scope_db
-                      
+
 owner:
   group: MX - Automation SCOPE
 
