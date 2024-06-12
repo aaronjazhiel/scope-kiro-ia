@@ -1,8 +1,20 @@
 package com.walmart.mx.isd.scope.core.controller;
 
-import com.walmart.mx.isd.scope.core.dto.*;
-import com.walmart.mx.isd.scope.core.model.*;
-import com.walmart.mx.isd.scope.core.services.*;
+import com.walmart.mx.isd.scope.core.dto.CatalogosDTO;
+import com.walmart.mx.isd.scope.core.dto.HistorialComentariosDTO;
+import com.walmart.mx.isd.scope.core.dto.OrderDTO;
+import com.walmart.mx.isd.scope.core.dto.OrderFullDTO;
+import com.walmart.mx.isd.scope.core.dto.OrdersLayoutsDTO;
+import com.walmart.mx.isd.scope.core.model.EstatusModel;
+import com.walmart.mx.isd.scope.core.model.LayoutsModel;
+import com.walmart.mx.isd.scope.core.model.OrdersLayoutsCatalogsModel;
+import com.walmart.mx.isd.scope.core.model.ScCatalogosModel;
+import com.walmart.mx.isd.scope.core.model.ScHistorialComentario;
+import com.walmart.mx.isd.scope.core.services.CatalogosService;
+import com.walmart.mx.isd.scope.core.services.EstatusService;
+import com.walmart.mx.isd.scope.core.services.LayoutInterfaceService;
+import com.walmart.mx.isd.scope.core.services.OrdersLayoutsCatalogsService;
+import com.walmart.mx.isd.scope.core.services.historialComentarioService;
 import com.walmart.mx.isd.scope.core.utils.JwtUtil;
 import com.walmart.mx.isd.scope.core.utils.ScopeUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -10,7 +22,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -49,7 +68,7 @@ public class CatalogosController {
 	}
 // Peticion que guarda la orden de los catalogos solicitados al momento de crear la peticion
 	@PostMapping(path = "/guardar/orden/catalogo", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public  ResponseEntity<HttpStatus> saveOrderCatalogs(String expire,@RequestBody OrdersLayoutsDTO ordersLayoutsDTO) {
+	public  ResponseEntity<HttpStatus> saveOrderCatalogs(@RequestBody OrdersLayoutsDTO ordersLayoutsDTO) {
 		log.info("MS para guardar la orden de los catalogo:" );
 		List<OrdersLayoutsCatalogsModel> orders = new ArrayList<OrdersLayoutsCatalogsModel>();
 		List<OrdersLayoutsCatalogsModel> ordersExistentes = new ArrayList<OrdersLayoutsCatalogsModel>();
@@ -96,6 +115,7 @@ public class CatalogosController {
 	@GetMapping(path = "/obtener/aprobadores", produces = MediaType.APPLICATION_JSON_VALUE)
 	public  ResponseEntity<List<EstatusModel>> getCatalogoAprobadores() {
 		log.info("MS para buscar el catalogo de aprobadores: ");
+
 		List<Long> ids = new ArrayList<Long>();
 		ids.add(3L);
 		ids.add(4L);
@@ -108,6 +128,7 @@ public class CatalogosController {
 	public ResponseEntity<OrderFullDTO> getOrdenCatalogo(@RequestParam(name = "idLayout", required = true) Long idLayout,
 			@RequestParam(name = "grupo", required = true) String grupo) {
 		log.info("MS para buscar la orden del catalogo del layout : " + idLayout);
+
 		OrderFullDTO orderFullDTO = new OrderFullDTO();
 		List<ScCatalogosModel> catalogosModels = new ArrayList<ScCatalogosModel>();
 		List<Long> listRechazo = new ArrayList<Long>();
@@ -130,7 +151,19 @@ public class CatalogosController {
 		
 		
 		if (layout.getRechazo() == null || layout.getRechazo().isEmpty()) {
-			catalogosModels = catalogosService.findOrderCatalogs(idLayout);
+			if (grupo.contains("APROBADOR")) {
+				if (grupo.contains("PROTOTIPOS")) {
+					catalogosModels = catalogosService.findOrderCatalogs(idLayout);
+				}else if (grupo.contains("PLATAFORMAS")) {
+					catalogosModels = catalogosService.findOrderCatalogsPlataformas(idLayout);
+				}else if (grupo.contains("GUIAS")) {
+					catalogosModels = catalogosService.findOrderCatalogsGuiasMecanicas(idLayout);
+				}else if (grupo.contains("TELECOMUNICACIONES")) {
+					catalogosModels = catalogosService.findOrderCatalogsTelecomunicaciones(idLayout);
+				}
+			}else {
+				catalogosModels = catalogosService.findOrderCatalogs(idLayout);
+			}
 		}else {
 			 listRechazo = Stream.of(layout.getRechazo().split(","))
 					.map(Long::parseLong).collect(Collectors.toList());

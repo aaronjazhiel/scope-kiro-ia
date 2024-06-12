@@ -17,7 +17,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import javax.servlet.http.HttpServletResponse;
 import java.io.ByteArrayInputStream;
@@ -28,35 +34,36 @@ import java.util.List;
 @RequestMapping("/api")
 @Slf4j
 public class LayoutsController {
-	// Autowired que inyecta las dependecias de la clase layoutInterfaceService
+// Autowired que inyecta las dependecias de la clase layoutInterfaceService
 	@Autowired
 	LayoutInterfaceService layoutInterfaceService;
-	// Autowired que inyecta las dependecias de la clase estatusService
+// Autowired que inyecta las dependecias de la clase estatusService
 	@Autowired
 	EstatusService estatusService;
 
 	@Autowired
 	private JwtUtil jwtUtil;
-
-	// Peticion para traer un layouts con base a su id Formato
+	
+// Peticion para traer un layouts con base a su id Formato
 	@GetMapping(path = "/obtener/layouts/estatus/{idFormato}", produces = MediaType.APPLICATION_JSON_VALUE)
 	public  ResponseEntity<List<LayoutsModel>> getLayoutsEstatus(@PathVariable("idFormato") long idFormato) {
 		log.info("MS para buscar layouts correspondientes al id de formato: "+idFormato);
+
 		List<LayoutsModel> layouts = layoutInterfaceService.obtenerLayouts(idFormato);
 		layouts.forEach(v -> {
-			v.setDescEstatus(estatusService.findByIdEstatus(v.getIdEstatus().getIdEstatus()).get().getDescEstatus());
+				v.setDescEstatus(estatusService.findByIdEstatus(v.getIdEstatus().getIdEstatus()).get().getDescEstatus());
 		});
 		return ResponseEntity.ok().body(layouts);
 	}
-	// Peticion para traer un layouts con base a su id layout
+// Peticion para traer un layouts con base a su id layout	
 	@GetMapping(path = "/obtener/layout/{idLayout}", produces = MediaType.APPLICATION_JSON_VALUE)
 	public  ResponseEntity<LayoutsModel> getLayout(@PathVariable("idLayout") Integer idLayout) {
 		log.info("MS para mostar layout correspondientes al id de layout: "+idLayout);
 		return ResponseEntity.ok().body(layoutInterfaceService.getLayout(idLayout));
 	}
-	// Peticion para actualizar layouts correspondiente al id de formato
+// Peticion para actualizar layouts correspondiente al id de formato	
 	@PatchMapping(path = "/update/layout", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public  ResponseEntity<HttpStatus> UpdateLayout(String token,@RequestBody LayoutDTO layoutDTO) {
+	public  ResponseEntity<HttpStatus> UpdateLayout(@RequestBody LayoutDTO layoutDTO) {
 		log.info("MS para actualizar layouts correspondientes al id de formato: "+layoutDTO.getIdLayouts());
 		LayoutsModel layoutsModel = layoutInterfaceService.getLayout(layoutDTO.getIdLayouts());
 		layoutsModel.setIdEstatus(layoutDTO.getIdEstatus());
@@ -65,12 +72,13 @@ public class LayoutsController {
 		layoutInterfaceService.updateLayout(layoutsModel);
 		return ResponseEntity.ok().body(HttpStatus.OK);
 	}
-	// Peticion para guardar layouts con su informacion correspondiente
+// Peticion para guardar layouts con su informacion correspondiente
 	@PostMapping(value = "/guardar/prototipos/descripcion", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE},  produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<HttpStatus> upload(RequestLayout request) {
 		log.info("MS para guardar layouts correspondientes: "+request);
+
 		if (request.getIdLayouts() == null) {
-			LayoutsModel laymodel = new LayoutsModel();
+			LayoutsModel laymodel = new LayoutsModel(); 
 			laymodel.setIdPrototipo(Integer.valueOf( request.getPrototipo()));
 			log.info(request.getPrototipo());
 			try {// Peticion para guardar el nombre de los archivos pdf y cad dentro de la base de datos
@@ -94,7 +102,7 @@ public class LayoutsController {
 			} catch (NullPointerException e) {
 				return ResponseEntity.badRequest().body(HttpStatus.BAD_REQUEST);
 			}
-
+			
 		}else {
 			LayoutsModel laymodel =	layoutInterfaceService.getLayout(Integer.valueOf(request.getIdLayouts().toString()));
 			laymodel.setIdPrototipo(Integer.valueOf( request.getPrototipo()));
@@ -108,7 +116,7 @@ public class LayoutsController {
 						laymodel.setLayoutPdf(prototipo.getOriginalFilename());
 						layoutInterfaceService.blobPrototipos(prototipo);
 					}
-
+					
 				});
 				laymodel.setIdEstatus(estatusService.findByIdEstatus(0L).get());
 				laymodel.setUltimaModificacion(ScopeUtils.obtenerFechaActualMx());
@@ -118,16 +126,17 @@ public class LayoutsController {
 				return ResponseEntity.badRequest().body(HttpStatus.BAD_REQUEST);
 			}
 		}
-
+		
 		return ResponseEntity.ok().body(HttpStatus.CREATED);
 
-
+		
 	}
-	// Peticion para descargar los arvhivos selecionados
+// Peticion para descargar los arvhivos selecionados	
 	@GetMapping("/descargarArchivo/{nombre}")
 	public ResponseEntity<ByteArrayResource> descargarReporte(@PathVariable(name = "nombre") String nombre,
-															  HttpServletResponse response, Model model) throws IOException {
+			HttpServletResponse response, Model model) throws IOException {
 		log.info("-::Archivo a descargar: " + nombre);
+
 		byte[] bytes = null;
 		ByteArrayResource byteArrayResource = null;
 		try {
