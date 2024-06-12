@@ -67,42 +67,16 @@ public class CatalogosController {
 	
 // Peticion que trae un prototipo por medio de su id
 	@GetMapping(path = "/obtener/catalogo/{idPrototipo}", produces = MediaType.APPLICATION_JSON_VALUE)
-	public  ResponseEntity<List<ScCatalogosModel>> getCatalogo(@RequestHeader (name = "token", required = true) String token,
-			@RequestHeader (name = "user", required = true) String user,
-			@RequestHeader (name = "expire", required = true) String expire,@PathVariable("idPrototipo") long idPrototipo) {
+	public  ResponseEntity<List<ScCatalogosModel>> getCatalogo(@PathVariable("idPrototipo") long idPrototipo) {
 		log.info("MS para buscar el catalogo correspondientes al idPrototipo: "+idPrototipo);
-		try {
-			byte [] expireBytes = Base64.getDecoder().decode(expire);
-			String expireAt = new String (expireBytes, StandardCharset.UTF_8);
-			if (!jwtUtil.validateToken(token, expireAt, user)) {
-				return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-			log.error("Error en validacion de token");
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-		}
 		return ResponseEntity.ok().body(catalogosService.findByIdPrototipo(idPrototipo));
 	}
 // Peticion que guarda la orden de los catalogos solicitados al momento de crear la peticion
 	@PostMapping(path = "/guardar/orden/catalogo", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public  ResponseEntity<HttpStatus> saveOrderCatalogs(@RequestHeader (name = "token", required = true) String token,
-			@RequestHeader (name = "user", required = true) String user,
-			@RequestHeader (name = "expire", required = true) String expire,@RequestBody OrdersLayoutsDTO ordersLayoutsDTO) {
+	public  ResponseEntity<HttpStatus> saveOrderCatalogs(@RequestBody OrdersLayoutsDTO ordersLayoutsDTO) {
 		log.info("MS para guardar la orden de los catalogo:" );
 		List<OrdersLayoutsCatalogsModel> orders = new ArrayList<OrdersLayoutsCatalogsModel>();
 		List<OrdersLayoutsCatalogsModel> ordersExistentes = new ArrayList<OrdersLayoutsCatalogsModel>();
-		try {
-			byte [] expireBytes = Base64.getDecoder().decode(expire);
-			String expireAt = new String (expireBytes, StandardCharset.UTF_8);
-			if (!jwtUtil.validateToken(token, expireAt, user)) {
-				return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-			log.error("Error en validacion de token");
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-		}
 		try {
 			ordersExistentes = ordersLayoutsCatalogsService.findById(ordersLayoutsDTO.getOrders().get(0).getIdLayouts());
 			
@@ -144,21 +118,9 @@ public class CatalogosController {
 	}
 // Peticion para buscar los aprobadores en la tabla catalogo
 	@GetMapping(path = "/obtener/aprobadores", produces = MediaType.APPLICATION_JSON_VALUE)
-	public  ResponseEntity<List<EstatusModel>> getCatalogoAprobadores(@RequestHeader (name = "token", required = true) String token,
-			@RequestHeader (name = "user", required = true) String user,
-			@RequestHeader (name = "expire", required = true) String expire) {
+	public  ResponseEntity<List<EstatusModel>> getCatalogoAprobadores() {
 		log.info("MS para buscar el catalogo de aprobadores: ");
-		try {
-			byte [] expireBytes = Base64.getDecoder().decode(expire);
-			String expireAt = new String (expireBytes, StandardCharset.UTF_8);
-			if (!jwtUtil.validateToken(token, expireAt, user)) {
-				return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-			log.error("Error en validacion de token");
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-		}
+
 		List<Long> ids = new ArrayList<Long>();
 		ids.add(3L);
 		ids.add(4L);
@@ -168,22 +130,10 @@ public class CatalogosController {
 	
 // Peticion que trae una lista de layouts con base en su orden aprobada por los difetentes aprobadores 
 	@GetMapping(path = "/obtener/orden/catalogo", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<OrderFullDTO> getOrdenCatalogo(@RequestHeader (name = "token", required = true) String token,
-			@RequestHeader (name = "user", required = true) String user,
-			@RequestHeader (name = "expire", required = true) String expire,@RequestParam(name = "idLayout", required = true) Long idLayout, 
+	public ResponseEntity<OrderFullDTO> getOrdenCatalogo(@RequestParam(name = "idLayout", required = true) Long idLayout,
 			@RequestParam(name = "grupo", required = true) String grupo) {
 		log.info("MS para buscar la orden del catalogo del layout : " + idLayout);
-		try {
-			byte [] expireBytes = Base64.getDecoder().decode(expire);
-			String expireAt = new String (expireBytes, StandardCharset.UTF_8);
-			if (!jwtUtil.validateToken(token, expireAt, user)) {
-				return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-			log.error("Error en validacion de token");
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-		}
+
 		OrderFullDTO orderFullDTO = new OrderFullDTO();
 		List<ScCatalogosModel> catalogosModels = new ArrayList<ScCatalogosModel>();
 		List<Long> listRechazo = new ArrayList<Long>();
@@ -295,20 +245,7 @@ public class CatalogosController {
 	}
 // Codigo para actualizar una orden de solicitud
 	@PatchMapping(path = "/update/order", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public  ResponseEntity<HttpStatus> UpdateLayout(@RequestHeader (name = "token", required = true) String token,
-			@RequestHeader (name = "user", required = true) String user,
-			@RequestHeader (name = "expire", required = true) String expire,@RequestBody OrderDTO orderDTO) {
-		try {
-			byte [] expireBytes = Base64.getDecoder().decode(expire);
-			String expireAt = new String (expireBytes, StandardCharset.UTF_8);
-			if (!jwtUtil.validateToken(token, expireAt, user)) {
-				return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-			log.error("Error en validacion de token");
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
-		}
+	public  ResponseEntity<HttpStatus> UpdateLayout(@RequestBody OrderDTO orderDTO) {
 		ScHistorialComentario scHistorialComentario = new ScHistorialComentario();
 		log.info("MS para actualizar orders correspondientes: "+orderDTO.getIdLayout());
 		List<OrdersLayoutsCatalogsModel> ordersLayoutsCatalogsModel = ordersLayoutsCatalogsService.findById(orderDTO.getIdLayout());
