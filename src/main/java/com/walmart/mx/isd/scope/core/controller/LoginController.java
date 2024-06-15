@@ -38,6 +38,9 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	@Value("${success.logout}")
 	private String successLogout;
 
+	@Value("${service.scope.use-groups-ad}")
+	private String useGroupsAD;
+
 	// peticion para asignar valores predeterminados a una clase, en este caso, para el error de sesion
 	@Value("${success.error}")
 	private String successError;
@@ -59,10 +62,8 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 
 	@GetMapping("/oauth-login")
 	public RedirectView login(final RedirectAttributes attributes, final HttpServletRequest req) throws ParseException {
-
+		boolean userGroupAddBol = Boolean.parseBoolean(useGroupsAD);
 		final DefaultOidcUser principal = (DefaultOidcUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-
-
 		log.info("usr: {}", principal);
 		String grupo = null;
 		if (principal instanceof DefaultOidcUser) {
@@ -70,19 +71,23 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 			Map<String, Object> attr = principal.getAttributes();
 			String attrName = attr.get("sAMAccountName").toString();
 			List<String> groups = new ArrayList<>();
-
-			if (attr.get("memberOf") != null) {
-				String[] groupsArray = attr.get("memberOf").toString().split(",");
-				for (int i = 0; i < groupsArray.length; i++) {
-					grupo = groupsArray[i];
-					String grupoLimpio = grupo.replaceFirst("\\[", "").replaceFirst("\\]", "").trim();
-					if (grupoLimpio.startsWith("MX-SCOPE")){
-						groups.add(grupoLimpio);
+			if (userGroupAddBol) {
+				if (attr.get("memberOf") != null) {
+					String[] groupsArray = attr.get("memberOf").toString().split(",");
+					for (int i = 0; i < groupsArray.length; i++) {
+						grupo = groupsArray[i];
+						String grupoLimpio = grupo.replaceFirst("\\[", "").replaceFirst("\\]", "").trim();
+						if (grupoLimpio.startsWith("MX-SCOPE")) {
+							groups.add(grupoLimpio);
+						}
 					}
 				}
-
+			} else {
+				grupo = usuariosService.findByUsuario(attrName.trim()) == null ?
+						null : usuariosService.findByUsuario(attrName.trim());
+				if (grupo != null )
+					groups.add(grupo);
 			}
-
 			if (groups == null || groups.isEmpty()) {
 				return new RedirectView(successError);
 			}

@@ -84,10 +84,13 @@ public class LayoutsController {
 			try {// Peticion para guardar el nombre de los archivos pdf y cad dentro de la base de datos
 				request.getDescripcion().forEach(prototipo -> {
 					log.info(prototipo.getOriginalFilename());
-					if(prototipo.getOriginalFilename().contains(".cad") ){
+					if(prototipo.getOriginalFilename().contains(".cad") ||
+							prototipo.getOriginalFilename().contains(".dxf") ||
+							prototipo.getOriginalFilename().contains(".dwg")) {
 						laymodel.setLayoutCad(prototipo.getOriginalFilename());
 						layoutInterfaceService.blobPrototipos(prototipo);
-					} if (prototipo.getOriginalFilename().contains(".pdf") ) {
+					}
+					if (prototipo.getOriginalFilename().contains(".pdf") ) {
 						laymodel.setLayoutPdf(prototipo.getOriginalFilename());
 						layoutInterfaceService.blobPrototipos(prototipo);
 					}
@@ -103,20 +106,23 @@ public class LayoutsController {
 				return ResponseEntity.badRequest().body(HttpStatus.BAD_REQUEST);
 			}
 			
-		}else {
-			LayoutsModel laymodel =	layoutInterfaceService.getLayout(Integer.valueOf(request.getIdLayouts().toString()));
-			laymodel.setIdPrototipo(Integer.valueOf( request.getPrototipo()));
+		} else {
+			LayoutsModel laymodel = layoutInterfaceService.getLayout(Integer.valueOf(request.getIdLayouts().toString()));
+			laymodel.setIdPrototipo(Integer.valueOf(request.getPrototipo()));
 			try {
 				request.getDescripcion().forEach(prototipo -> {
 					log.info(prototipo.getOriginalFilename());
-					if(prototipo.getOriginalFilename().contains(".cad") ){
+					if (prototipo.getOriginalFilename().contains(".cad") ||
+							prototipo.getOriginalFilename().contains(".dxf") ||
+							prototipo.getOriginalFilename().contains(".dwg")) {
 						laymodel.setLayoutCad(prototipo.getOriginalFilename());
 						layoutInterfaceService.blobPrototipos(prototipo);
-					} if (prototipo.getOriginalFilename().contains(".pdf") ) {
+					}
+					if (prototipo.getOriginalFilename().contains(".pdf")) {
 						laymodel.setLayoutPdf(prototipo.getOriginalFilename());
 						layoutInterfaceService.blobPrototipos(prototipo);
 					}
-					
+
 				});
 				laymodel.setIdEstatus(estatusService.findByIdEstatus(0L).get());
 				laymodel.setUltimaModificacion(ScopeUtils.obtenerFechaActualMx());
