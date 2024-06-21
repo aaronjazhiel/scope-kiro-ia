@@ -130,6 +130,7 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 
 			 */
 			attributes.addAttribute("token", principal.getIdToken().getTokenValue());
+			attributes.addAttribute("Refreshtoken", principal.getClaims().get("RefreshToken"));
 		}
 		return new RedirectView(successLogin);
 	}

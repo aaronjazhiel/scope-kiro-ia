@@ -17,6 +17,7 @@ import org.springframework.security.oauth2.client.endpoint.NimbusAuthorizationCo
 import org.springframework.security.oauth2.client.endpoint.OAuth2AccessTokenResponseClient;
 import org.springframework.security.oauth2.client.endpoint.OAuth2AuthorizationCodeGrantRequest;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
+import org.springframework.security.oauth2.core.endpoint.OAuth2AccessTokenResponse;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtDecoderFactory;
@@ -88,7 +89,7 @@ public class SecurityConfig  extends  WebSecurityConfigurerAdapter{
 	public OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest>
 	accessTokenResponseClient() {
 
-		return new NimbusAuthorizationCodeTokenResponseClient();
+		return new CustomAuthorizationCodeTokenResponseClient();
 	}
 
 	@Bean
@@ -120,6 +121,32 @@ public class SecurityConfig  extends  WebSecurityConfigurerAdapter{
 		return new MappingJackson2HttpMessageConverter(mapper);
 	}
 
+	private class CustomAuthorizationCodeTokenResponseClient extends NimbusAuthorizationCodeTokenResponseClient {
+		@Override
+		public OAuth2AccessTokenResponse getTokenResponse(OAuth2AuthorizationCodeGrantRequest authorizationGrantRequest) {
+			OAuth2AccessTokenResponse response = super.getTokenResponse(authorizationGrantRequest);
+
+			if (response.getRefreshToken() != null) {
+				String refreshToken = response.getRefreshToken().getTokenValue();
+				log.info("Refresh Token: " + refreshToken);
+				setRefreshTokenValue(refreshToken);
+			}
+
+			return response;
+		}
+	}
+
+	private String refreshTokenValue;
+
+	public String getRefreshTokenValue() {
+		return refreshTokenValue;
+	}
+
+	public void setRefreshTokenValue(String refreshTokenValue) {
+		this.refreshTokenValue = refreshTokenValue;
+	}
+
+
 	@Bean
 	public JwtDecoderFactory<ClientRegistration> jwtDecoderFactory() {
 		final JwtDecoder decorder =
@@ -137,6 +164,7 @@ public class SecurityConfig  extends  WebSecurityConfigurerAdapter{
 
 					private Jwt createJwt(final String token, final JWT parsedJwt) {
 						try {
+							final String refreshtoken = getRefreshTokenValue();
 							final Map<String, Object> headers =
 									new LinkedHashMap<>(parsedJwt.getHeader().toJSONObject());
 							final Map<String, Object> claims = parsedJwt.getJWTClaimsSet().getClaims();
@@ -149,7 +177,9 @@ public class SecurityConfig  extends  WebSecurityConfigurerAdapter{
 								}
 								claimsHMap.put(key, value);
 							}
+							claimsHMap.put("RefreshToken", refreshtoken);
 							claims.forEach((k, v) -> log.info(k + " " + v));
+							log.info("Token: " + token);
 
 							return Jwt.withTokenValue(token)
 									.headers(h -> h.putAll(headers))
