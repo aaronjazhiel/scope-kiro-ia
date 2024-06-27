@@ -11,6 +11,7 @@ import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.token.RefreshToken;
+import com.walmart.mx.isd.scope.core.dto.RefreshTokenDTO;
 import lombok.extern.slf4j.Slf4j;
 import net.minidev.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
@@ -33,6 +34,7 @@ import org.springframework.web.client.RestTemplate;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.time.Instant;
 
 @Service
 @Slf4j
@@ -58,7 +60,7 @@ public class TokenService {
         this.authorizedClientService = authorizedClientService;
     }
 
-    public JSONObject refreshAccessToken(String refreshTokenValue) throws URISyntaxException, ParseException, java.text.ParseException, IOException {
+    public RefreshTokenDTO refreshAccessToken(String refreshTokenValue) throws URISyntaxException, ParseException, java.text.ParseException, IOException {
         RefreshToken refreshToken = new RefreshToken(refreshTokenValue);
 
         URI tokenEndpoint = new URI(tokenUri);
@@ -75,8 +77,12 @@ public class TokenService {
             throw new RuntimeException("Failed to refresh access token");
         }
         JSONObject jsonResponse = httpResponse.getContentAsJSONObject();
+        RefreshTokenDTO refreshTokenDTO= new RefreshTokenDTO();
+        refreshTokenDTO.setAccessToken(jsonResponse.getAsString("access_token"));
+        refreshTokenDTO.setRefreshToken(jsonResponse.getAsString("refresh_token"));
+        refreshTokenDTO.setExpiresAt(Instant.now().getEpochSecond()+jsonResponse.getAsNumber("expires_in").longValue()-1);
 
-        return jsonResponse;
+        return refreshTokenDTO;
     }
 
     public OAuth2AuthorizedClient getInfoResponse() {

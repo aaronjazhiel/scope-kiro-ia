@@ -114,7 +114,7 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 			attributes.addAttribute("x", infoEncode);
 			attributes.addAttribute("token", authorizedClient.getAccessToken().getTokenValue());
 			attributes.addAttribute("refreshToken", authorizedClient.getRefreshToken().getTokenValue());
-			attributes.addAttribute("expiresAt", authorizedClient.getAccessToken().getExpiresAt());
+			attributes.addAttribute("expiresAt", authorizedClient.getAccessToken().getExpiresAt().getEpochSecond());
 
 		}
 		return new RedirectView(successLogin);

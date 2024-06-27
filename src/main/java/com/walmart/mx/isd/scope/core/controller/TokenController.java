@@ -1,6 +1,7 @@
 package com.walmart.mx.isd.scope.core.controller;
 
 import com.sun.istack.NotNull;
+import com.walmart.mx.isd.scope.core.dto.RefreshTokenDTO;
 import com.walmart.mx.isd.scope.core.services.TokenService;
 import net.minidev.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,9 +32,9 @@ public class TokenController {
     }
 
     @GetMapping("/refresh-token")
-    public JSONObject refreshToken(@RequestParam String refreshToken) {
+    public RefreshTokenDTO refreshToken(@RequestParam String refreshToken) {
         try {
-            JSONObject newAccessToken = tokenService.refreshAccessToken(refreshToken);
+            RefreshTokenDTO newAccessToken = tokenService.refreshAccessToken(refreshToken);
             return newAccessToken;
         } catch (Exception e) {
             return null;
