@@ -13,20 +13,16 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
-import org.springframework.security.oauth2.client.endpoint.NimbusAuthorizationCodeTokenResponseClient;
-import org.springframework.security.oauth2.client.endpoint.OAuth2AccessTokenResponseClient;
-import org.springframework.security.oauth2.client.endpoint.OAuth2AuthorizationCodeGrantRequest;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
-import org.springframework.security.oauth2.core.endpoint.OAuth2AccessTokenResponse;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtDecoderFactory;
 import org.springframework.security.oauth2.jwt.JwtException;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.session.jdbc.config.annotation.web.http.EnableJdbcHttpSession;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
 import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -50,6 +46,15 @@ public class SecurityConfig  extends  WebSecurityConfigurerAdapter{
 	@Value("${cross.origin.localhost}")
 	private String allowedOriginLocalhost;
 
+	@Value("${spring.security.oauth2.resourceserver.opaquetoken.introspection-uri}")
+	private String introspectionUri;
+
+	@Value("${spring.security.oauth2.resourceserver.opaquetoken.client-id}")
+	private String clientId;
+
+	@Value("${spring.security.oauth2.resourceserver.opaquetoken.client-secret}")
+	private String clientSecret;
+
 
 	@Override
 	protected void configure(HttpSecurity http) throws Exception {
@@ -62,34 +67,14 @@ public class SecurityConfig  extends  WebSecurityConfigurerAdapter{
 				.antMatchers("/", "/login", "/health/**")
 				.permitAll()
 				.anyRequest()
-				.authenticated()
-				.and()
-				.csrf()
-				.disable()
-				.oauth2Login()
-				.tokenEndpoint()
-				.accessTokenResponseClient(accessTokenResponseClient())
-				.and()
-				.defaultSuccessUrl("/oauth-login", true)
-				.and()
-				.logout().logoutRequestMatcher(new AntPathRequestMatcher("/salir"))
-				.deleteCookies("JSESSIONID")
-				.clearAuthentication(true)
-				.invalidateHttpSession(true)
-				.logoutSuccessUrl("/login")
-				.and()
-				.sessionManagement()
-				.invalidSessionUrl("/login")
-				.and()
-				.oauth2ResourceServer()
-				.jwt();
-	}
-
-	@Bean
-	public OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest>
-	accessTokenResponseClient() {
-
-		return new CustomAuthorizationCodeTokenResponseClient();
+				.authenticated().and()
+				.oauth2Login(oauth2Login -> oauth2Login
+						.defaultSuccessUrl("/oauth-login", true)
+				)
+				.oauth2ResourceServer(oauth2 -> oauth2
+						.opaqueToken(opaqueToken -> opaqueToken
+								.introspectionUri(introspectionUri)
+								.introspectionClientCredentials(clientId,clientSecret)));
 	}
 
 	@Bean
@@ -121,31 +106,6 @@ public class SecurityConfig  extends  WebSecurityConfigurerAdapter{
 		return new MappingJackson2HttpMessageConverter(mapper);
 	}
 
-	private class CustomAuthorizationCodeTokenResponseClient extends NimbusAuthorizationCodeTokenResponseClient {
-		@Override
-		public OAuth2AccessTokenResponse getTokenResponse(OAuth2AuthorizationCodeGrantRequest authorizationGrantRequest) {
-			OAuth2AccessTokenResponse response = super.getTokenResponse(authorizationGrantRequest);
-
-			if (response.getRefreshToken() != null) {
-				String refreshToken = response.getRefreshToken().getTokenValue();
-				log.info("Refresh Token: " + refreshToken);
-				setRefreshTokenValue(refreshToken);
-			}
-
-			return response;
-		}
-	}
-
-	private String refreshTokenValue;
-
-	public String getRefreshTokenValue() {
-		return refreshTokenValue;
-	}
-
-	public void setRefreshTokenValue(String refreshTokenValue) {
-		this.refreshTokenValue = refreshTokenValue;
-	}
-
 
 	@Bean
 	public JwtDecoderFactory<ClientRegistration> jwtDecoderFactory() {
@@ -164,7 +124,6 @@ public class SecurityConfig  extends  WebSecurityConfigurerAdapter{
 
 					private Jwt createJwt(final String token, final JWT parsedJwt) {
 						try {
-							final String refreshtoken = getRefreshTokenValue();
 							final Map<String, Object> headers =
 									new LinkedHashMap<>(parsedJwt.getHeader().toJSONObject());
 							final Map<String, Object> claims = parsedJwt.getJWTClaimsSet().getClaims();
@@ -177,9 +136,8 @@ public class SecurityConfig  extends  WebSecurityConfigurerAdapter{
 								}
 								claimsHMap.put(key, value);
 							}
-							claimsHMap.put("RefreshToken", refreshtoken);
 							claims.forEach((k, v) -> log.info(k + " " + v));
-							log.info("Token: " + token);
+							log.info("Token------------: " + token);
 
 							return Jwt.withTokenValue(token)
 									.headers(h -> h.putAll(headers))
@@ -192,8 +150,7 @@ public class SecurityConfig  extends  WebSecurityConfigurerAdapter{
 					}
 				};
 		return context -> decorder;
+
 	}
-
-
 
 }

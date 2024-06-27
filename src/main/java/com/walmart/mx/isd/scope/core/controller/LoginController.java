@@ -6,6 +6,7 @@ import com.walmart.mx.isd.scope.core.model.LayoutsModel;
 import com.walmart.mx.isd.scope.core.services.EstatusService;
 import com.walmart.mx.isd.scope.core.services.GruposService;
 import com.walmart.mx.isd.scope.core.services.LayoutInterfaceService;
+import com.walmart.mx.isd.scope.core.services.TokenService;
 import com.walmart.mx.isd.scope.core.services.UsuariosService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +14,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
 import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -31,6 +34,7 @@ import java.util.Map;
 @Slf4j
 @RestController
 public class LoginController /* implements AuthenticationSuccessHandler */ {
+	private final OAuth2AuthorizedClientService authorizedClientService;
 	// peticion para asignar valores predeterminados a una clase, en este caso, para el inicio de sesion
 	@Value("${success.login}")
 	private String successLogin;
@@ -56,7 +60,15 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	// Autowired que inyecta las dependecias de la clase estatusService
 	@Autowired
 	EstatusService estatusService;
+
+	@Autowired
+	TokenService tokenService;
+
 //codigo para el inicio de sesion de los deferentes usuarios
+
+	public LoginController(OAuth2AuthorizedClientService authorizedClientService) {
+		this.authorizedClientService = authorizedClientService;
+	}
 
 	SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss");
 
@@ -94,43 +106,16 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 
 			UserInfoResponse userInfoResponse = UserInfoResponse.builder().grupo(groups).username(principal.getNickName())
 					.email(attrName).build();
-
+			OAuth2AuthorizedClient authorizedClient = tokenService.getInfoResponse();
 
 			String info = userInfoResponse.toString();
 			String infoEncode = Base64.getEncoder().encodeToString(info.getBytes());
 			Base64.getDecoder().decode(infoEncode.getBytes());
 			attributes.addAttribute("x", infoEncode);
-/*
+			attributes.addAttribute("token", authorizedClient.getAccessToken().getTokenValue());
+			attributes.addAttribute("refreshToken", authorizedClient.getRefreshToken().getTokenValue());
+			attributes.addAttribute("expiresAt", authorizedClient.getAccessToken().getExpiresAt());
 
-
-			String info = userInfoResponse.toString();
-			String infoEncode = Base64.getEncoder().encodeToString(info.getBytes());
-			Base64.getDecoder().decode(infoEncode.getBytes());
-
-			attributes.addAttribute("x", infoEncode);
-			OidcIdToken token = principal.getIdToken();
-			Date myDate = Date.from(token.getExpiresAt());
-			String expire = Base64.getEncoder().encodeToString(formatter.format(myDate).getBytes());
-
-
-			attributes.addAttribute("token", token.getTokenValue());
-			attributes.addAttribute("expire", expire);
-
-			log.info("name: "+attr.get("sAMAccountName").toString());
-			ScUsuarios usuarioLogueado = usuariosService.loadByUsuario(attrName.trim()) ;
-
-			if (usuarioLogueado == null) {
-				log.info("Usuario no encontrado");
-				return new RedirectView(successError);
-			}
-
-			usuarioLogueado.setToken(token.getTokenValue());
-			usuariosService.saveUsuario(usuarioLogueado);
-			log.info(attributes.toString());
-
-			 */
-			attributes.addAttribute("token", principal.getIdToken().getTokenValue());
-			attributes.addAttribute("Refreshtoken", principal.getClaims().get("RefreshToken"));
 		}
 		return new RedirectView(successLogin);
 	}
