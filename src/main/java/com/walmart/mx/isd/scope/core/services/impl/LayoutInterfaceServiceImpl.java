@@ -1,20 +1,5 @@
 package com.walmart.mx.isd.scope.core.services.impl;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.URISyntaxException;
-import java.security.InvalidKeyException;
-import java.util.List;
-
-import javax.transaction.Transactional;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-
 import com.microsoft.azure.storage.CloudStorageAccount;
 import com.microsoft.azure.storage.OperationContext;
 import com.microsoft.azure.storage.StorageException;
@@ -25,11 +10,33 @@ import com.microsoft.azure.storage.blob.CloudBlobClient;
 import com.microsoft.azure.storage.blob.CloudBlobContainer;
 import com.microsoft.azure.storage.blob.CloudBlockBlob;
 import com.microsoft.azure.storage.blob.ListBlobItem;
+import com.walmart.mx.isd.scope.core.dto.LayoutSortColumn;
+import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
+import com.walmart.mx.isd.scope.core.repositories.EstatusRepository;
 import com.walmart.mx.isd.scope.core.repositories.JpaLayoutRepository;
 import com.walmart.mx.isd.scope.core.services.LayoutInterfaceService;
-
+import com.walmart.mx.isd.scope.core.utils.Utileria;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import javax.transaction.Transactional;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URISyntaxException;
+import java.security.InvalidKeyException;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -42,7 +49,15 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 	String defaultContainer;
 
 	@Autowired
+	EstatusRepository estatusRepository;
+
+	@Autowired
 	JpaLayoutRepository jpaLayoutRepository;
+
+	@Autowired
+	Utileria utileria;
+
+
 
 	@Override
 	@Transactional
@@ -52,8 +67,28 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 	}
 
 	@Override
-	public List<LayoutsModel> obtenerLayouts(long idFormato) {
-		return jpaLayoutRepository.fetchLayoutEstatusDataInnerJoin(idFormato);
+	public Page<LayoutsModel>  obtenerLayouts(long idFormato, PageParams pageParams,String idOperation) {
+
+		Integer pageNumber = (pageParams.getPageNumber()!=null)?pageParams.getPageNumber():0;
+		Integer pageSize = (pageParams.getPageSize()!=null)?pageParams.getPageSize():20;
+		Sort.Direction direction = (pageParams.getSortDir()!=null)? pageParams.getSortDir():Sort.Direction.ASC;
+		String sort = (pageParams.getSort()!=null)?pageParams.getSort():"idlayouts";
+		LayoutSortColumn sortColumn = LayoutSortColumn.fromSortColumn(sort);
+
+		Pageable page = PageRequest.of(pageNumber, pageSize, Sort.by(direction, sortColumn.getDbColumn()));
+
+		Page<LayoutsModel> responseBdPage = jpaLayoutRepository.fetchLayoutEstatusDataInnerJoinPage(idFormato, page);
+		utileria.getEstadoLayous();
+
+		List<LayoutsModel> modifiedContent = responseBdPage.getContent().stream()
+				.map(dto -> {
+					dto.setDescEstatus(utileria.recoveryCatalogs(dto.getIdEstatus().getIdEstatus().toString()));
+					return dto;
+				})
+				.collect(Collectors.toList());
+
+		responseBdPage =new PageImpl<>(modifiedContent, page, responseBdPage.getTotalElements());
+		return responseBdPage;
 	}
 
 	@Override
@@ -89,7 +124,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 	public String findEstatusSolicitud(long idLayout) {
 		return jpaLayoutRepository.findEstatusSolicitud(idLayout);
 	}
-	
+
 	@Override
 	public ByteArrayInputStream descargarFicha(String nombre) throws IOException{
 		ByteArrayInputStream byteArrayInputStream = null;
@@ -140,12 +175,12 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 
 		return byteArrayInputStream;
 	}
-	
+
 	@Override
 	public List<LayoutsModel> getSolicitudesAprobadores() {
 		return jpaLayoutRepository.getSolicitudesAprobadores();
 	}
-	
+
 	@Override
 	public List<LayoutsModel> LayoutsEstatusAprobaciones() {
 		return jpaLayoutRepository.LayoutsEstatusAprobaciones();
