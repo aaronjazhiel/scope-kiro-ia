@@ -1,6 +1,7 @@
 package com.walmart.mx.isd.scope.core.dto;
 
-public enum LayoutSortColumn {
+public enum
+LayoutSortColumn {
         ID_LAYOUTS("ID_LAYOUTS", "idLayouts"),
         ID_PROTOTIPO("ID_PROTOTIPO", "idPrototipo"),
         LAYOUT_CAD("LAYOUT_CAD", "layoutCad"),
@@ -37,4 +38,6 @@ public enum LayoutSortColumn {
             throw new IllegalArgumentException("No enum constant for sort column: " + sortColumn);
         }
     }
+
+
 
