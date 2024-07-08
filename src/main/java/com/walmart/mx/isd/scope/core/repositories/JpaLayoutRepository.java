@@ -18,18 +18,18 @@ public interface JpaLayoutRepository extends JpaRepository<LayoutsModel, Integer
 			+ "			  CASE WHEN solc.ID_ESTATUS IS NULL THEN "
 			+ "				 'LAYOUT' ELSE 'SCOPE' END AS TIPO_SOLICITUD, "
 			+ "			  CASE WHEN solc.ID_ESTATUS IS NULL THEN "
-			+ "				 sl.ID_ESTATUS  ELSE solc.ID_ESTATUS END AS ID_ESTATUS, '0' DESC_ESTATUS, "
+			+ "				 sl.ID_ESTATUS  ELSE solc.ID_ESTATUS END AS ID_ESTATUS, se.DESC_ESTATUS, "
 			+ " sl.FLUJO_APROBACION, sl.ESTADO_APROBACION, sl.RECHAZO "+
 			" FROM SC_LAYOUTS sl LEFT JOIN SC_ORDERS_LAYOUTS_CATALOGS solc ON solc.ID_LAYOUTS = sl.ID_LAYOUTS " +
 			"INNER JOIN  SC_PROTOTIPOS sp ON sl.ID_PROTOTIPO = sp.ID_PROTOTIPO "
 			+ "			INNER JOIN SC_FORMATOS_NEGOCIO sfn ON sfn.ID_FORMATO = sp.ID_FORMATO " +
-			"INNER JOIN SC_ESTATUS se ON se.ID_ESTATUS = sl.ID_ESTATUS OR solc.ID_ESTATUS = se.ID_ESTATUS WHERE sfn.ID_FORMATO = :idFormato",
+			"INNER JOIN SC_ESTATUS se ON se.ID_ESTATUS = sl.ID_ESTATUS OR solc.ID_ESTATUS = se.ID_ESTATUS WHERE (:idFormato IS NULL OR sfn.ID_FORMATO = :idFormato)",
 			countQuery = "SELECT COUNT(*) FROM (SELECT DISTINCT sl.ID_LAYOUTS FROM SC_LAYOUTS sl "
 					+"    LEFT JOIN SC_ORDERS_LAYOUTS_CATALOGS solc ON solc.ID_LAYOUTS = sl.ID_LAYOUTS "
 					+"   INNER JOIN SC_PROTOTIPOS sp ON sl.ID_PROTOTIPO = sp.ID_PROTOTIPO"
 					+" INNER JOIN SC_FORMATOS_NEGOCIO sfn ON sfn.ID_FORMATO = sp.ID_FORMATO     "
 					+" INNER JOIN SC_ESTATUS se ON se.ID_ESTATUS = sl.ID_ESTATUS OR solc.ID_ESTATUS = se.ID_ESTATUS "
-					+"WHERE sfn.ID_FORMATO = :idFormato) AS countQueryAlias",nativeQuery = true)
+					+"WHERE (:idFormato IS NULL OR sfn.ID_FORMATO = :idFormato)) AS countQueryAlias",nativeQuery = true)
 	public Page<LayoutsModel>fetchLayoutEstatusDataInnerJoinPage(@Param("idFormato") Long idFormato, Pageable pageParams);
 
 	//query que trae el estatus de los layouts, ya sea aprobado, rechazado o en flujo de aprobacion

@@ -74,20 +74,17 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 		Sort.Direction direction = (pageParams.getSortDir()!=null)? pageParams.getSortDir():Sort.Direction.ASC;
 		String sort = (pageParams.getSort()!=null)?pageParams.getSort():"idlayouts";
 		LayoutSortColumn sortColumn = LayoutSortColumn.fromSortColumn(sort);
-
 		Pageable page = PageRequest.of(pageNumber, pageSize, Sort.by(direction, sortColumn.getDbColumn()));
-
 		Page<LayoutsModel> responseBdPage = jpaLayoutRepository.fetchLayoutEstatusDataInnerJoinPage(idFormato, page);
-		utileria.getEstadoLayous();
 
-		List<LayoutsModel> modifiedContent = responseBdPage.getContent().stream()
-				.map(dto -> {
-					dto.setDescEstatus(utileria.recoveryCatalogs(dto.getIdEstatus().getIdEstatus().toString()));
-					return dto;
-				})
-				.collect(Collectors.toList());
+		/*
+		// modificacion original , se analiza y el Dato principal del estado ya va en la consults
+		List<LayoutsModel> layouts = layoutInterfaceService.obtenerLayouts(idFormato);
+		layouts.forEach(v -> {
+				v.setDescEstatus(estatusService.findByIdEstatus(v.getIdEstatus().getIdEstatus()).get().getDescEstatus());
+		});
 
-		responseBdPage =new PageImpl<>(modifiedContent, page, responseBdPage.getTotalElements());
+		 */
 		return responseBdPage;
 	}
 
@@ -177,8 +174,17 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 	}
 
 	@Override
-	public List<LayoutsModel> getSolicitudesAprobadores() {
-		return jpaLayoutRepository.getSolicitudesAprobadores();
+	public Page<LayoutsModel> getSolicitudesAprobadores( PageParams pageParams,String idOperation) {
+		Integer pageNumber = (pageParams.getPageNumber()!=null)?pageParams.getPageNumber():0;
+		Integer pageSize = (pageParams.getPageSize()!=null)?pageParams.getPageSize():20;
+		Sort.Direction direction = (pageParams.getSortDir()!=null)? pageParams.getSortDir():Sort.Direction.ASC;
+		String sort = (pageParams.getSort()!=null)?pageParams.getSort():"idlayouts";
+		LayoutSortColumn sortColumn = LayoutSortColumn.fromSortColumn(sort);
+		Pageable page = PageRequest.of(pageNumber, pageSize, Sort.by(direction, sortColumn.getDbColumn()));
+		Page<LayoutsModel> responseBdPage = jpaLayoutRepository.fetchLayoutEstatusDataInnerJoinPage(null, page);
+		//jpaLayoutRepository.getSolicitudesAprobadores();
+
+		return responseBdPage;
 	}
 
 	@Override

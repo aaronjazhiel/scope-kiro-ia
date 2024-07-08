@@ -1,5 +1,6 @@
 package com.walmart.mx.isd.scope.core.controller;
 
+import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.dto.UserInfoResponse;
 import com.walmart.mx.isd.scope.core.model.GruposNegociosFormatosModel;
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
@@ -9,8 +10,10 @@ import com.walmart.mx.isd.scope.core.services.LayoutInterfaceService;
 import com.walmart.mx.isd.scope.core.services.TokenService;
 import com.walmart.mx.isd.scope.core.services.UsuariosService;
 import lombok.extern.slf4j.Slf4j;
+import org.springdoc.api.annotations.ParameterObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -18,6 +21,7 @@ import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
 import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -30,6 +34,8 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+
 //Controlador de las peticiones http a la tabla Login
 @Slf4j
 @RestController
@@ -131,12 +137,12 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	}
 	// codigo que permite el perfilamiente de los diferentes usuarios aprobadores dentro de la base de datos
 	@GetMapping(value = "/api/perfilamiento/aprobadores", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<List<LayoutsModel>> getPerfilAprobadores() {
-		log.info("Buscara las solicitudes para los aprobadores SCOPE: ");
-		List<LayoutsModel> layouts = layoutInterfaceService.getSolicitudesAprobadores();
-		layouts.forEach(v -> {
-			v.setDescEstatus(estatusService.findByIdEstatus(v.getIdEstatus().getIdEstatus()).get().getDescEstatus());
-		});
+	public ResponseEntity<Page<LayoutsModel>> getPerfilAprobadores( @ParameterObject PageParams pageParams) {
+		String idOperation = UUID.randomUUID().toString();
+		log.info("request getPerfilAprobadores : idOperacion {},pageParams:{},{}",idOperation,pageParams);
+		Page<LayoutsModel> layouts = layoutInterfaceService.getSolicitudesAprobadores(pageParams,idOperation);
+		log.info("response getPerfilAprobadores : idOperacion {},result::{},{}",idOperation,layouts);
+
 		return ResponseEntity.ok().body(layouts);
 
 	}
