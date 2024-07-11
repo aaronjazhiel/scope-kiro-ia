@@ -141,7 +141,6 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	public ResponseEntity<Page<LayoutsModel>> getPerfilAprobadores( @ParameterObject PageParams pageParams) {
 		String idOperation = UUID.randomUUID().toString();
 		LayoutsRequest repositoryRequest= new LayoutsRequest();
-		repositoryRequest.setConsultaApradores(true);
 
 		log.info("request getPerfilAprobadores : idOperacion {},idFormato:{},{},{}",idOperation,pageParams,repositoryRequest);
 		Page<LayoutsModel> layouts = layoutInterfaceService.obtenerLayouts(repositoryRequest,pageParams,idOperation);
