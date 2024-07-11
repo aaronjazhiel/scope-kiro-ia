@@ -10,11 +10,13 @@ import com.microsoft.azure.storage.blob.CloudBlobClient;
 import com.microsoft.azure.storage.blob.CloudBlobContainer;
 import com.microsoft.azure.storage.blob.CloudBlockBlob;
 import com.microsoft.azure.storage.blob.ListBlobItem;
-import com.walmart.mx.isd.scope.core.dto.LayoutSortColumn;
+import com.walmart.mx.isd.scope.core.dto.LayoutsRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
 import com.walmart.mx.isd.scope.core.repositories.EstatusRepository;
 import com.walmart.mx.isd.scope.core.repositories.JpaLayoutRepository;
+import com.walmart.mx.isd.scope.core.repositories.LayoutCustomRepository;
+import com.walmart.mx.isd.scope.core.response.LayoutsResponse;
 import com.walmart.mx.isd.scope.core.services.LayoutInterfaceService;
 import com.walmart.mx.isd.scope.core.utils.Utileria;
 import lombok.extern.slf4j.Slf4j;
@@ -24,7 +26,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -35,6 +36,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URISyntaxException;
 import java.security.InvalidKeyException;
+import java.text.SimpleDateFormat;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -57,7 +60,8 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 	@Autowired
 	Utileria utileria;
 
-
+	@Autowired
+	LayoutCustomRepository layoutCustomRepository;
 
 	@Override
 	@Transactional
@@ -67,27 +71,46 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 	}
 
 	@Override
-	public Page<LayoutsModel>  obtenerLayouts(long idFormato, PageParams pageParams,String idOperation) {
+	public Page<LayoutsModel>  obtenerLayouts(LayoutsRequest repositoryRequest, PageParams pageParams,String idOperation) {
+		List<LayoutsResponse> result = null;
+		Page<LayoutsModel> resp=null;
+		try{
+			Integer pageNumber = (pageParams.getPageNumber()!=null)?pageParams.getPageNumber():0;
+			Integer pageSize = (pageParams.getPageSize()!=null)?pageParams.getPageSize():20;
+			pageParams.setPageNumber(pageNumber);
+			pageParams.setPageSize(pageSize);
+			Pageable page = PageRequest.of(pageNumber, pageSize);
 
-		Integer pageNumber = (pageParams.getPageNumber()!=null)?pageParams.getPageNumber():0;
-		Integer pageSize = (pageParams.getPageSize()!=null)?pageParams.getPageSize():20;
-		Sort.Direction direction = (pageParams.getSortDir()!=null)? pageParams.getSortDir():Sort.Direction.ASC;
-		String sort = (pageParams.getSort()!=null)?pageParams.getSort():"idlayouts";
-		LayoutSortColumn sortColumn = LayoutSortColumn.fromSortColumn(sort);
-		Pageable page = PageRequest.of(pageNumber, pageSize, Sort.by(direction, sortColumn.getDbColumn()));
-		Page<LayoutsModel> responseBdPage = jpaLayoutRepository.fetchLayoutEstatusDataInnerJoinPage(idFormato, page);
+			Integer resultInt = layoutCustomRepository.countAllByExample(repositoryRequest);
+			List<LayoutsModel> x = layoutCustomRepository.findAllByExample(repositoryRequest, pageParams);
+			utileria.getEstadoLayous();
 
-		/*
-		// modificacion original , se analiza y el Dato principal del estado ya va en la consults
-		List<LayoutsModel> layouts = layoutInterfaceService.obtenerLayouts(idFormato);
-		layouts.forEach(v -> {
-				v.setDescEstatus(estatusService.findByIdEstatus(v.getIdEstatus().getIdEstatus()).get().getDescEstatus());
-		});
-
-		 */
-		return responseBdPage;
+			result = new LinkedList<>();
+			if(x != null && !x.isEmpty()){
+				result = x.stream().map(y -> LayoutsResponse
+								.builder()
+								.idLayouts(y.getIdLayouts())
+								.idPrototipo(y.getIdPrototipo())
+								.layoutCad(y.getLayoutCad())
+								.layoutPdf(y.getLayoutPdf())
+								.fechaCarga(y.getFechaCarga())
+								.idEstatus(y.getIdEstatus().getIdEstatus())
+								.ultimaModificacion(y.getUltimaModificacion())
+								.comentarios(y.getComentarios())
+								.flujoAprobacion(y.getFlujoAprobacion())
+								.rechazo(y.getRechazo())
+								.estadoAprobacion(y.getEstadoAprobacion())
+								.descEstatus(utileria.recoveryCatalogs(y.getIdEstatus().getIdEstatus().toString()))
+								.tipoSolicitud(y.getTipoSolicitud())
+								.build())
+						.collect(Collectors.toList());
+			}
+			resp = new PageImpl(result, page, resultInt);
+		}catch (Exception e ){
+			e.printStackTrace();
+		}
+		return resp;
 	}
-
 	@Override
 	public LayoutsModel getLayout(Integer idLayout) {
 		return jpaLayoutRepository.findByIdLayout(idLayout);
@@ -116,7 +139,6 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 			log.error("Error al cargar el archivo: " + prototipos.getOriginalFilename() + " :" + e);
 		}
 	}
-
 
 	public String findEstatusSolicitud(long idLayout) {
 		return jpaLayoutRepository.findEstatusSolicitud(idLayout);
@@ -174,17 +196,8 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 	}
 
 	@Override
-	public Page<LayoutsModel> getSolicitudesAprobadores( PageParams pageParams,String idOperation) {
-		Integer pageNumber = (pageParams.getPageNumber()!=null)?pageParams.getPageNumber():0;
-		Integer pageSize = (pageParams.getPageSize()!=null)?pageParams.getPageSize():20;
-		Sort.Direction direction = (pageParams.getSortDir()!=null)? pageParams.getSortDir():Sort.Direction.ASC;
-		String sort = (pageParams.getSort()!=null)?pageParams.getSort():"idlayouts";
-		LayoutSortColumn sortColumn = LayoutSortColumn.fromSortColumn(sort);
-		Pageable page = PageRequest.of(pageNumber, pageSize, Sort.by(direction, sortColumn.getDbColumn()));
-		Page<LayoutsModel> responseBdPage = jpaLayoutRepository.fetchLayoutEstatusDataInnerJoinPage(null, page);
-		//jpaLayoutRepository.getSolicitudesAprobadores();
-
-		return responseBdPage;
+	public Page<LayoutsModel> getSolicitudesAprobadores(PageParams pageParams, String idOperation) {
+		return null;
 	}
 
 	@Override
@@ -194,12 +207,13 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 
 	@Override
 	public List<LayoutsModel> getSolicitudesCompras() {
-		return jpaLayoutRepository.getSolicitudesCompras();
+		return null;
 	}
 
 	@Override
 	public List<LayoutsModel> getSolicitudesAprobadoresCatalogos() {
-		return jpaLayoutRepository.getSolicitudesAprobadoresCatalogos();
+		return null;
 	}
+
 
 }

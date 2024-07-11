@@ -4,6 +4,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.List;
 
+import com.walmart.mx.isd.scope.core.dto.LayoutsRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import org.springframework.data.domain.Page;
 import org.springframework.web.multipart.MultipartFile;
@@ -15,7 +16,8 @@ public interface LayoutInterfaceService {
 
 	public void guardarLayouts(LayoutsModel layouts);
 	public void blobPrototipos(MultipartFile prototipos);
-	public Page<LayoutsModel>  obtenerLayouts(long idFormato, PageParams pageParams,String idOperation);
+	//funcion generica para devolver los models
+	public Page<LayoutsModel>  obtenerLayouts(LayoutsRequest repositoryRequest, PageParams pageParams, String idOperation);
 	public LayoutsModel getLayout(Integer idLayout );
 	public LayoutsModel updateLayout(LayoutsModel layoutsModel);
 	public String findEstatusSolicitud(long idLayout);

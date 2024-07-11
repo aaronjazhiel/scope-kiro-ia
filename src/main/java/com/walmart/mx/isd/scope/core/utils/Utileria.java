@@ -58,5 +58,11 @@ public class Utileria {
         return valor;
     }
 
+    public static boolean isGreaterThanZero(Long i){
+        return i != null && i >= 0;
+    }
+    public static boolean isNotBlankString(String string) {
+        return string != null && !string.isEmpty();
+    }
 
 }

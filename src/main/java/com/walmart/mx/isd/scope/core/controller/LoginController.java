@@ -1,5 +1,6 @@
 package com.walmart.mx.isd.scope.core.controller;
 
+import com.walmart.mx.isd.scope.core.dto.LayoutsRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.dto.UserInfoResponse;
 import com.walmart.mx.isd.scope.core.model.GruposNegociosFormatosModel;
@@ -21,7 +22,6 @@ import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
 import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -136,11 +136,15 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 
 	}
 	// codigo que permite el perfilamiente de los diferentes usuarios aprobadores dentro de la base de datos
+
 	@GetMapping(value = "/api/perfilamiento/aprobadores", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<Page<LayoutsModel>> getPerfilAprobadores( @ParameterObject PageParams pageParams) {
 		String idOperation = UUID.randomUUID().toString();
-		log.info("request getPerfilAprobadores : idOperacion {},pageParams:{},{}",idOperation,pageParams);
-		Page<LayoutsModel> layouts = layoutInterfaceService.getSolicitudesAprobadores(pageParams,idOperation);
+		LayoutsRequest repositoryRequest= new LayoutsRequest();
+		repositoryRequest.setConsultaApradores(true);
+
+		log.info("request getPerfilAprobadores : idOperacion {},idFormato:{},{},{}",idOperation,pageParams,repositoryRequest);
+		Page<LayoutsModel> layouts = layoutInterfaceService.obtenerLayouts(repositoryRequest,pageParams,idOperation);
 		log.info("response getPerfilAprobadores : idOperacion {},result::{},{}",idOperation,layouts);
 
 		return ResponseEntity.ok().body(layouts);
@@ -148,21 +152,26 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	}
 	// codigo que permite el perfilamiente de los diferentes usuarios de compras dentro de la base de datos
 	@GetMapping(value = "/api/perfilamiento/compras", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<List<LayoutsModel>> getPerfilCompras() {
-		log.info("Buscara las solicitudes para compras: ");
-		List<LayoutsModel> layouts = layoutInterfaceService.getSolicitudesCompras();
-		layouts.forEach(v -> {
-			v.setDescEstatus(estatusService.findByIdEstatus(v.getIdEstatus().getIdEstatus()).get().getDescEstatus());
-		});
+	public ResponseEntity<Page<LayoutsModel>> getPerfilCompras(@ParameterObject PageParams pageParams) {
+		String idOperation = UUID.randomUUID().toString();
+		LayoutsRequest repositoryRequest= new LayoutsRequest();
+		repositoryRequest.setEstado(1L);
+		log.info("request getPerfilCompras : idOperacion {},idFormato:{},{},{}",idOperation,pageParams,repositoryRequest);
+		Page<LayoutsModel> layouts = layoutInterfaceService.obtenerLayouts(repositoryRequest,pageParams,idOperation);
+		log.info("response getPerfilCompras : idOperacion {},result::{},{}",idOperation,layouts);
 		return ResponseEntity.ok().body(layouts);
 
 	}
 	// codigo que permite el perfilamiente de los diferentes usuarios aprobadores dentro de la base de datos
 	@GetMapping(value = "/api/perfilamiento/aprobadores/catalogos", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<List<LayoutsModel>> getPerfilAprobadoresCatalogos() {
-		log.info("Buscara las solicitudes para los aprobadores SCOPE de catalogos: ");
-		return ResponseEntity.ok().body(layoutInterfaceService.getSolicitudesAprobadoresCatalogos());
-
+	public ResponseEntity<Page<LayoutsModel>> getPerfilAprobadoresCatalogos(@ParameterObject PageParams pageParams) {
+		String idOperation = UUID.randomUUID().toString();
+		LayoutsRequest repositoryRequest= new LayoutsRequest();
+		repositoryRequest.setProbadoresCatalogo(true);
+		log.info("request getPerfilAprobadoresCatalogos : idOperacion {},idFormato:{},{},{}",idOperation,pageParams,repositoryRequest);
+		Page<LayoutsModel> layouts = layoutInterfaceService.obtenerLayouts(repositoryRequest,pageParams,idOperation);
+		log.info("response getPerfilAprobadoresCatalogos : idOperacion {},result::{},{}",idOperation,layouts);
+		return ResponseEntity.ok().body(layouts);
 	}
 
 

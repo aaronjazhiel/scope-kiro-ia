@@ -2,6 +2,7 @@ package com.walmart.mx.isd.scope.core.controller;
 
 
 import com.walmart.mx.isd.scope.core.dto.LayoutDTO;
+import com.walmart.mx.isd.scope.core.dto.LayoutsRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.dto.RequestLayout;
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
@@ -45,15 +46,15 @@ public class LayoutsController {
 	@Autowired
 	EstatusService estatusService;
 
-	@Autowired
-	private JwtUtil jwtUtil;
 	
 // Peticion para traer un layouts con base a su id Formato
 	@GetMapping(path = "/obtener/layouts/estatus/{idFormato}", produces = MediaType.APPLICATION_JSON_VALUE)
 	public  ResponseEntity<Page<LayoutsModel>>  getLayoutsEstatus(@PathVariable("idFormato") long idFormato, @ParameterObject PageParams pageParams) {
 		String idOperation = UUID.randomUUID().toString();
-		log.info("request getLayoutsEstatus : idOperacion {},idFormato:{},{}",idOperation,idFormato,pageParams);
-		Page<LayoutsModel> layouts = layoutInterfaceService.obtenerLayouts(idFormato,pageParams,idOperation);
+		LayoutsRequest repositoryRequest = new LayoutsRequest();
+		repositoryRequest.setIdFormato(idFormato);
+		log.info("request getLayoutsEstatus : idOperacion {},idFormato:{},{},{}",idOperation,idFormato,pageParams,repositoryRequest);
+		Page<LayoutsModel> layouts = layoutInterfaceService.obtenerLayouts(repositoryRequest,pageParams,idOperation);
 		log.info("response  getLayoutsEstatus  :idOperacion:{}.idFormato:{}.result:{}",idOperation,idFormato,layouts);
 		return ResponseEntity.ok().body(layouts);
 	}
@@ -62,7 +63,6 @@ public class LayoutsController {
 	public  ResponseEntity<LayoutsModel> getLayout(@PathVariable("idLayout") Integer idLayout) {
 		String idOperation = UUID.randomUUID().toString();
 		log.info("request getLayout : idOperacion {},idLayout:{},{}",idOperation,idLayout);
-
 		LayoutsModel responseService = layoutInterfaceService.getLayout(idLayout);
 		log.info("response  getLayoutsEstatus  :idOperacion:{}.idLayout:{}.result:{}",idOperation,idLayout,responseService);
 
