@@ -12,5 +12,4 @@ public class LayoutsRequest {
     private Long estado;
     private Long idLayouts;
     private Boolean probadoresCatalogo;
-    private Boolean consultaApradores;
 }

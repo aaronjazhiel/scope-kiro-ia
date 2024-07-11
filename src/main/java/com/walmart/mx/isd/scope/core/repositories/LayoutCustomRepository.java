@@ -23,10 +23,28 @@ public class LayoutCustomRepository {
     @Autowired
     Utileria utileria;
 
-    private String fromClause = " FROM SC_LAYOUTS sl LEFT JOIN SC_ORDERS_LAYOUTS_CATALOGS solc ON solc.ID_LAYOUTS = sl.ID_LAYOUTS  " +
-            "    INNER JOIN  SC_PROTOTIPOS sp ON sl.ID_PROTOTIPO = sp.ID_PROTOTIPO  INNER JOIN SC_FORMATOS_NEGOCIO sfn ON sfn.ID_FORMATO = sp.ID_FORMATO " +
-            "    INNER JOIN SC_ESTATUS se ON se.ID_ESTATUS = sl.ID_ESTATUS OR solc.ID_ESTATUS = se.ID_ESTATUS ";
+    private  String fromClause ;
 
+
+    public String getFromClause (LayoutsRequest request){
+
+        String CJoin1=" LEFT JOIN ";
+        String CJoin4=" INNER JOIN SC_ESTATUS se ON se.ID_ESTATUS = sl.ID_ESTATUS OR solc.ID_ESTATUS = se.ID_ESTATUS ";
+
+        if (request.getProbadoresCatalogo()!=null&&request.getProbadoresCatalogo().booleanValue()==true){
+            CJoin1=" INNER JOIN ";
+            CJoin4=" INNER JOIN SC_ESTATUS se ON solc.ID_ESTATUS = se.ID_ESTATUS ";
+        }
+
+        String fromClause = " FROM SC_LAYOUTS sl " +
+                CJoin1+" SC_ORDERS_LAYOUTS_CATALOGS solc ON solc.ID_LAYOUTS = sl.ID_LAYOUTS "+
+                "    INNER JOIN  SC_PROTOTIPOS sp ON sl.ID_PROTOTIPO = sp.ID_PROTOTIPO " +
+                "    INNER JOIN SC_FORMATOS_NEGOCIO sfn ON sfn.ID_FORMATO = sp.ID_FORMATO " +
+                CJoin4;
+
+
+        return fromClause;
+    }
     public enum ORDER_FIELD{
         COMENTARIOS("sl.COMENTARIOS"),
         ULTIMA_MODIFICACION("sl.ULTIMA_MODIFICACION"),
@@ -71,6 +89,7 @@ public class LayoutCustomRepository {
             conditions.add(ORDER_FIELD.ID_ESTATUS.getColumnName() + " = :idEstatus");
         }
 
+
         if(!conditions.isEmpty()){
             result += " WHERE " +  conditions.stream().collect(Collectors.joining(" AND "));
         }
@@ -93,6 +112,7 @@ public class LayoutCustomRepository {
     }
 
     public List<LayoutsModel> findAllByExample(LayoutsRequest request, PageParams pageParams) throws Exception {
+        fromClause =this.getFromClause(request);
 
         ORDER_FIELD orderField;
         if (utileria.isNotBlankString(pageParams.getSort())){
@@ -115,7 +135,7 @@ public class LayoutCustomRepository {
                 "CASE WHEN solc.ID_ESTATUS IS NULL THEN sl.ID_ESTATUS  ELSE solc.ID_ESTATUS END AS ID_ESTATUS, '0' DESC_ESTATUS, ";
 
         if(request.getEstado()!=null&&request.getEstado()==0){
-             condicion="'' COMENTARIOS, solc.ID_ESTATUS,  'SCOPE'  AS TIPO_SOLICITUD, se.DESC_ESTATUS,";
+            condicion="'' COMENTARIOS, solc.ID_ESTATUS,  'SCOPE'  AS TIPO_SOLICITUD, se.DESC_ESTATUS,";
         }
 
         if(request.getProbadoresCatalogo()!=null&&request.getProbadoresCatalogo().booleanValue()==true){
@@ -127,20 +147,18 @@ public class LayoutCustomRepository {
                 " ORDER BY " + orderField.getColumnName() + " " + sortDir.name() ;
 
         System.out.println("queryClause   todo  :"+queryClause);
-        System.out.println("queryClause   FIN  :");
-
         Query query = entityManager.createNativeQuery(queryClause, LayoutsModel.class);
         query = this.setParametersFromExample(request, query);
         List response = query.setFirstResult(pageParams.getPageNumber() * pageParams.getPageSize())
                 .setMaxResults(pageParams.getPageSize())
                 .getResultList();
 
-        System.out.println("list:"+response);
-
         return response;
     }
 
     public  Integer countAllByExample(LayoutsRequest request){
+        fromClause =this.getFromClause(request);
+
         String conditions = this.getConditionsFromExample(request);
         String queryClause = "SELECT count( DISTINCT(" + ORDER_FIELD.ID_LAYOUTS.getColumnName() + ")) " + fromClause + conditions;
 
