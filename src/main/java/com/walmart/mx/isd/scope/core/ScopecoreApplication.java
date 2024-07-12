@@ -7,7 +7,7 @@ import org.springframework.context.annotation.PropertySource;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @SpringBootApplication
-@PropertySource(value = "file:/etc/secrets/scope_db.properties", ignoreResourceNotFound = false) 
+@PropertySource(value = "file:/etc/secrets/scope_db.properties", ignoreResourceNotFound = false)
 public class ScopecoreApplication {
 
 	public static void main(String[] args) {

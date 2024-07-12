@@ -11,42 +11,43 @@ import com.walmart.mx.isd.scope.core.model.ScCatalogosModel;
 @Repository
 public interface CatalogosRepository extends JpaRepository<ScCatalogosModel, Long>{
 // query que trae una lista de prototipos de la tabla catalogos
-	@Query(value = "SELECT sc.ID_CATALOGO, sc.ID_PROTOTIPO, sc.EQUIPO, sc.TIPO, sc.UBICACION, sc.IMAGEN_CONFIGURACION, "
+	@Query(value = "SELECT sc.ID_CATALOGO, sc.ID_PROTOTIPO, sc.EQUIPO, T.NOMBRE AS TIPO, sc.UBICACION, sc.IMAGEN_CONFIGURACION, "
 			+ "sc.OPCION, sc.MODELO_NUMERO_PARTE, sc.RESPONSABLE_TI, sc.PROVEEDOR, sc.DESCRIPCION, "
 			+ "sc.CANTIDAD_DISPOSITIVO, sc.ULTIMA_MODIFICACION, '0' ID_ORDER   "
-			+ "FROM SC_CATALOGOS sc WHERE sc.ID_PROTOTIPO=?1 ", nativeQuery = true)
+			+ "FROM SC_CATALOGOS sc INNER JOIN SC_TIPOS T ON sc.ID_TIPO = T.ID_TIPO "
+			+ "WHERE sc.ID_PROTOTIPO=?1 ", nativeQuery = true)
 	public List<ScCatalogosModel> findByIdPrototipo(Long idPrototipo);
 // query que trae una lista de layouts de la tabla catalogos	
-	@Query(value = "SELECT sc.ID_CATALOGO, sc.ID_PROTOTIPO, sc.EQUIPO, sc.TIPO, sc.UBICACION, sc.IMAGEN_CONFIGURACION, "
+	@Query(value = "SELECT sc.ID_CATALOGO, sc.ID_PROTOTIPO, sc.EQUIPO, T.NOMBRE AS TIPO, sc.UBICACION, sc.IMAGEN_CONFIGURACION, "
 			+ "sc.OPCION, sc.MODELO_NUMERO_PARTE, sc.RESPONSABLE_TI, sc.PROVEEDOR, sc.DESCRIPCION, "
 			+ "solc.CANTIDAD_DISPOSITIVOS AS CANTIDAD_DISPOSITIVO, sc.ULTIMA_MODIFICACION, solc.ID_ORDER   "
-			+ "FROM SC_CATALOGOS sc INNER JOIN "
-			+ "SC_ORDERS_LAYOUTS_CATALOGS solc ON sc.ID_CATALOGO = solc.ID_CATALOGO "
+			+ "FROM SC_CATALOGOS sc INNER JOIN SC_TIPOS T ON sc.ID_TIPO = T.ID_TIPO "
+			+ "INNER JOIN SC_ORDERS_LAYOUTS_CATALOGS solc ON sc.ID_CATALOGO = solc.ID_CATALOGO "
 			+ "WHERE solc.ID_LAYOUTS=?1", nativeQuery = true)
 	public List<ScCatalogosModel> findOrderCatalogs(Long idLayout);
 	
 // query que trae una lista de de los layouts aprobados por telecomunicaciones de la tabla catalogos	
-	@Query(value = "SELECT sc.ID_CATALOGO, sc.ID_PROTOTIPO, sc.EQUIPO, sc.TIPO, sc.UBICACION, sc.IMAGEN_CONFIGURACION, "
+	@Query(value = "SELECT sc.ID_CATALOGO, sc.ID_PROTOTIPO, sc.EQUIPO, T.NOMBRE AS TIPO, sc.UBICACION, sc.IMAGEN_CONFIGURACION, "
 			+ "sc.OPCION, sc.MODELO_NUMERO_PARTE, sc.RESPONSABLE_TI, sc.PROVEEDOR, sc.DESCRIPCION, "
 			+ "solc.CANTIDAD_DISPOSITIVOS AS CANTIDAD_DISPOSITIVO, sc.ULTIMA_MODIFICACION, solc.ID_ORDER   "
-			+ "FROM SC_CATALOGOS sc INNER JOIN "
-			+ "SC_ORDERS_LAYOUTS_CATALOGS solc ON sc.ID_CATALOGO = solc.ID_CATALOGO "
+			+ "FROM SC_CATALOGOS sc INNER JOIN SC_TIPOS T ON sc.ID_TIPO = T.ID_TIPO "
+			+ "INNER JOIN SC_ORDERS_LAYOUTS_CATALOGS solc ON sc.ID_CATALOGO = solc.ID_CATALOGO "
 			+ "WHERE sc.TIPO IN ('TELECOMUNICACIONES', 'TELEFONIA') and  solc.ID_LAYOUTS=?1", nativeQuery = true)
 	public List<ScCatalogosModel> findOrderCatalogsTelecomunaciones(Long idLayout);	
 // query que trae una lista de de los layouts aprobados por guias mecanicas de la tabla catalogos	
-	@Query(value = "SELECT sc.ID_CATALOGO, sc.ID_PROTOTIPO, sc.EQUIPO, sc.TIPO, sc.UBICACION, sc.IMAGEN_CONFIGURACION, "
+	@Query(value = "SELECT sc.ID_CATALOGO, sc.ID_PROTOTIPO, sc.EQUIPO, T.NOMBRE AS TIPO, sc.UBICACION, sc.IMAGEN_CONFIGURACION, "
 			+ "sc.OPCION, sc.MODELO_NUMERO_PARTE, sc.RESPONSABLE_TI, sc.PROVEEDOR, sc.DESCRIPCION, "
 			+ "solc.CANTIDAD_DISPOSITIVOS AS CANTIDAD_DISPOSITIVO, sc.ULTIMA_MODIFICACION, solc.ID_ORDER   "
-			+ "FROM SC_CATALOGOS sc INNER JOIN "
-			+ "SC_ORDERS_LAYOUTS_CATALOGS solc ON sc.ID_CATALOGO = solc.ID_CATALOGO "
+			+ "FROM SC_CATALOGOS sc INNER JOIN SC_TIPOS T ON sc.ID_TIPO = T.ID_TIPO "
+			+ "INNER JOIN SC_ORDERS_LAYOUTS_CATALOGS solc ON sc.ID_CATALOGO = solc.ID_CATALOGO "
 			+ "WHERE sc.TIPO IN ('UPS') and solc.ID_LAYOUTS=?1", nativeQuery = true)
 	public List<ScCatalogosModel> findOrderCatalogsGuiasMecanicas(Long idLayout);
 // query que trae una lista de de los layouts aprobados por plataformas de la tabla catalogos	
-	@Query(value = "SELECT sc.ID_CATALOGO, sc.ID_PROTOTIPO, sc.EQUIPO, sc.TIPO, sc.UBICACION, sc.IMAGEN_CONFIGURACION, "
+	@Query(value = "SELECT sc.ID_CATALOGO, sc.ID_PROTOTIPO, sc.EQUIPO, T.NOMBRE AS TIPO, sc.UBICACION, sc.IMAGEN_CONFIGURACION, "
 			+ "sc.OPCION, sc.MODELO_NUMERO_PARTE, sc.RESPONSABLE_TI, sc.PROVEEDOR, sc.DESCRIPCION, "
 			+ "solc.CANTIDAD_DISPOSITIVOS AS CANTIDAD_DISPOSITIVO, sc.ULTIMA_MODIFICACION, solc.ID_ORDER   "
-			+ "FROM SC_CATALOGOS sc INNER JOIN "
-			+ "SC_ORDERS_LAYOUTS_CATALOGS solc ON sc.ID_CATALOGO = solc.ID_CATALOGO "
+			+ "FROM SC_CATALOGOS sc INNER JOIN SC_TIPOS T ON sc.ID_TIPO = T.ID_TIPO "
+			+ "INNER JOIN SC_ORDERS_LAYOUTS_CATALOGS solc ON sc.ID_CATALOGO = solc.ID_CATALOGO "
 			+ "WHERE sc.TIPO NOT IN ('UPS', 'TELECOMUNICACIONES', 'TELEFONIA') and solc.ID_LAYOUTS=?1", nativeQuery = true)
 	public List<ScCatalogosModel> findOrderCatalogsPlataformas(Long idLayout);
 }
