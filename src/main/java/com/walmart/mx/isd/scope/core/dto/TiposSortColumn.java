@@ -1,8 +1,9 @@
 package com.walmart.mx.isd.scope.core.dto;
 
 public enum TiposSortColumn {
-    id("id", "id"),
-    nombre("nombre", "nombre");
+    idTipo("ID_TIPO", "idTipo"),
+    idPrototipo("ID_PROTOTIPO", "idPrototipo"),
+    nombre("NOMBRE", "nombre");
 
     private final String dbColumn;
     private final String sortColumn;
