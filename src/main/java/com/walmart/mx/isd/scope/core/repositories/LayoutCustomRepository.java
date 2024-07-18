@@ -114,22 +114,22 @@ public class LayoutCustomRepository {
     public List<LayoutsModel> findAllByExample(LayoutsRequest request, PageParams pageParams) throws Exception {
         fromClause =this.getFromClause(request);
 
-        ORDER_FIELD orderField;
-        if (utileria.isNotBlankString(pageParams.getSort())){
-            orderField = ORDER_FIELD.getOrderFieldFromRef(pageParams.getSort());
-            if(orderField == null){
-                throw new Exception("Campo de ordenamiento invalido");
-            }
-        }else{
-            orderField = ORDER_FIELD.ID_LAYOUTS;
-        }
+        ORDER_FIELD orderField = ORDER_FIELD.ID_LAYOUTS;
+//        if (utileria.isNotBlankString(pageParams.getSort())){
+//            orderField = ORDER_FIELD.getOrderFieldFromRef(pageParams.getSort());
+//            if(orderField == null){
+//                throw new Exception("Campo de ordenamiento invalido");
+//            }
+//        }else{
+//            orderField = ORDER_FIELD.ID_LAYOUTS;
+//        }
 
-        Sort.Direction sortDir;
-        if (pageParams.getSortDir() == null){
-            sortDir = Sort.Direction.DESC;
-        }else{
-            sortDir = pageParams.getSortDir();
-        }
+        Sort.Direction sortDir = Sort.Direction.DESC;
+//        if (pageParams.getSortDir() == null){
+//            sortDir = Sort.Direction.DESC;
+//        }else{
+//            sortDir = pageParams.getSortDir();
+//        }
 
         String condicion ="sl.COMENTARIOS, CASE WHEN solc.ID_ESTATUS IS NULL THEN 'LAYOUT' ELSE 'SCOPE' END AS TIPO_SOLICITUD, " +
                 "CASE WHEN solc.ID_ESTATUS IS NULL THEN sl.ID_ESTATUS  ELSE solc.ID_ESTATUS END AS ID_ESTATUS, '0' DESC_ESTATUS, ";
