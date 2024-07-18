@@ -2,6 +2,8 @@ package com.walmart.mx.isd.scope.core.controller;
 
 
 import com.walmart.mx.isd.scope.core.dto.LayoutDTO;
+import com.walmart.mx.isd.scope.core.dto.LayoutsRequest;
+import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.dto.RequestLayout;
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
 import com.walmart.mx.isd.scope.core.services.EstatusService;
@@ -11,8 +13,10 @@ import com.walmart.mx.isd.scope.core.utils.JwtUtil;
 import com.walmart.mx.isd.scope.core.utils.ScopeUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
+import org.springdoc.api.annotations.ParameterObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -28,7 +32,8 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.servlet.http.HttpServletResponse;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.util.List;
+import java.util.UUID;
+
 //Controlador de las peticiones http a la tabla catalogos
 @RestController
 @RequestMapping("/api")
@@ -41,25 +46,27 @@ public class LayoutsController {
 	@Autowired
 	EstatusService estatusService;
 
-	@Autowired
-	private JwtUtil jwtUtil;
 	
 // Peticion para traer un layouts con base a su id Formato
 	@GetMapping(path = "/obtener/layouts/estatus/{idFormato}", produces = MediaType.APPLICATION_JSON_VALUE)
-	public  ResponseEntity<List<LayoutsModel>> getLayoutsEstatus(@PathVariable("idFormato") long idFormato) {
-		log.info("MS para buscar layouts correspondientes al id de formato: "+idFormato);
-
-		List<LayoutsModel> layouts = layoutInterfaceService.obtenerLayouts(idFormato);
-		layouts.forEach(v -> {
-				v.setDescEstatus(estatusService.findByIdEstatus(v.getIdEstatus().getIdEstatus()).get().getDescEstatus());
-		});
+	public  ResponseEntity<Page<LayoutsModel>>  getLayoutsEstatus(@PathVariable("idFormato") long idFormato, @ParameterObject PageParams pageParams) {
+		String idOperation = UUID.randomUUID().toString();
+		LayoutsRequest repositoryRequest = new LayoutsRequest();
+		repositoryRequest.setIdFormato(idFormato);
+		log.info("request getLayoutsEstatus : idOperacion {},idFormato:{},{},{}",idOperation,idFormato,pageParams,repositoryRequest);
+		Page<LayoutsModel> layouts = layoutInterfaceService.obtenerLayouts(repositoryRequest,pageParams,idOperation);
+		log.info("response  getLayoutsEstatus  :idOperacion:{}.idFormato:{}.result:{}",idOperation,idFormato,layouts);
 		return ResponseEntity.ok().body(layouts);
 	}
 // Peticion para traer un layouts con base a su id layout	
 	@GetMapping(path = "/obtener/layout/{idLayout}", produces = MediaType.APPLICATION_JSON_VALUE)
 	public  ResponseEntity<LayoutsModel> getLayout(@PathVariable("idLayout") Integer idLayout) {
-		log.info("MS para mostar layout correspondientes al id de layout: "+idLayout);
-		return ResponseEntity.ok().body(layoutInterfaceService.getLayout(idLayout));
+		String idOperation = UUID.randomUUID().toString();
+		log.info("request getLayout : idOperacion {},idLayout:{},{}",idOperation,idLayout);
+		LayoutsModel responseService = layoutInterfaceService.getLayout(idLayout);
+		log.info("response  getLayoutsEstatus  :idOperacion:{}.idLayout:{}.result:{}",idOperation,idLayout,responseService);
+
+		return ResponseEntity.ok().body(responseService);
 	}
 // Peticion para actualizar layouts correspondiente al id de formato	
 	@PatchMapping(path = "/update/layout", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
