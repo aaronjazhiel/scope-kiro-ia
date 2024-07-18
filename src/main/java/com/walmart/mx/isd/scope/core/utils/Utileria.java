@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -22,7 +23,7 @@ public class Utileria {
 
     public void LoadCatalogoGrupo(){
         if(mapa.isEmpty()){
-            log.info("LoadCatalogoGrupo:{} relacion de grupos se encuentra vacia se inicia el proceso :");
+            log.info("LoadCatalogoGrupo:{} se inicia la carga de catalogo :");
             List<GrupoModel> responseGrupo = grupoRepository.findAll();
             responseGrupo.forEach(elt->{
                 if (elt.getClave()!=null &&!elt.getClave().isEmpty()){
@@ -54,6 +55,7 @@ public class Utileria {
                 }
             }
         }
+        grupos = grupos.stream().distinct().collect(Collectors.toList());
         return grupos;
     }
 
