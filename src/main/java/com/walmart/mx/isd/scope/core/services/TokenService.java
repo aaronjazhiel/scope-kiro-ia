@@ -95,28 +95,27 @@ public class TokenService {
         return  authorizedClient;
 
     }
-/*
-    public void revokeToken(String refreshToken) {
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
-        headers.setBasicAuth(clientId, clientSecret);
+//    public void revokeToken(String refreshToken) {
+//
+//        HttpHeaders headers = new HttpHeaders();
+//        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+//        headers.setBasicAuth(clientId, clientSecret);
+//
+//        MultiValueMap<String, String> map= new LinkedMultiValueMap<>();
+//        map.add("token",refreshToken);
+//
+//        HttpEntity<MultiValueMap<String, String>> request = new HttpEntity<>(map, headers);
+//        ResponseEntity<String> response = restTemplate.exchange(
+//                revokeTokenUri, HttpMethod.POST, request, String.class);
+//        log.info("response:{}",response);
+//
+//        if (response.getStatusCode().is2xxSuccessful()) {
+//            System.out.println("Token revoked successfully.");
+//        } else {
+//            System.err.println("Failed to revoke token: " + response.getStatusCode());
+//        }
+//
+//    }
 
-        MultiValueMap<String, String> map= new LinkedMultiValueMap<>();
-        map.add("token",refreshToken);
-
-        HttpEntity<MultiValueMap<String, String>> request = new HttpEntity<>(map, headers);
-        ResponseEntity<String> response = restTemplate.exchange(
-                revokeTokenUri, HttpMethod.POST, request, String.class);
-        log.info("response:{}",response);
-
-        if (response.getStatusCode().is2xxSuccessful()) {
-            System.out.println("Token revoked successfully.");
-        } else {
-            System.err.println("Failed to revoke token: " + response.getStatusCode());
-        }
-
-    }
-
- */
 }
