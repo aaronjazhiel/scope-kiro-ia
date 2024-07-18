@@ -95,7 +95,7 @@ public class TokenService {
         return  authorizedClient;
 
     }
-
+/*
     public void revokeToken(String refreshToken) {
 
         HttpHeaders headers = new HttpHeaders();
@@ -117,4 +117,6 @@ public class TokenService {
         }
 
     }
+
+ */
 }

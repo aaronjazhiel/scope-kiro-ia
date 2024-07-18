@@ -36,7 +36,7 @@ public class TokenController {
         RefreshTokenDTO newAccessToken = tokenService.refreshAccessToken(refreshToken);
         return newAccessToken;
     }
-
+/*
     @PostMapping(value = "/logout", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
     public void logout(HttpServletRequest request, HttpServletResponse response,@RequestParam @NotNull String refreshToken)  throws IOException {
         tokenService.revokeToken(refreshToken);
@@ -44,5 +44,7 @@ public class TokenController {
         String logoutUrl = urlLogout ;
         response.sendRedirect(logoutUrl);
     }
+
+ */
 }
 
