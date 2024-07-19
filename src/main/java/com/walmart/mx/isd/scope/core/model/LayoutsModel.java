@@ -49,7 +49,7 @@ public class LayoutsModel implements Serializable {
 	private String layoutPdf;
 	
 	@Temporal(TemporalType.TIMESTAMP)
-	@JsonFormat(pattern = "dd/MM/YYYY - hh:mm:ss")
+	@JsonFormat(pattern = "dd/MM/YYYY - HH:mm:ss")
 	@Column(name = "FECHA_CARGA")
 	private Date fechaCarga;
 	
@@ -59,7 +59,7 @@ public class LayoutsModel implements Serializable {
 	private EstatusModel idEstatus;
 	
 	@Temporal(TemporalType.TIMESTAMP)
-	@JsonFormat(pattern = "dd/MM/YYYY - hh:mm:ss")
+	@JsonFormat(pattern = "dd/MM/YYYY - HH:mm:ss")
 	@Column(name = "ULTIMA_MODIFICACION")
 	private Date UltimaModificacion;
 	
