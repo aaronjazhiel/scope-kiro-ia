@@ -130,7 +130,7 @@ public class LayoutCustomRepository {
 
         String queryClause = "SELECT DISTINCT  sl.ID_LAYOUTS,sl.ID_PROTOTIPO ,sl.LAYOUT_CAD, " +
                 " sl.LAYOUT_PDF,sl.FECHA_CARGA, sl.ULTIMA_MODIFICACION," +condicion+" sl.FLUJO_APROBACION, sl.ESTADO_APROBACION, sl.RECHAZO " + fromClause + this.getConditionsFromExample(request) +
-                " ORDER BY " + orderField.getColumnName() + " " + sortDir.name() ;
+                " ORDER BY sl.ID_LAYOUTS DESC";
 
         System.out.println("queryClause   todo  :"+queryClause);
         Query query = entityManager.createNativeQuery(queryClause, LayoutsModel.class);
@@ -146,7 +146,7 @@ public class LayoutCustomRepository {
         fromClause =this.getFromClause(request);
 
         String conditions = this.getConditionsFromExample(request);
-        String queryClause = "SELECT count( DISTINCT(" + ORDER_FIELD.ID_LAYOUTS.getColumnName() + ")) " + fromClause + conditions;
+        String queryClause = "SELECT count( DISTINCT(sl.ID_LAYOUTS)) " + fromClause + conditions;
 
         System.out.println("queryClause"+queryClause);
         Query query = entityManager.createNativeQuery(queryClause);

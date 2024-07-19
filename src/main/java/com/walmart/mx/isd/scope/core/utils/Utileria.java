@@ -56,7 +56,7 @@ public class Utileria {
         if (mapCatalogData == null) {
 
             if (mapCatalogData == null) {
-                throw new Exception("Catalogo Mensaje No Encontrado: " + catalogType);
+                throw new Exception("Catalogo Mensaje   No Encontrado: " + catalogType);
             }
         }
         String valor = (String)mapCatalogData.get(clave);
