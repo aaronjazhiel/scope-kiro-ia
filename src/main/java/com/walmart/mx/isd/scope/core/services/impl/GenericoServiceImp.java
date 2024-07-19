@@ -25,9 +25,9 @@ public class GenericoServiceImp implements GenericoService {
 
         Integer pageNumber = (pageParams.getPageNumber()!=null)?pageParams.getPageNumber():0;
         Integer pageSize = (pageParams.getPageSize()!=null)?pageParams.getPageSize():20;
-        Sort.Direction direction = (pageParams.getSortDir()!=null)? pageParams.getSortDir():Sort.Direction.ASC;
+        Sort.Direction direction =Sort.Direction.DESC;
 
-        String sort = (pageParams.getSort()!=null)?pageParams.getSort():"idTipo";
+        String sort ="idTipo";
         TiposSortColumn sortColumn = TiposSortColumn.fromSortColumn(sort);
 
         Pageable page = PageRequest.of(pageNumber, pageSize, Sort.by(direction, sortColumn.getDbColumn()));
