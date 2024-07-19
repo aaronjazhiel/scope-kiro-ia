@@ -45,7 +45,7 @@ public class ScHistorialComentario implements Serializable{
 	private LayoutsModel idLayout;
 	
 	@Temporal(TemporalType.TIMESTAMP)
-	@JsonFormat(pattern = "dd/MM/YYYY - hh:mm:ss")
+	@JsonFormat(pattern = "dd/MM/YYYY - HH:mm:ss")
 	@Column(name = "FECHA_COMENTARIO")
 	private Date fechaComentario;
 	

@@ -1,5 +1,7 @@
 package com.walmart.mx.isd.scope.core.controller;
 
+import com.walmart.mx.isd.scope.core.dto.LayoutsRequest;
+import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.dto.UserInfoResponse;
 import com.walmart.mx.isd.scope.core.model.GruposNegociosFormatosModel;
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
@@ -8,9 +10,12 @@ import com.walmart.mx.isd.scope.core.services.GruposService;
 import com.walmart.mx.isd.scope.core.services.LayoutInterfaceService;
 import com.walmart.mx.isd.scope.core.services.TokenService;
 import com.walmart.mx.isd.scope.core.services.UsuariosService;
+import com.walmart.mx.isd.scope.core.utils.Utileria;
 import lombok.extern.slf4j.Slf4j;
+import org.springdoc.api.annotations.ParameterObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -30,6 +35,8 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+
 //Controlador de las peticiones http a la tabla Login
 @Slf4j
 @RestController
@@ -64,6 +71,9 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	@Autowired
 	TokenService tokenService;
 
+	@Autowired
+	Utileria utileria;
+
 //codigo para el inicio de sesion de los deferentes usuarios
 
 	public LoginController(OAuth2AuthorizedClientService authorizedClientService) {
@@ -74,7 +84,9 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 
 	@GetMapping("/oauth-login")
 	public RedirectView login(final RedirectAttributes attributes, final HttpServletRequest req) throws ParseException {
-		boolean userGroupAddBol = Boolean.parseBoolean(useGroupsAD);
+		log.info("useGroupsAD:{}",useGroupsAD);
+		boolean userGroupAddBol= Boolean.parseBoolean(useGroupsAD.toLowerCase());
+		log.info("userGroupAddBol:{}",userGroupAddBol);
 		final DefaultOidcUser principal = (DefaultOidcUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 		log.info("usr: {}", principal);
 		String grupo = null;
@@ -84,16 +96,20 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 			String attrName = attr.get("sAMAccountName").toString();
 			List<String> groups = new ArrayList<>();
 			if (userGroupAddBol) {
+				utileria.LoadCatalogoGrupo();
 				if (attr.get("memberOf") != null) {
+
 					String[] groupsArray = attr.get("memberOf").toString().split(",");
+					log.info("LoginController grupos iniciales :{}",attr.get("memberOf"));
 					for (int i = 0; i < groupsArray.length; i++) {
 						grupo = groupsArray[i];
 						String grupoLimpio = grupo.replaceFirst("\\[", "").replaceFirst("\\]", "").trim();
-						if (grupoLimpio.startsWith("MX-SCOPE")) {
-							groups.add(grupoLimpio);
-						}
+						groups.add(grupoLimpio);
 					}
 				}
+				log.info("LoginController se imicia la validacion de grupos :{}",groups);
+				groups = utileria.getCatGrupo(groups);
+				log.info("LoginController  grupos Finales :{}",groups);
 			} else {
 				grupo = usuariosService.findByUsuario(attrName.trim()) == null ?
 						null : usuariosService.findByUsuario(attrName.trim());
@@ -101,6 +117,7 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 					groups.add(grupo);
 			}
 			if (groups == null || groups.isEmpty()) {
+				log.error("LoginController  el usuario no tiene permisos para acceder al aplicativo :{}",groups);
 				return new RedirectView(successError);
 			}
 
@@ -130,33 +147,41 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 
 	}
 	// codigo que permite el perfilamiente de los diferentes usuarios aprobadores dentro de la base de datos
+
 	@GetMapping(value = "/api/perfilamiento/aprobadores", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<List<LayoutsModel>> getPerfilAprobadores() {
-		log.info("Buscara las solicitudes para los aprobadores SCOPE: ");
-		List<LayoutsModel> layouts = layoutInterfaceService.getSolicitudesAprobadores();
-		layouts.forEach(v -> {
-			v.setDescEstatus(estatusService.findByIdEstatus(v.getIdEstatus().getIdEstatus()).get().getDescEstatus());
-		});
+	public ResponseEntity<Page<LayoutsModel>> getPerfilAprobadores( @ParameterObject PageParams pageParams) {
+		String idOperation = UUID.randomUUID().toString();
+		LayoutsRequest repositoryRequest= new LayoutsRequest();
+
+		log.info("request getPerfilAprobadores : idOperacion {},idFormato:{},{},{}",idOperation,pageParams,repositoryRequest);
+		Page<LayoutsModel> layouts = layoutInterfaceService.obtenerLayouts(repositoryRequest,pageParams,idOperation);
+		log.info("response getPerfilAprobadores : idOperacion {},result::{},{}",idOperation,layouts);
+
 		return ResponseEntity.ok().body(layouts);
 
 	}
 	// codigo que permite el perfilamiente de los diferentes usuarios de compras dentro de la base de datos
 	@GetMapping(value = "/api/perfilamiento/compras", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<List<LayoutsModel>> getPerfilCompras() {
-		log.info("Buscara las solicitudes para compras: ");
-		List<LayoutsModel> layouts = layoutInterfaceService.getSolicitudesCompras();
-		layouts.forEach(v -> {
-			v.setDescEstatus(estatusService.findByIdEstatus(v.getIdEstatus().getIdEstatus()).get().getDescEstatus());
-		});
+	public ResponseEntity<Page<LayoutsModel>> getPerfilCompras(@ParameterObject PageParams pageParams) {
+		String idOperation = UUID.randomUUID().toString();
+		LayoutsRequest repositoryRequest= new LayoutsRequest();
+		repositoryRequest.setEstado(1L);
+		log.info("request getPerfilCompras : idOperacion {},idFormato:{},{},{}",idOperation,pageParams,repositoryRequest);
+		Page<LayoutsModel> layouts = layoutInterfaceService.obtenerLayouts(repositoryRequest,pageParams,idOperation);
+		log.info("response getPerfilCompras : idOperacion {},result::{},{}",idOperation,layouts);
 		return ResponseEntity.ok().body(layouts);
 
 	}
 	// codigo que permite el perfilamiente de los diferentes usuarios aprobadores dentro de la base de datos
 	@GetMapping(value = "/api/perfilamiento/aprobadores/catalogos", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<List<LayoutsModel>> getPerfilAprobadoresCatalogos() {
-		log.info("Buscara las solicitudes para los aprobadores SCOPE de catalogos: ");
-		return ResponseEntity.ok().body(layoutInterfaceService.getSolicitudesAprobadoresCatalogos());
-
+	public ResponseEntity<Page<LayoutsModel>> getPerfilAprobadoresCatalogos(@ParameterObject PageParams pageParams) {
+		String idOperation = UUID.randomUUID().toString();
+		LayoutsRequest repositoryRequest= new LayoutsRequest();
+		repositoryRequest.setProbadoresCatalogo(true);
+		log.info("request getPerfilAprobadoresCatalogos : idOperacion {},idFormato:{},{},{}",idOperation,pageParams,repositoryRequest);
+		Page<LayoutsModel> layouts = layoutInterfaceService.obtenerLayouts(repositoryRequest,pageParams,idOperation);
+		log.info("response getPerfilAprobadoresCatalogos : idOperacion {},result::{},{}",idOperation,layouts);
+		return ResponseEntity.ok().body(layouts);
 	}
 
 
