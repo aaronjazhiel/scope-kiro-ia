@@ -116,8 +116,9 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 				if (grupo != null )
 					groups.add(grupo);
 			}
+
 			if (groups == null || groups.isEmpty()) {
-				log.error("LoginController  el usuario no tiene permisos para acceder al aplicativo :{}",groups);
+				log.error("LoginController   el usuario no tiene permisos para acceder al aplicativo :{}",groups);
 				return new RedirectView(successError);
 			}
 
