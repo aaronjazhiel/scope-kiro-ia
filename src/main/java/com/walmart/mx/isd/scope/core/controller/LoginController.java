@@ -126,6 +126,7 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 			OAuth2AuthorizedClient authorizedClient = tokenService.getInfoResponse();
 
 			if (authorizedClient==null||authorizedClient.getAccessToken()==null){
+				log.error("LoginController  authorizedClient no se autentica correctamente  {}",principal.getNickName());
 				return new RedirectView(successLogout);
 			}
 
