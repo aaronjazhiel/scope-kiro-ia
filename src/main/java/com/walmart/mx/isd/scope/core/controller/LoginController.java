@@ -125,6 +125,10 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 					.email(attrName).build();
 			OAuth2AuthorizedClient authorizedClient = tokenService.getInfoResponse();
 
+			if (authorizedClient==null||authorizedClient.getAccessToken()==null){
+				return new RedirectView(successLogout);
+			}
+
 			String info = userInfoResponse.toString();
 			String infoEncode = Base64.getEncoder().encodeToString(info.getBytes());
 			Base64.getDecoder().decode(infoEncode.getBytes());
