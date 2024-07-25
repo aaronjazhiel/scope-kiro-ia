@@ -114,7 +114,6 @@ public class LayoutCustomRepository {
 
     public List<LayoutsModel> findAllByExample(LayoutsRequest request, PageParams pageParams) throws Exception {
         fromClause =this.getFromClause(request);
-
         ORDER_FIELD orderField = ORDER_FIELD.ID_LAYOUTS;
         Sort.Direction sortDir = Sort.Direction.DESC;
 
@@ -133,7 +132,6 @@ public class LayoutCustomRepository {
                 " sl.LAYOUT_PDF,sl.FECHA_CARGA, sl.ULTIMA_MODIFICACION," +condicion+" sl.FLUJO_APROBACION, sl.ESTADO_APROBACION, sl.RECHAZO " + fromClause + this.getConditionsFromExample(request) +
                 " ORDER BY sl.ID_LAYOUTS DESC";
 
-        System.out.println("queryClause   todo  :"+queryClause);
         Query query = entityManager.createNativeQuery(queryClause, LayoutsModel.class);
         query = this.setParametersFromExample(request, query);
         List response = query.setFirstResult(pageParams.getPageNumber() * pageParams.getPageSize())
@@ -149,7 +147,6 @@ public class LayoutCustomRepository {
         String conditions = this.getConditionsFromExample(request);
         String queryClause = "SELECT count( DISTINCT(sl.ID_LAYOUTS)) " + fromClause + conditions;
 
-        System.out.println("queryClause"+queryClause);
         Query query = entityManager.createNativeQuery(queryClause);
         query = this.setParametersFromExample(request, query);
 
