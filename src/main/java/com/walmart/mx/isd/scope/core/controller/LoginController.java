@@ -49,6 +49,9 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	@Value("${success.logout}")
 	private String successLogout;
 
+	@Value("${back.login}")
+	private String backLogout;
+
 	@Value("${service.scope.use-groups-ad}")
 	private String useGroupsAD;
 
@@ -119,7 +122,7 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 
 			if (groups == null || groups.isEmpty()) {
 				log.error("LoginController   el usuario no tiene permisos para acceder al aplicativo :{}",groups);
-				return new RedirectView(successError);
+				return new RedirectView(backLogout);
 			}
 
 			UserInfoResponse userInfoResponse = UserInfoResponse.builder().grupo(groups).username(principal.getNickName())
