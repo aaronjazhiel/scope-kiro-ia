@@ -34,6 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.servlet.http.HttpServletResponse;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.Date;
 import java.util.UUID;
 
 //Controlador de las peticiones http a la tabla catalogos
@@ -127,9 +128,10 @@ public class LayoutsController {
 					}
 // peticion que guarda el Estatus, Fecha, y el comentario de layout guardado correctamente
 				});
-				laymodel.setIdEstatus(estatusService.findByIdEstatus(0L).get());
-				laymodel.setFechaCarga(ScopeUtils.obtenerFechaActualMx());
-				laymodel.setUltimaModificacion(ScopeUtils.obtenerFechaActualMx());
+				laymodel.setIdEstatus(estatusService.findByIdEstatus(0).get());
+				Date fechaHoraActual = ScopeUtils.obtenerFechaActualMx();
+				laymodel.setFechaCarga(fechaHoraActual);
+				laymodel.setUltimaModificacion(fechaHoraActual);
 				laymodel.setFlujoAprobacion("3,4,5,6");
 				layoutInterfaceService.guardarLayouts(laymodel);
 				log.info("Se guardo correctamente el layout.");
@@ -155,7 +157,7 @@ public class LayoutsController {
 					}
 
 				});
-				laymodel.setIdEstatus(estatusService.findByIdEstatus(0L).get());
+				laymodel.setIdEstatus(estatusService.findByIdEstatus(0).get());
 				laymodel.setUltimaModificacion(ScopeUtils.obtenerFechaActualMx());
 				layoutInterfaceService.guardarLayouts(laymodel);
 				log.info("Se guardo correctamente el layout.");

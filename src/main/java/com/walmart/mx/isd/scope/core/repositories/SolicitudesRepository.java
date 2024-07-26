@@ -16,15 +16,14 @@ public interface SolicitudesRepository extends JpaRepository<LayoutsModel, Integ
 	String dateFormat = "dd/MM/yyyy - HH:mm:ss";
 
 	String baseProjection = "SELECT LAY.ID_LAYOUTS idLayouts, LAY.ID_PROTOTIPO idPrototipo, LAY.LAYOUT_CAD layoutCad, LAY.LAYOUT_PDF layoutPdf, " +
-			"			   FORMAT(LAY.FECHA_CARGA, '"+dateFormat+"') fechaCarga, EST.ID_ESTATUS idEstatus, EST.DESC_ESTATUS descEstatus, " +
+			"			   FORMAT(LAY.FECHA_CARGA, '"+dateFormat+"') fechaCarga, " +
+			"			   LAY.ID_ESTATUS idEstatus, " +
+			"			   LAY.DESC_ESTATUS descEstatus, " +
 			"			   FORMAT(LAY.ULTIMA_MODIFICACION, '"+dateFormat+"') ultimaModificacion, " +
 			"              LAY.COMENTARIOS comentarios, LAY.FLUJO_APROBACION flujoAprobacion, LAY.ESTADO_APROBACION estadoAprobacion, " +
 			"			   LAY.RECHAZO rechazo, LAY.TIPO_SOLICITUD tipoSolicitud ";
 
-	String baseFrom = "FROM SC_LAYOUTS LAY " +
-			"    			INNER JOIN SC_PROTOTIPOS PRO on LAY.ID_PROTOTIPO = PRO.ID_PROTOTIPO " +
-			"    			INNER JOIN SC_FORMATOS_NEGOCIO FORNEG on PRO.ID_FORMATO = FORNEG.ID_FORMATO " +
-			"    			INNER JOIN SC_ESTATUS EST on LAY.ID_ESTATUS = EST.ID_ESTATUS ";
+	String baseFrom = "FROM SC_SOLICITUDES_VW LAY ";
 
 	String baseCount = "SELECT COUNT(LAY.ID_LAYOUTS) ";
 
@@ -32,9 +31,9 @@ public interface SolicitudesRepository extends JpaRepository<LayoutsModel, Integ
 
 	String tipoSolicitudCondition = "AND (:tipoSolicitud IS NULL OR LAY.TIPO_SOLICITUD = :tipoSolicitud) ";
 
-	String negocioCondition = "AND (:idNegocio IS NULL OR FORNEG.ID_NEGOCIO = :idNegocio) ";
+	String negocioCondition = "AND (:idNegocio IS NULL OR LAY.ID_NEGOCIO = :idNegocio) ";
 
-	String formatoNegocioCondition = "AND (:idFormatoNegocio IS NULL OR FORNEG.ID_FORMATO = :idFormatoNegocio) ";
+	String formatoNegocioCondition = "AND (:idFormatoNegocio IS NULL OR LAY.ID_FORMATO = :idFormatoNegocio) ";
 
 	String idEstatusCondition = "AND (:idEstatus IS NULL OR LAY.ID_ESTATUS = :idEstatus) ";
 
@@ -49,20 +48,5 @@ public interface SolicitudesRepository extends JpaRepository<LayoutsModel, Integ
 											  		Integer idEstatus,
 													 String descSolicitud,
 											  	   Pageable pageable);
-
-//	@Query(value = baseProjection + baseFrom + baseConditions,
-//		   countQuery = baseCount + baseFrom + baseConditions, nativeQuery = true)
-//	Page<SolicitudProjection> findByIdEstatusIdEstatusIn(List<Integer> idEstatusList, Pageable pageable);
-//
-//	@Query(value = baseProjection + baseFrom + baseConditions + tipoSolicitudCondition,
-//		   countQuery = baseCount + baseFrom + baseConditions + tipoSolicitudCondition, nativeQuery = true)
-//	Page<SolicitudProjection> findByIdEstatusIdEstatusInAndTipoSolicitud(List<Integer> idEstatusList, String tipoSolicitud, Pageable pageable);
-//
-//	@Query(value = baseProjection + baseFrom + baseConditions + negocioCondition + formatoNegocioCondition,
-//		   countQuery = baseCount + baseFrom + baseConditions + negocioCondition + formatoNegocioCondition, nativeQuery = true)
-//	Page<SolicitudProjection> findByIdEstatusInAndIdNegocioAndIdFormatoNegocio(List<Integer> idEstatusList,
-//																			   Integer idNegocio,
-//																			   Integer idFormatoNegocio,
-//																			   Pageable pageable);
 
 }

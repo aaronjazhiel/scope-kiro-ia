@@ -18,9 +18,11 @@ import com.walmart.mx.isd.scope.core.exception.BusinessException;
 import com.walmart.mx.isd.scope.core.model.EstatusModel;
 import com.walmart.mx.isd.scope.core.model.FormatosNegocioProjection;
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
+import com.walmart.mx.isd.scope.core.model.ScHistorialComentario;
 import com.walmart.mx.isd.scope.core.model.SolicitudProjection;
 import com.walmart.mx.isd.scope.core.repositories.EstatusRepository;
 import com.walmart.mx.isd.scope.core.repositories.FormatosNegocioRepository;
+import com.walmart.mx.isd.scope.core.repositories.HistorialComentarioRepository;
 import com.walmart.mx.isd.scope.core.repositories.JpaLayoutRepository;
 import com.walmart.mx.isd.scope.core.repositories.LayoutCustomRepository;
 import com.walmart.mx.isd.scope.core.repositories.SolicitudesRepository;
@@ -37,10 +39,13 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthentication;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.transaction.Transactional;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -78,10 +83,12 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 
 	private final SolicitudesRepository solicitudesRepository;
 	private final FormatosNegocioRepository formatosNegocioRepository;
+	private final HistorialComentarioRepository historialComentarioRepository;
 
-	public LayoutInterfaceServiceImpl(SolicitudesRepository solicitudesRepository, FormatosNegocioRepository formatosNegocioRepository){
+	public LayoutInterfaceServiceImpl(SolicitudesRepository solicitudesRepository, FormatosNegocioRepository formatosNegocioRepository, HistorialComentarioRepository historialComentarioRepository){
 		this.solicitudesRepository = solicitudesRepository;
 		this.formatosNegocioRepository = formatosNegocioRepository;
+		this.historialComentarioRepository = historialComentarioRepository;
 	}
 
 	@Override
@@ -100,7 +107,6 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 			Integer pageSize = (pageParams.getPageSize() != null) ? pageParams.getPageSize() : 10;
 
 			List<Sort.Order> orders = new ArrayList<>();
-			orders.add(new Sort.Order(Sort.Direction.ASC, "ID_ESTATUS"));
 			orders.add(new Sort.Order(Sort.Direction.DESC, "FECHA_CARGA"));
 
 			Pageable pageable = PageRequest.of(pageNumber, pageSize, Sort.by(orders));
@@ -168,6 +174,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 	}
 
 	@Override
+	@Transactional
 	public GenericResponse<Boolean> aprobarFaseSolicitud(AprobarFaseRequest request, String uuid) {
 		GenericResponse<Boolean> response = new GenericResponse<>();
 
@@ -182,7 +189,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 			if(!Arrays.asList(1,2).contains(idEstatus)){ //1=APROBADO 2=RECHAZADO
 				throw new BusinessException("El parámetro idEstatus no es válido");
 			}else{
-				Optional<EstatusModel> optEstatus = estatusRepository.findById(idEstatus.longValue());
+				Optional<EstatusModel> optEstatus = estatusRepository.findById(idEstatus);
 				estatusModel = optEstatus.get();
 			}
 
@@ -193,22 +200,75 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 			LayoutsModel solicitud = optSolicitud.get();
 
 			if (tipoAprobacion.equals(TipoAprobacion.PROTOTIPOS)){
-				if(!Arrays.asList("MX-SCOPE-APROBADOR-PROTOTIPOS","MX-SCOPE-ADMIN").contains(grupo)){
+				if(!Arrays.asList("MX-SCOPE-APROBADOR-PROTOTIPOS",
+								  "MX-SCOPE-ADMIN").contains(grupo)){
 					throw new BusinessException("El grupo no tiene permisos para ejecutar esta aprobacion");
 				}
 
-				solicitud.setIdEstatus(estatusModel);
-				if(estatusModel.getDescEstatus().equalsIgnoreCase("Aprobado")){
-					solicitud.setTipoSolicitud("SCOPE");
-				}if(estatusModel.getDescEstatus().equalsIgnoreCase("Rechazado")){
-					// TODO: Validar si estando rechazado se debe actualizar algun campo adicional
+				//TODO: Validar porque hay dos momentos en la que apruba prototipos, al inicio y al final cuando ya los demas han aprobado
+				if(solicitud.getTipoSolicitud().equals("LAYOUT")){
+					// PRIMER MOMENTO
+					solicitud.setIdEstatus(estatusModel);
+					if(estatusModel.getDescEstatus().equalsIgnoreCase("Aprobado")){
+						solicitud.setTipoSolicitud("SCOPE");
+					}if(estatusModel.getDescEstatus().equalsIgnoreCase("Rechazado")){
+						// TODO: Validar si estando rechazado se debe actualizar algun campo adicional
+					}
+
+					solicitud.setComentarios(comentarios);
+				}else if(solicitud.getTipoSolicitud().equals("SCOPE")){
+					// SEGUNDO MOMENTO
+					List<Integer> estadoAprobacionList = ScopeUtils.convertStringToList(solicitud.getEstadoAprobacion());
+					if(!estadoAprobacionList.containsAll(Arrays.asList(3,4,5))){
+						throw new BusinessException("El SCOPE aún no cuenta con el VoBo de los aprobadores");
+					}
+
+					estadoAprobacionList.add(tipoAprobacion.getIdAprobacion());
+					solicitud.setEstadoAprobacion(ScopeUtils.convertListToString(estadoAprobacionList));
+
+					//TODO: Actualizar estatus de equipos asociados a este SCOPE
+
+					this.guardarComentarios(solicitud, comentarios);
+				}else{
+					throw new BusinessException("El tipoSolicitud es inválido: " + solicitud.getTipoSolicitud());
+				}
+			}else if (tipoAprobacion.equals(TipoAprobacion.COMPONENTES) || tipoAprobacion.equals(TipoAprobacion.GUIAS_MECANICAS) || tipoAprobacion.equals(TipoAprobacion.TELCO_TELEFONIA)){
+				if(!Arrays.asList("MX-SCOPE-APROBADOR-PLATAFORMAS-COMPONENTES",
+								  "MX-SCOPE-APROBADOR-TELECOMUNICACIONES-TELEFONIA",
+								  "MX-SCOPE-APROBADOR-GUIAS-MECANICAS",
+								  "MX-SCOPE-ADMIN").contains(grupo)){
+					throw new BusinessException("El grupo no tiene permisos para ejecutar esta aprobacion");
 				}
 
-				solicitud.setComentarios(comentarios);
+				List<Integer> estadoAprobacionList = ScopeUtils.convertStringToList(solicitud.getEstadoAprobacion());
+				if((estadoAprobacionList.contains(TipoAprobacion.COMPONENTES.getIdAprobacion()) && tipoAprobacion.equals(TipoAprobacion.COMPONENTES))
+						|| (estadoAprobacionList.contains(TipoAprobacion.TELCO_TELEFONIA.getIdAprobacion()) && tipoAprobacion.equals(TipoAprobacion.TELCO_TELEFONIA))
+							|| (estadoAprobacionList.contains(TipoAprobacion.GUIAS_MECANICAS.getIdAprobacion()) && tipoAprobacion.equals(TipoAprobacion.GUIAS_MECANICAS))){
+					throw new BusinessException("El SCOPE ya cuenta con aprobación de " + tipoAprobacion);
+				}
+
+				estadoAprobacionList.add(tipoAprobacion.getIdAprobacion());
+				solicitud.setEstadoAprobacion(ScopeUtils.convertListToString(estadoAprobacionList));
+
+				this.guardarComentarios(solicitud, comentarios);
+
+				// Valida si el campo estadoAprobacion ya tiene los mismos elementos que flujoAprobacion
+//				List<Integer> flujoAprobacionList = ScopeUtils.convertStringToList(solicitud.getFlujoAprobacion());
+//				if(estadoAprobacionList.containsAll(flujoAprobacionList)){
+//					// Cambia SCOPE a estatus APROBADO
+//					Optional<EstatusModel> optEstatusAprobado = estatusRepository.findById(1);
+//					solicitud.setIdEstatus(optEstatusAprobado.get());
+//				}
+			}else{
+				throw new BusinessException("El tipoAprobacion no es válido: " + tipoAprobacion);
 			}
 
 			solicitud.setUltimaModificacion(ScopeUtils.obtenerFechaActualMx());
 			solicitudesRepository.save(solicitud);
+
+			response.setCode(0);
+			response.setMessage("OK");
+			response.setResult(true);
 		}catch (BusinessException ex){
 			log.warn("aprobarFaseSolicitud::BUSINESS_EXCEPTION: {}", ex.getMessage());
 			response.setCode(ex.getCode());
@@ -220,6 +280,22 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 		}
 
 		return response;
+	}
+
+	private void guardarComentarios(LayoutsModel solicitud, String comentarios){
+		ScHistorialComentario scHistorialComentario = new ScHistorialComentario();
+		scHistorialComentario.setIdLayout(solicitud);
+		scHistorialComentario.setComentario(comentarios);
+		scHistorialComentario.setFechaComentario(ScopeUtils.obtenerFechaActualMx());
+		scHistorialComentario.setUsuario(this.getUserId()); // TODO: Validar si es necesario guardar el nombre en lugar del email
+		historialComentarioRepository.save(scHistorialComentario);
+	}
+
+	private String getUserId(){
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		BearerTokenAuthentication oauthToken = (BearerTokenAuthentication) authentication;
+
+		return oauthToken.getName();
 	}
 
 	@Override

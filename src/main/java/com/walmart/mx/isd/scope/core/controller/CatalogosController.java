@@ -76,11 +76,17 @@ public class CatalogosController {
 			ordersExistentes = ordersLayoutsCatalogsService.findById(ordersLayoutsDTO.getOrders().get(0).getIdLayouts());
 			
 			if (ordersExistentes == null || ordersExistentes.isEmpty()) {
+
+				//TODO:Actualizando estatus de solicitud a PENDIENTE. En cuanto se habilite esto se puede quitar la consulta del estatus virtual en la consulta de solicitudes
+//				LayoutsModel solicitud = layoutInterfaceService.getLayout(ordersLayoutsDTO.getOrders().get(0).getIdLayouts().intValue());
+//				solicitud.setIdEstatus(estatusService.findByIdEstatus(0L).get());
+//				layoutInterfaceService.updateLayout(solicitud);
+
 				ordersLayoutsDTO.getOrders().forEach(v ->{
 					OrdersLayoutsCatalogsModel ordersLayouts =   new OrdersLayoutsCatalogsModel();
 					ordersLayouts.setIdLayouts(v.getIdLayouts());
 					ordersLayouts.setIdCatalogo(v.getIdCatalogo());
-					ordersLayouts.setIdEstatus(estatusService.findByIdEstatus(0L).get());
+					ordersLayouts.setIdEstatus(estatusService.findByIdEstatus(0).get());
 					ordersLayouts.setCantidadDispositivos(v.getCantidadDispositivos());
 					orders.add(ordersLayouts);
 				});
@@ -172,21 +178,21 @@ public class CatalogosController {
 			List<String> rechazos = new ArrayList<String>();
 			for (Long rechazo : listRechazo) {
 				if (rechazo.equals(3L)) {
-					rechazos.add(estatusService.findByIdEstatus(3L).get().getDescEstatus());
+					rechazos.add(estatusService.findByIdEstatus(3).get().getDescEstatus());
 					if (!grupo.contains("APROBADOR")) {
 					catalogosModels.addAll(catalogosService.findOrderCatalogsPlataformas(idLayout));
 					}
 				}
 //Peticion que trae todos los Layouts con estatus aprobado del aprobador de Guias
 				if (rechazo.equals(4L)) {
-					rechazos.add(estatusService.findByIdEstatus(4L).get().getDescEstatus());
+					rechazos.add(estatusService.findByIdEstatus(4).get().getDescEstatus());
 					if (!grupo.contains("APROBADOR")) {
 					catalogosModels.addAll(catalogosService.findOrderCatalogsTelecomunicaciones(idLayout));
 					}
 				}
 //Peticion que trae todos los Layouts con estatus aprobado del aprobador de Telecomunicaciones				
 				if (rechazo.equals(5L)) {
-					rechazos.add(estatusService.findByIdEstatus(5L).get().getDescEstatus());
+					rechazos.add(estatusService.findByIdEstatus(5).get().getDescEstatus());
 					if (!grupo.contains("APROBADOR")) {
 					catalogosModels.addAll(catalogosService.findOrderCatalogsGuiasMecanicas(idLayout));
 					}
@@ -261,7 +267,7 @@ public class CatalogosController {
 			estatus.add(3L);
 			if (listEstado.equals(estatus)) {
 				ordersLayoutsCatalogsModel.forEach(v ->{
-					v.setIdEstatus(estatusService.findByIdEstatus(1L).get());
+					v.setIdEstatus(estatusService.findByIdEstatus(1).get());
 
 				});
 			}
