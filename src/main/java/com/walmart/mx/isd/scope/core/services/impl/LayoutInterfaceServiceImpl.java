@@ -228,7 +228,8 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 		Page<LayoutsModel> resp=null;
 		try{
 			Integer pageNumber = (pageParams.getPageNumber()!=null)?pageParams.getPageNumber():0;
-			Integer pageSize = (pageParams.getPageSize()!=null)?pageParams.getPageSize():20;
+			Integer pageSize = (pageParams.getPageSize()!=null)?pageParams.getPageSize():10;
+
 			pageParams.setPageNumber(pageNumber);
 			pageParams.setPageSize(pageSize);
 			Pageable page = PageRequest.of(pageNumber, pageSize);

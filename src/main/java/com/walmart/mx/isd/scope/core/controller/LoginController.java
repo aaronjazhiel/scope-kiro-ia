@@ -12,7 +12,6 @@ import com.walmart.mx.isd.scope.core.services.TokenService;
 import com.walmart.mx.isd.scope.core.services.UsuariosService;
 import com.walmart.mx.isd.scope.core.utils.Utileria;
 import lombok.extern.slf4j.Slf4j;
-import org.springdoc.api.annotations.ParameterObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -48,6 +47,9 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	// peticion para asignar valores predeterminados a una clase, en este caso, para el cierre de sesion
 	@Value("${success.logout}")
 	private String successLogout;
+
+	@Value("${back.login}")
+	private String backLogin;
 
 	@Value("${service.scope.use-groups-ad}")
 	private String useGroupsAD;
@@ -116,14 +118,20 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 				if (grupo != null )
 					groups.add(grupo);
 			}
+
 			if (groups == null || groups.isEmpty()) {
-				log.error("LoginController  el usuario no tiene permisos para acceder al aplicativo :{}",groups);
-				return new RedirectView(successError);
+				log.error("LoginController   el usuario no tiene permisos para acceder al aplicativo :{}",groups);
+				return new RedirectView(successLogout);
 			}
 
 			UserInfoResponse userInfoResponse = UserInfoResponse.builder().grupo(groups).username(principal.getNickName())
 					.email(attrName).build();
 			OAuth2AuthorizedClient authorizedClient = tokenService.getInfoResponse();
+
+			if (authorizedClient == null || authorizedClient.getAccessToken() == null){
+				log.error("LoginController authorizedClient no se autentica correctamente: {}", attrName);
+				return new RedirectView(backLogin);
+			}
 
 			String info = userInfoResponse.toString();
 			String infoEncode = Base64.getEncoder().encodeToString(info.getBytes());
@@ -149,10 +157,10 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	// codigo que permite el perfilamiente de los diferentes usuarios aprobadores dentro de la base de datos
 
 	@GetMapping(value = "/api/perfilamiento/aprobadores", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Page<LayoutsModel>> getPerfilAprobadores( @ParameterObject PageParams pageParams) {
+	public ResponseEntity<Page<LayoutsModel>> getPerfilAprobadores() {
 		String idOperation = UUID.randomUUID().toString();
 		LayoutsRequest repositoryRequest= new LayoutsRequest();
-
+		PageParams pageParams = new PageParams();
 		log.info("request getPerfilAprobadores : idOperacion {},idFormato:{},{},{}",idOperation,pageParams,repositoryRequest);
 		Page<LayoutsModel> layouts = layoutInterfaceService.obtenerLayouts(repositoryRequest,pageParams,idOperation);
 		log.info("response getPerfilAprobadores : idOperacion {},result::{},{}",idOperation,layouts);
@@ -162,8 +170,9 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	}
 	// codigo que permite el perfilamiente de los diferentes usuarios de compras dentro de la base de datos
 	@GetMapping(value = "/api/perfilamiento/compras", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Page<LayoutsModel>> getPerfilCompras(@ParameterObject PageParams pageParams) {
+	public ResponseEntity<Page<LayoutsModel>> getPerfilCompras() {
 		String idOperation = UUID.randomUUID().toString();
+		PageParams pageParams = new PageParams();
 		LayoutsRequest repositoryRequest= new LayoutsRequest();
 		repositoryRequest.setEstado(1L);
 		log.info("request getPerfilCompras : idOperacion {},idFormato:{},{},{}",idOperation,pageParams,repositoryRequest);
@@ -174,8 +183,9 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	}
 	// codigo que permite el perfilamiente de los diferentes usuarios aprobadores dentro de la base de datos
 	@GetMapping(value = "/api/perfilamiento/aprobadores/catalogos", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Page<LayoutsModel>> getPerfilAprobadoresCatalogos(@ParameterObject PageParams pageParams) {
+	public ResponseEntity<Page<LayoutsModel>> getPerfilAprobadoresCatalogos() {
 		String idOperation = UUID.randomUUID().toString();
+		PageParams pageParams = new PageParams();
 		LayoutsRequest repositoryRequest= new LayoutsRequest();
 		repositoryRequest.setProbadoresCatalogo(true);
 		log.info("request getPerfilAprobadoresCatalogos : idOperacion {},idFormato:{},{},{}",idOperation,pageParams,repositoryRequest);

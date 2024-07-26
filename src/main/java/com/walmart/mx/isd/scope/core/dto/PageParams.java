@@ -13,5 +13,4 @@ import org.springframework.data.domain.Sort;
 public class PageParams {
     private Integer pageNumber;
     private Integer pageSize;
-
 }
