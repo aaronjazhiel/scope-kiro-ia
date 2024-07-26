@@ -12,7 +12,6 @@ import com.walmart.mx.isd.scope.core.services.TokenService;
 import com.walmart.mx.isd.scope.core.services.UsuariosService;
 import com.walmart.mx.isd.scope.core.utils.Utileria;
 import lombok.extern.slf4j.Slf4j;
-import org.springdoc.api.annotations.ParameterObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -50,7 +49,7 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	private String successLogout;
 
 	@Value("${back.login}")
-	private String backLogout;
+	private String backLogin;
 
 	@Value("${service.scope.use-groups-ad}")
 	private String useGroupsAD;
@@ -122,18 +121,17 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 
 			if (groups == null || groups.isEmpty()) {
 				log.error("LoginController   el usuario no tiene permisos para acceder al aplicativo :{}",groups);
-				return new RedirectView(backLogout);
+				return new RedirectView(successLogout);
 			}
 
 			UserInfoResponse userInfoResponse = UserInfoResponse.builder().grupo(groups).username(principal.getNickName())
 					.email(attrName).build();
 			OAuth2AuthorizedClient authorizedClient = tokenService.getInfoResponse();
 
-			if (authorizedClient.getAccessToken()==null){
-				log.error("LoginController  authorizedClient no se autentica correctamente {}",principal.getNickName());
-				return new RedirectView(successLogout);
+			if (authorizedClient == null || authorizedClient.getAccessToken() == null){
+				log.error("LoginController authorizedClient no se autentica correctamente: {}", attrName);
+				return new RedirectView(backLogin);
 			}
-
 
 			String info = userInfoResponse.toString();
 			String infoEncode = Base64.getEncoder().encodeToString(info.getBytes());
