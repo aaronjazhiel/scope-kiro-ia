@@ -10,14 +10,24 @@ import com.microsoft.azure.storage.blob.CloudBlobClient;
 import com.microsoft.azure.storage.blob.CloudBlobContainer;
 import com.microsoft.azure.storage.blob.CloudBlockBlob;
 import com.microsoft.azure.storage.blob.ListBlobItem;
+import com.walmart.mx.isd.scope.core.dto.AprobarFaseRequest;
 import com.walmart.mx.isd.scope.core.dto.LayoutsRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
+import com.walmart.mx.isd.scope.core.dto.TipoAprobacion;
+import com.walmart.mx.isd.scope.core.exception.BusinessException;
+import com.walmart.mx.isd.scope.core.model.EstatusModel;
+import com.walmart.mx.isd.scope.core.model.FormatosNegocioProjection;
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
+import com.walmart.mx.isd.scope.core.model.SolicitudProjection;
 import com.walmart.mx.isd.scope.core.repositories.EstatusRepository;
+import com.walmart.mx.isd.scope.core.repositories.FormatosNegocioRepository;
 import com.walmart.mx.isd.scope.core.repositories.JpaLayoutRepository;
 import com.walmart.mx.isd.scope.core.repositories.LayoutCustomRepository;
+import com.walmart.mx.isd.scope.core.repositories.SolicitudesRepository;
+import com.walmart.mx.isd.scope.core.response.GenericResponse;
 import com.walmart.mx.isd.scope.core.response.LayoutsResponse;
 import com.walmart.mx.isd.scope.core.services.LayoutInterfaceService;
+import com.walmart.mx.isd.scope.core.utils.ScopeUtils;
 import com.walmart.mx.isd.scope.core.utils.Utileria;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +36,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -36,9 +47,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URISyntaxException;
 import java.security.InvalidKeyException;
-import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -63,11 +76,150 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 	@Autowired
 	LayoutCustomRepository layoutCustomRepository;
 
+	private final SolicitudesRepository solicitudesRepository;
+	private final FormatosNegocioRepository formatosNegocioRepository;
+
+	public LayoutInterfaceServiceImpl(SolicitudesRepository solicitudesRepository, FormatosNegocioRepository formatosNegocioRepository){
+		this.solicitudesRepository = solicitudesRepository;
+		this.formatosNegocioRepository = formatosNegocioRepository;
+	}
+
 	@Override
 	@Transactional
 	public void guardarLayouts(LayoutsModel layouts) {
 		jpaLayoutRepository.save(layouts);
 
+	}
+
+	@Override
+	public GenericResponse<Page<SolicitudProjection>> getSolicitudes(String grupo, Integer idFormato, Integer idEstatus, String descSolicitud, PageParams pageParams, String uuid) {
+		GenericResponse<Page<SolicitudProjection>> response = new GenericResponse<>();
+
+		try{
+			Integer pageNumber = (pageParams.getPageNumber() != null) ? pageParams.getPageNumber() : 0;
+			Integer pageSize = (pageParams.getPageSize() != null) ? pageParams.getPageSize() : 10;
+
+			List<Sort.Order> orders = new ArrayList<>();
+			orders.add(new Sort.Order(Sort.Direction.ASC, "ID_ESTATUS"));
+			orders.add(new Sort.Order(Sort.Direction.DESC, "FECHA_CARGA"));
+
+			Pageable pageable = PageRequest.of(pageNumber, pageSize, Sort.by(orders));
+
+			List<Integer> idEstatusListPendientesAprobadasRechazadas = Arrays.asList(0,1,2);
+			List<Integer> idEstatusListAprobadas = Arrays.asList(1);
+
+			Page<SolicitudProjection> result;
+
+			if(Arrays.asList("MX-SCOPE-APROBADOR-PROTOTIPOS","MX-SCOPE-ADMIN").contains(grupo)){
+				//result = solicitudesRepository.findByIdEstatusIdEstatusIn(idEstatusListPendientesAprobadasRechazadas, pageable);
+				result = solicitudesRepository.findAllByParams(idEstatusListPendientesAprobadasRechazadas, null, idFormato, null, idEstatus, descSolicitud, pageable);
+			}else if(Arrays.asList("MX-SCOPE-APROBADOR-PLATAFORMAS-COMPONENTES","MX-SCOPE-APROBADOR-TELECOMUNICACIONES-TELEFONIA","MX-SCOPE-APROBADOR-GUIAS-MECANICAS").contains(grupo)){
+				//result = solicitudesRepository.findByIdEstatusIdEstatusInAndTipoSolicitud(idEstatusListPendientesAprobadasRechazadas, "SCOPE", pageable);
+				result = solicitudesRepository.findAllByParams(idEstatusListPendientesAprobadasRechazadas, null, idFormato, "SCOPE", idEstatus, descSolicitud, pageable);
+			}else if(Arrays.asList("MX-SCOPE-W2","MX-SCOPE-B3","MX-SCOPE-SAMS").contains(grupo)) {
+				//Validar que los grupos de operadores especifiquen formato negocio seleccionado
+				if(idFormato == null){
+					throw new BusinessException("El parámetro idFormato es requerido");
+				}
+
+				String descNegocio = null;
+				if(grupo.equalsIgnoreCase("MX-SCOPE-W2")){
+					descNegocio = "W2";
+				}else if(grupo.equalsIgnoreCase("MX-SCOPE-B3")){
+					descNegocio = "B3";
+				}else if(grupo.equalsIgnoreCase("MX-SCOPE-SAMS")){
+					descNegocio = "SAMS";
+				}else{
+					throw new BusinessException("Grupo inválido para consultar solicitudes con idFormato");
+				}
+
+				List<FormatosNegocioProjection> formatosNegocioValidos = formatosNegocioRepository.findByIdFormatoAndDescNegocio(idFormato, descNegocio);
+				if(formatosNegocioValidos == null || formatosNegocioValidos.isEmpty()){
+					throw new BusinessException("No existe relación entre idFormato y grupo");
+				}else if(formatosNegocioValidos.size() > 1){
+					throw new BusinessException("Existe mas de una relación entre idFormato y grupo");
+				}
+
+				Integer idNegocio = formatosNegocioValidos.get(0).getIdNegocio();
+
+				result = solicitudesRepository.findAllByParams(idEstatusListPendientesAprobadasRechazadas, idNegocio, idFormato, null, idEstatus, descSolicitud, pageable);
+				//result = solicitudesRepository.findByIdEstatusInAndIdNegocioAndIdFormatoNegocio(idEstatusListPendientesAprobadasRechazadas, idNegocio, idFormato, pageable);
+			}else if(Arrays.asList("MX-SCOPE-COMPRAS").contains(grupo)) {
+				result = solicitudesRepository.findAllByParams(idEstatusListAprobadas, null, idFormato, null, null, descSolicitud, pageable);
+				//result = solicitudesRepository.findByIdEstatusIdEstatusIn(idEstatusListAprobadas, pageable);
+			}else{
+				throw new BusinessException("Grupo inválido para consultar solicitudes");
+			}
+
+			response.setCode(0);
+			response.setMessage("OK");
+			response.setResult(result);
+		}catch (BusinessException ex){
+			log.warn("getSolicitudes::BUSINESS_EXCEPTION: {}", ex.getMessage());
+			response.setCode(ex.getCode());
+			response.setMessage(ex.getMessage());
+		}catch (Exception ex){
+			log.error("getSolicitudes::GENERAL_EXCEPTION: " + uuid, ex);
+			response.setCode(-1);
+			response.setMessage("Excepcion No Esperada: " + uuid);
+		}
+
+		return response;
+	}
+
+	@Override
+	public GenericResponse<Boolean> aprobarFaseSolicitud(AprobarFaseRequest request, String uuid) {
+		GenericResponse<Boolean> response = new GenericResponse<>();
+
+		try{
+			Integer idLayout = request.getIdLayouts();
+			String grupo = request.getGrupo();
+			TipoAprobacion tipoAprobacion = request.getTipo();
+			Integer idEstatus = request.getIdEstatus();
+			String comentarios = request.getComentarios();
+
+			EstatusModel estatusModel;
+			if(!Arrays.asList(1,2).contains(idEstatus)){ //1=APROBADO 2=RECHAZADO
+				throw new BusinessException("El parámetro idEstatus no es válido");
+			}else{
+				Optional<EstatusModel> optEstatus = estatusRepository.findById(idEstatus.longValue());
+				estatusModel = optEstatus.get();
+			}
+
+			Optional<LayoutsModel> optSolicitud = solicitudesRepository.findById(idLayout);
+			if(!optSolicitud.isPresent()){
+				throw new BusinessException("La solicitud no existe");
+			}
+			LayoutsModel solicitud = optSolicitud.get();
+
+			if (tipoAprobacion.equals(TipoAprobacion.PROTOTIPOS)){
+				if(!Arrays.asList("MX-SCOPE-APROBADOR-PROTOTIPOS","MX-SCOPE-ADMIN").contains(grupo)){
+					throw new BusinessException("El grupo no tiene permisos para ejecutar esta aprobacion");
+				}
+
+				solicitud.setIdEstatus(estatusModel);
+				if(estatusModel.getDescEstatus().equalsIgnoreCase("Aprobado")){
+					solicitud.setTipoSolicitud("SCOPE");
+				}if(estatusModel.getDescEstatus().equalsIgnoreCase("Rechazado")){
+					// TODO: Validar si estando rechazado se debe actualizar algun campo adicional
+				}
+
+				solicitud.setComentarios(comentarios);
+			}
+
+			solicitud.setUltimaModificacion(ScopeUtils.obtenerFechaActualMx());
+			solicitudesRepository.save(solicitud);
+		}catch (BusinessException ex){
+			log.warn("aprobarFaseSolicitud::BUSINESS_EXCEPTION: {}", ex.getMessage());
+			response.setCode(ex.getCode());
+			response.setMessage(ex.getMessage());
+		}catch (Exception ex){
+			log.error("aprobarFaseSolicitud::GENERAL_EXCEPTION: " + uuid, ex);
+			response.setCode(-1);
+			response.setMessage("Excepcion No Esperada: " + uuid);
+		}
+
+		return response;
 	}
 
 	@Override
@@ -111,6 +263,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 		}
 		return resp;
 	}
+
 	@Override
 	public LayoutsModel getLayout(Integer idLayout) {
 		return jpaLayoutRepository.findByIdLayout(idLayout);
@@ -139,6 +292,8 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 			log.error("Error al cargar el archivo: " + prototipos.getOriginalFilename() + " :" + e);
 		}
 	}
+
+
 
 	public String findEstatusSolicitud(long idLayout) {
 		return jpaLayoutRepository.findEstatusSolicitud(idLayout);

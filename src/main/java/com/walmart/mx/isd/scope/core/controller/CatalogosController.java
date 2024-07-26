@@ -111,7 +111,8 @@ public class CatalogosController {
 		
 		return ResponseEntity.ok().body(HttpStatus.CREATED);
 	}
-// Peticion para buscar los aprobadores en la tabla catalogo
+
+	// Peticion para buscar los aprobadores en la tabla catalogo
 	@GetMapping(path = "/obtener/aprobadores", produces = MediaType.APPLICATION_JSON_VALUE)
 	public  ResponseEntity<List<EstatusModel>> getCatalogoAprobadores() {
 		log.info("MS para buscar el catalogo de aprobadores: ");
