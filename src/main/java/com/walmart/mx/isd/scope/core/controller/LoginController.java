@@ -159,10 +159,10 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	// codigo que permite el perfilamiente de los diferentes usuarios aprobadores dentro de la base de datos
 
 	@GetMapping(value = "/api/perfilamiento/aprobadores", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Page<LayoutsModel>> getPerfilAprobadores( @ParameterObject PageParams pageParams) {
+	public ResponseEntity<Page<LayoutsModel>> getPerfilAprobadores() {
 		String idOperation = UUID.randomUUID().toString();
 		LayoutsRequest repositoryRequest= new LayoutsRequest();
-
+		PageParams pageParams = new PageParams();
 		log.info("request getPerfilAprobadores : idOperacion {},idFormato:{},{},{}",idOperation,pageParams,repositoryRequest);
 		Page<LayoutsModel> layouts = layoutInterfaceService.obtenerLayouts(repositoryRequest,pageParams,idOperation);
 		log.info("response getPerfilAprobadores : idOperacion {},result::{},{}",idOperation,layouts);
@@ -172,8 +172,9 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	}
 	// codigo que permite el perfilamiente de los diferentes usuarios de compras dentro de la base de datos
 	@GetMapping(value = "/api/perfilamiento/compras", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Page<LayoutsModel>> getPerfilCompras(@ParameterObject PageParams pageParams) {
+	public ResponseEntity<Page<LayoutsModel>> getPerfilCompras() {
 		String idOperation = UUID.randomUUID().toString();
+		PageParams pageParams = new PageParams();
 		LayoutsRequest repositoryRequest= new LayoutsRequest();
 		repositoryRequest.setEstado(1L);
 		log.info("request getPerfilCompras : idOperacion {},idFormato:{},{},{}",idOperation,pageParams,repositoryRequest);
@@ -184,8 +185,9 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 	}
 	// codigo que permite el perfilamiente de los diferentes usuarios aprobadores dentro de la base de datos
 	@GetMapping(value = "/api/perfilamiento/aprobadores/catalogos", produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Page<LayoutsModel>> getPerfilAprobadoresCatalogos(@ParameterObject PageParams pageParams) {
+	public ResponseEntity<Page<LayoutsModel>> getPerfilAprobadoresCatalogos() {
 		String idOperation = UUID.randomUUID().toString();
+		PageParams pageParams = new PageParams();
 		LayoutsRequest repositoryRequest= new LayoutsRequest();
 		repositoryRequest.setProbadoresCatalogo(true);
 		log.info("request getPerfilAprobadoresCatalogos : idOperacion {},idFormato:{},{},{}",idOperation,pageParams,repositoryRequest);
