@@ -25,6 +25,7 @@ import com.walmart.mx.isd.scope.core.repositories.FormatosNegocioRepository;
 import com.walmart.mx.isd.scope.core.repositories.HistorialComentarioRepository;
 import com.walmart.mx.isd.scope.core.repositories.JpaLayoutRepository;
 import com.walmart.mx.isd.scope.core.repositories.LayoutCustomRepository;
+import com.walmart.mx.isd.scope.core.repositories.OrdersLayoutsCatalogsRepository;
 import com.walmart.mx.isd.scope.core.repositories.SolicitudesRepository;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
 import com.walmart.mx.isd.scope.core.response.LayoutsResponse;
@@ -84,11 +85,13 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 	private final SolicitudesRepository solicitudesRepository;
 	private final FormatosNegocioRepository formatosNegocioRepository;
 	private final HistorialComentarioRepository historialComentarioRepository;
+	private final OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository;
 
-	public LayoutInterfaceServiceImpl(SolicitudesRepository solicitudesRepository, FormatosNegocioRepository formatosNegocioRepository, HistorialComentarioRepository historialComentarioRepository){
+	public LayoutInterfaceServiceImpl(SolicitudesRepository solicitudesRepository, FormatosNegocioRepository formatosNegocioRepository, HistorialComentarioRepository historialComentarioRepository, OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository){
 		this.solicitudesRepository = solicitudesRepository;
 		this.formatosNegocioRepository = formatosNegocioRepository;
 		this.historialComentarioRepository = historialComentarioRepository;
+		this.ordersLayoutsCatalogsRepository = ordersLayoutsCatalogsRepository;
 	}
 
 	@Override
@@ -226,17 +229,17 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 					estadoAprobacionList.add(tipoAprobacion.getIdAprobacion());
 					solicitud.setEstadoAprobacion(ScopeUtils.convertListToString(estadoAprobacionList));
 
-					//TODO: Actualizar estatus de equipos asociados a este SCOPE
+					// Actualizar estatus ACTIVO de equipos asociados a este SCOPE
+					ordersLayoutsCatalogsRepository.updateEstatusByIdLayout(solicitud.getIdLayouts(), 1);
 
 					this.guardarComentarios(solicitud, comentarios);
 				}else{
 					throw new BusinessException("El tipoSolicitud es inválido: " + solicitud.getTipoSolicitud());
 				}
 			}else if (tipoAprobacion.equals(TipoAprobacion.COMPONENTES) || tipoAprobacion.equals(TipoAprobacion.GUIAS_MECANICAS) || tipoAprobacion.equals(TipoAprobacion.TELCO_TELEFONIA)){
-				if(!Arrays.asList("MX-SCOPE-APROBADOR-PLATAFORMAS-COMPONENTES",
-								  "MX-SCOPE-APROBADOR-TELECOMUNICACIONES-TELEFONIA",
-								  "MX-SCOPE-APROBADOR-GUIAS-MECANICAS",
-								  "MX-SCOPE-ADMIN").contains(grupo)){
+				if((tipoAprobacion.equals(TipoAprobacion.COMPONENTES) && !Arrays.asList("MX-SCOPE-APROBADOR-PLATAFORMAS-COMPONENTES", "MX-SCOPE-ADMIN").contains(grupo))
+						|| (tipoAprobacion.equals(TipoAprobacion.TELCO_TELEFONIA) && !Arrays.asList("MX-SCOPE-APROBADOR-TELECOMUNICACIONES-TELEFONIA", "MX-SCOPE-ADMIN").contains(grupo))
+							|| (tipoAprobacion.equals(TipoAprobacion.GUIAS_MECANICAS) && !Arrays.asList("MX-SCOPE-APROBADOR-GUIAS-MECANICAS", "MX-SCOPE-ADMIN").contains(grupo))){
 					throw new BusinessException("El grupo no tiene permisos para ejecutar esta aprobacion");
 				}
 
