@@ -29,9 +29,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class LayoutsModel implements Serializable {
 
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = -3847964287978550411L;
 
 	@Id
@@ -74,11 +71,8 @@ public class LayoutsModel implements Serializable {
 	
 	@Column(name = "RECHAZO")
 	private String rechazo;
-	
-	@Column(name = "DESC_ESTATUS", insertable = false, updatable = false)
-	private String descEstatus;
-	
-	@Column(name = "TIPO_SOLICITUD", insertable = false, updatable = false)
+
+	@Column(name = "TIPO_SOLICITUD")
 	private String tipoSolicitud;
 	
 }

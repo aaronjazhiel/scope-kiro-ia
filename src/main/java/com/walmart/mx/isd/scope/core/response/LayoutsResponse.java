@@ -22,7 +22,7 @@ public class LayoutsResponse {
     @Temporal(TemporalType.TIMESTAMP)
     @JsonFormat(pattern = "dd/MM/YYYY - HH:mm:ss")
     private Date fechaCarga;
-    private Long idEstatus;
+    private Integer idEstatus;
     @Temporal(TemporalType.TIMESTAMP)
     @JsonFormat(pattern = "dd/MM/YYYY - HH:mm:ss")
     private Date ultimaModificacion;

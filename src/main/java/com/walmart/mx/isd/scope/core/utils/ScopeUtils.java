@@ -7,12 +7,15 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 import com.walmart.mx.isd.scope.core.dto.OrderDTO;
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
-import com.walmart.mx.isd.scope.core.model.OrdersLayoutsCatalogsModel;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -38,7 +41,29 @@ public class ScopeUtils {
 		}
 
 		return dateExternal;
+	}
 
+	public static List<Integer> convertStringToList(String numbers) {
+		if(numbers == null || numbers.isEmpty()){
+			return new ArrayList<>();
+		}
+
+		String[] numberArray = numbers.split(",");
+
+		return Arrays.stream(numberArray)
+					 .map(Integer::parseInt)
+					 .collect(Collectors.toList());
+	}
+
+	public static String convertListToString(List<Integer> numbers) {
+		if(numbers == null || numbers.isEmpty()){
+			return "";
+		}
+
+		return numbers.stream()
+				      .sorted()
+					  .map(String::valueOf)
+				      .collect(Collectors.joining(","));
 	}
 	
 	public static LayoutsModel setEstadosAprobacion(LayoutsModel ordersLayoutsCatalogsModel, OrderDTO orderDTO) {
