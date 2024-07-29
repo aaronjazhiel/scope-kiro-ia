@@ -133,6 +133,7 @@ public class LayoutsController {
 				laymodel.setFechaCarga(fechaHoraActual);
 				laymodel.setUltimaModificacion(fechaHoraActual);
 				laymodel.setFlujoAprobacion("3,4,5,6");
+				laymodel.setTipoSolicitud("LAYOUT");
 				layoutInterfaceService.guardarLayouts(laymodel);
 				log.info("Se guardo correctamente el layout.");
 			} catch (NullPointerException e) {
