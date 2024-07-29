@@ -30,4 +30,9 @@ public class EstatusModel implements Serializable{
 	@Column(name = "DESC_ESTATUS")
 	private String descEstatus;
 
+	public EstatusModel(Integer idEstatus) {
+		super();
+		this.idEstatus = idEstatus;
+	}
+
 }
