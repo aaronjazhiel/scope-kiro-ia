@@ -14,4 +14,7 @@ public interface SolicitudProjection {
 	String getEstadoAprobacion();
 	String getRechazo();
 	String getTipoSolicitud();
+	Integer getIdFormato();
+	String getDescFormato();
+
 }

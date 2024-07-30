@@ -21,7 +21,7 @@ public interface SolicitudesRepository extends JpaRepository<LayoutsModel, Integ
 			"			   LAY.DESC_ESTATUS descEstatus, " +
 			"			   FORMAT(LAY.ULTIMA_MODIFICACION, '"+dateFormat+"') ultimaModificacion, " +
 			"              LAY.COMENTARIOS comentarios, LAY.FLUJO_APROBACION flujoAprobacion, LAY.ESTADO_APROBACION estadoAprobacion, " +
-			"			   LAY.RECHAZO rechazo, LAY.TIPO_SOLICITUD tipoSolicitud ";
+			"			   LAY.RECHAZO rechazo, LAY.TIPO_SOLICITUD tipoSolicitud, LAY.ID_FORMATO idFormato, LAY.DESC_FORMATO descFormato ";
 
 	String baseFrom = "FROM SC_SOLICITUDES_VW LAY ";
 
