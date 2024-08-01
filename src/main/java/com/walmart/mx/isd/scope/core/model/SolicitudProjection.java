@@ -16,5 +16,6 @@ public interface SolicitudProjection {
 	String getTipoSolicitud();
 	Integer getIdFormato();
 	String getDescFormato();
+	String getTotalEquipos();
 
 }
