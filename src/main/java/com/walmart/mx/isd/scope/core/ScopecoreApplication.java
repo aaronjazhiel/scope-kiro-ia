@@ -13,5 +13,4 @@ public class ScopecoreApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(ScopecoreApplication.class, args);
 	}
-	
 }

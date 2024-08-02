@@ -17,7 +17,7 @@ public class EstatusServiceImpl implements EstatusService{
 	EstatusRepository estatusRepository;
 
 	@Override
-	public Optional<EstatusModel> findByIdEstatus(Long idEstatus) {
+	public Optional<EstatusModel> findByIdEstatus(Integer idEstatus) {
 		return estatusRepository.findById(idEstatus);
 	}
 

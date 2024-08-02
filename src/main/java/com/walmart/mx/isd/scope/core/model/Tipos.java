@@ -6,6 +6,8 @@ import lombok.NoArgsConstructor;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 import java.io.Serializable;
@@ -18,9 +20,11 @@ import java.io.Serializable;
 @NoArgsConstructor
 public class Tipos implements Serializable {
 	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "ID_TIPO")
 	private int id;
 	@Column(name = "NOMBRE")
 	private String nombre;
-
+	@Column(name = "ESTADO")
+	private Integer estado;
 }
