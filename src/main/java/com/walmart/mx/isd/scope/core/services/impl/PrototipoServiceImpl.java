@@ -16,9 +16,15 @@ public class PrototipoServiceImpl implements PrototipoService {
 	@Autowired
 	PrototipoRepository prototipoRepository;
 //peticion que trae una lista de los prototipos por medio de su id de formato
-	@Override
-	public List<PrototipoModelo> getPrototipos(long idFormato) {
-		return prototipoRepository.findByIdFormato(idFormato);
+@Override
+	public List<PrototipoModelo> getPrototipos(Long idFormato) {
+		List<PrototipoModelo> response;
+		if(idFormato!=null){
+			 response = prototipoRepository.findByIdFormato(idFormato);
+		}else {
+			 response = prototipoRepository.findAll();
+		}
+		return response;
 	}
 
 }
