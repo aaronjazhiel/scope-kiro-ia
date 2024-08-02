@@ -52,6 +52,8 @@ public class ScopeUtils {
 
 		return Arrays.stream(numberArray)
 					 .map(Integer::parseInt)
+					 .distinct()
+					 .sorted()
 					 .collect(Collectors.toList());
 	}
 
@@ -62,6 +64,7 @@ public class ScopeUtils {
 
 		return numbers.stream()
 				      .sorted()
+				      .distinct()
 					  .map(String::valueOf)
 				      .collect(Collectors.joining(","));
 	}

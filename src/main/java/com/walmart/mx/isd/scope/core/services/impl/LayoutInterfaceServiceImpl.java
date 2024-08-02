@@ -205,32 +205,45 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 			if (tipoAprobacion.equals(TipoAprobacion.PROTOTIPOS)){
 				if(!Arrays.asList("MX-SCOPE-APROBADOR-PROTOTIPOS",
 								  "MX-SCOPE-ADMIN").contains(grupo)){
-					throw new BusinessException("El grupo no tiene permisos para ejecutar esta aprobacion");
+					throw new BusinessException("El grupo no tiene permisos para ejecutar esta aprobación/rechazo");
 				}
 
-				//TODO: Validar porque hay dos momentos en la que apruba prototipos, al inicio y al final cuando ya los demas han aprobado
+				// Validar porque hay dos momentos en la que apruba prototipos, al inicio y al final cuando ya los demas han aprobado
 				if(solicitud.getTipoSolicitud().equals("LAYOUT")){
 					// PRIMER MOMENTO
 					solicitud.setIdEstatus(estatusModel);
 					if(estatusModel.getDescEstatus().equalsIgnoreCase("Aprobado")){
 						solicitud.setTipoSolicitud("SCOPE");
-					}if(estatusModel.getDescEstatus().equalsIgnoreCase("Rechazado")){
-						// TODO: Validar si estando rechazado se debe actualizar algun campo adicional
 					}
 
 					solicitud.setComentarios(comentarios);
 				}else if(solicitud.getTipoSolicitud().equals("SCOPE")){
 					// SEGUNDO MOMENTO
 					List<Integer> estadoAprobacionList = ScopeUtils.convertStringToList(solicitud.getEstadoAprobacion());
-					if(!estadoAprobacionList.containsAll(Arrays.asList(3,4,5))){
-						throw new BusinessException("El SCOPE aún no cuenta con el VoBo de los aprobadores");
+					List<Integer> estadoRechazoList = ScopeUtils.convertStringToList(solicitud.getRechazo());
+					if(estatusModel.getDescEstatus().equalsIgnoreCase("Aprobado")){
+						if(!estadoAprobacionList.containsAll(Arrays.asList(3,4,5))){
+							throw new BusinessException("El SCOPE aún no cuenta con el VoBo de los aprobadores");
+						}
+
+						if(estadoRechazoList.contains(tipoAprobacion.getIdAprobacion())){
+							estadoRechazoList.remove(tipoAprobacion.getIdAprobacion());
+						}
+
+						estadoAprobacionList.add(tipoAprobacion.getIdAprobacion());
+
+						// Actualizar estatus ACTIVO de equipos asociados a este SCOPE
+						ordersLayoutsCatalogsRepository.updateEstatusByIdLayout(solicitud.getIdLayouts(), 1);
+					}else if(estatusModel.getDescEstatus().equalsIgnoreCase("Rechazado")){
+						if(estadoAprobacionList.contains(tipoAprobacion.getIdAprobacion())){
+							estadoAprobacionList.remove(tipoAprobacion.getIdAprobacion());
+						}
+
+						estadoRechazoList.add(tipoAprobacion.getIdAprobacion());
 					}
 
-					estadoAprobacionList.add(tipoAprobacion.getIdAprobacion());
 					solicitud.setEstadoAprobacion(ScopeUtils.convertListToString(estadoAprobacionList));
-
-					// Actualizar estatus ACTIVO de equipos asociados a este SCOPE
-					ordersLayoutsCatalogsRepository.updateEstatusByIdLayout(solicitud.getIdLayouts(), 1);
+					solicitud.setRechazo(ScopeUtils.convertListToString(estadoRechazoList));
 
 					this.guardarComentarios(solicitud, comentarios);
 				}else{
@@ -240,18 +253,39 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 				if((tipoAprobacion.equals(TipoAprobacion.COMPONENTES) && !Arrays.asList("MX-SCOPE-APROBADOR-PLATAFORMAS-COMPONENTES", "MX-SCOPE-ADMIN").contains(grupo))
 						|| (tipoAprobacion.equals(TipoAprobacion.TELCO_TELEFONIA) && !Arrays.asList("MX-SCOPE-APROBADOR-TELECOMUNICACIONES-TELEFONIA", "MX-SCOPE-ADMIN").contains(grupo))
 							|| (tipoAprobacion.equals(TipoAprobacion.GUIAS_MECANICAS) && !Arrays.asList("MX-SCOPE-APROBADOR-GUIAS-MECANICAS", "MX-SCOPE-ADMIN").contains(grupo))){
-					throw new BusinessException("El grupo no tiene permisos para ejecutar esta aprobacion");
+					throw new BusinessException("El grupo no tiene permisos para ejecutar esta aprobación/rechazo");
 				}
 
 				List<Integer> estadoAprobacionList = ScopeUtils.convertStringToList(solicitud.getEstadoAprobacion());
-				if((estadoAprobacionList.contains(TipoAprobacion.COMPONENTES.getIdAprobacion()) && tipoAprobacion.equals(TipoAprobacion.COMPONENTES))
-						|| (estadoAprobacionList.contains(TipoAprobacion.TELCO_TELEFONIA.getIdAprobacion()) && tipoAprobacion.equals(TipoAprobacion.TELCO_TELEFONIA))
-							|| (estadoAprobacionList.contains(TipoAprobacion.GUIAS_MECANICAS.getIdAprobacion()) && tipoAprobacion.equals(TipoAprobacion.GUIAS_MECANICAS))){
-					throw new BusinessException("El SCOPE ya cuenta con aprobación de " + tipoAprobacion);
+				List<Integer> estadoRechazoList = ScopeUtils.convertStringToList(solicitud.getRechazo());
+				if(estatusModel.getDescEstatus().equalsIgnoreCase("Aprobado")){
+					if((estadoAprobacionList.contains(TipoAprobacion.COMPONENTES.getIdAprobacion()) && tipoAprobacion.equals(TipoAprobacion.COMPONENTES))
+							|| (estadoAprobacionList.contains(TipoAprobacion.TELCO_TELEFONIA.getIdAprobacion()) && tipoAprobacion.equals(TipoAprobacion.TELCO_TELEFONIA))
+								|| (estadoAprobacionList.contains(TipoAprobacion.GUIAS_MECANICAS.getIdAprobacion()) && tipoAprobacion.equals(TipoAprobacion.GUIAS_MECANICAS))){
+						throw new BusinessException("El SCOPE ya cuenta con aprobación de " + tipoAprobacion);
+					}
+
+					if(estadoRechazoList.contains(tipoAprobacion.getIdAprobacion())){
+						estadoRechazoList.remove(tipoAprobacion.getIdAprobacion());
+					}
+
+					estadoAprobacionList.add(tipoAprobacion.getIdAprobacion());
+				}else if(estatusModel.getDescEstatus().equalsIgnoreCase("Rechazado")){
+					if((estadoRechazoList.contains(TipoAprobacion.COMPONENTES.getIdAprobacion()) && tipoAprobacion.equals(TipoAprobacion.COMPONENTES))
+							|| (estadoRechazoList.contains(TipoAprobacion.TELCO_TELEFONIA.getIdAprobacion()) && tipoAprobacion.equals(TipoAprobacion.TELCO_TELEFONIA))
+								|| (estadoRechazoList.contains(TipoAprobacion.GUIAS_MECANICAS.getIdAprobacion()) && tipoAprobacion.equals(TipoAprobacion.GUIAS_MECANICAS))){
+						throw new BusinessException("El SCOPE ya cuenta con rechazo de " + tipoAprobacion);
+					}
+
+					if(estadoAprobacionList.contains(tipoAprobacion.getIdAprobacion())){
+						estadoAprobacionList.remove(tipoAprobacion.getIdAprobacion());
+					}
+
+					estadoRechazoList.add(tipoAprobacion.getIdAprobacion());
 				}
 
-				estadoAprobacionList.add(tipoAprobacion.getIdAprobacion());
 				solicitud.setEstadoAprobacion(ScopeUtils.convertListToString(estadoAprobacionList));
+				solicitud.setRechazo(ScopeUtils.convertListToString(estadoRechazoList));
 
 				this.guardarComentarios(solicitud, comentarios);
 
@@ -288,7 +322,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 	private void guardarComentarios(LayoutsModel solicitud, String comentarios){
 		ScHistorialComentario scHistorialComentario = new ScHistorialComentario();
 		scHistorialComentario.setIdLayout(solicitud);
-		scHistorialComentario.setComentario(comentarios);
+		scHistorialComentario.setComentario(solicitud.getIdEstatus().getDescEstatus() + " - " + comentarios);
 		scHistorialComentario.setFechaComentario(ScopeUtils.obtenerFechaActualMx());
 		scHistorialComentario.setUsuario(this.getUserId()); // TODO: Validar si es necesario guardar el nombre en lugar del email
 		historialComentarioRepository.save(scHistorialComentario);
