@@ -14,6 +14,7 @@ import com.walmart.mx.isd.scope.core.dto.AprobarFaseRequest;
 import com.walmart.mx.isd.scope.core.dto.LayoutsRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.dto.TipoAprobacion;
+import com.walmart.mx.isd.scope.core.dto.UserInfoRequest;
 import com.walmart.mx.isd.scope.core.exception.BusinessException;
 import com.walmart.mx.isd.scope.core.model.EstatusModel;
 import com.walmart.mx.isd.scope.core.model.FormatosNegocioProjection;
@@ -30,6 +31,7 @@ import com.walmart.mx.isd.scope.core.repositories.SolicitudesRepository;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
 import com.walmart.mx.isd.scope.core.response.LayoutsResponse;
 import com.walmart.mx.isd.scope.core.services.LayoutInterfaceService;
+import com.walmart.mx.isd.scope.core.utils.ExternalService;
 import com.walmart.mx.isd.scope.core.utils.ScopeUtils;
 import com.walmart.mx.isd.scope.core.utils.Utileria;
 import lombok.extern.slf4j.Slf4j;
@@ -40,9 +42,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthentication;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -86,12 +86,16 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 	private final FormatosNegocioRepository formatosNegocioRepository;
 	private final HistorialComentarioRepository historialComentarioRepository;
 	private final OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository;
+	private final ExternalService externalService;
+	private final OAuth2AuthorizedClientService authorizedClientService;
 
-	public LayoutInterfaceServiceImpl(SolicitudesRepository solicitudesRepository, FormatosNegocioRepository formatosNegocioRepository, HistorialComentarioRepository historialComentarioRepository, OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository){
+	public LayoutInterfaceServiceImpl(SolicitudesRepository solicitudesRepository, FormatosNegocioRepository formatosNegocioRepository, HistorialComentarioRepository historialComentarioRepository, OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository, ExternalService externalService, OAuth2AuthorizedClientService authorizedClientService){
 		this.solicitudesRepository = solicitudesRepository;
 		this.formatosNegocioRepository = formatosNegocioRepository;
 		this.historialComentarioRepository = historialComentarioRepository;
 		this.ordersLayoutsCatalogsRepository = ordersLayoutsCatalogsRepository;
+		this.externalService = externalService;
+		this.authorizedClientService = authorizedClientService;
 	}
 
 	@Override
@@ -204,7 +208,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 
 			if (tipoAprobacion.equals(TipoAprobacion.PROTOTIPOS)){
 				if(!Arrays.asList("MX-SCOPE-APROBADOR-PROTOTIPOS",
-								  "MX-SCOPE-ADMIN").contains(grupo)){
+						"MX-SCOPE-ADMIN").contains(grupo)){
 					throw new BusinessException("El grupo no tiene permisos para ejecutar esta aprobación/rechazo");
 				}
 
@@ -252,7 +256,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 			}else if (tipoAprobacion.equals(TipoAprobacion.COMPONENTES) || tipoAprobacion.equals(TipoAprobacion.GUIAS_MECANICAS) || tipoAprobacion.equals(TipoAprobacion.TELCO_TELEFONIA)){
 				if((tipoAprobacion.equals(TipoAprobacion.COMPONENTES) && !Arrays.asList("MX-SCOPE-APROBADOR-PLATAFORMAS-COMPONENTES", "MX-SCOPE-ADMIN").contains(grupo))
 						|| (tipoAprobacion.equals(TipoAprobacion.TELCO_TELEFONIA) && !Arrays.asList("MX-SCOPE-APROBADOR-TELECOMUNICACIONES-TELEFONIA", "MX-SCOPE-ADMIN").contains(grupo))
-							|| (tipoAprobacion.equals(TipoAprobacion.GUIAS_MECANICAS) && !Arrays.asList("MX-SCOPE-APROBADOR-GUIAS-MECANICAS", "MX-SCOPE-ADMIN").contains(grupo))){
+						|| (tipoAprobacion.equals(TipoAprobacion.GUIAS_MECANICAS) && !Arrays.asList("MX-SCOPE-APROBADOR-GUIAS-MECANICAS", "MX-SCOPE-ADMIN").contains(grupo))){
 					throw new BusinessException("El grupo no tiene permisos para ejecutar esta aprobación/rechazo");
 				}
 
@@ -261,7 +265,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 				if(estatusModel.getDescEstatus().equalsIgnoreCase("Aprobado")){
 					if((estadoAprobacionList.contains(TipoAprobacion.COMPONENTES.getIdAprobacion()) && tipoAprobacion.equals(TipoAprobacion.COMPONENTES))
 							|| (estadoAprobacionList.contains(TipoAprobacion.TELCO_TELEFONIA.getIdAprobacion()) && tipoAprobacion.equals(TipoAprobacion.TELCO_TELEFONIA))
-								|| (estadoAprobacionList.contains(TipoAprobacion.GUIAS_MECANICAS.getIdAprobacion()) && tipoAprobacion.equals(TipoAprobacion.GUIAS_MECANICAS))){
+							|| (estadoAprobacionList.contains(TipoAprobacion.GUIAS_MECANICAS.getIdAprobacion()) && tipoAprobacion.equals(TipoAprobacion.GUIAS_MECANICAS))){
 						throw new BusinessException("El SCOPE ya cuenta con aprobación de " + tipoAprobacion);
 					}
 
@@ -273,7 +277,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 				}else if(estatusModel.getDescEstatus().equalsIgnoreCase("Rechazado")){
 					if((estadoRechazoList.contains(TipoAprobacion.COMPONENTES.getIdAprobacion()) && tipoAprobacion.equals(TipoAprobacion.COMPONENTES))
 							|| (estadoRechazoList.contains(TipoAprobacion.TELCO_TELEFONIA.getIdAprobacion()) && tipoAprobacion.equals(TipoAprobacion.TELCO_TELEFONIA))
-								|| (estadoRechazoList.contains(TipoAprobacion.GUIAS_MECANICAS.getIdAprobacion()) && tipoAprobacion.equals(TipoAprobacion.GUIAS_MECANICAS))){
+							|| (estadoRechazoList.contains(TipoAprobacion.GUIAS_MECANICAS.getIdAprobacion()) && tipoAprobacion.equals(TipoAprobacion.GUIAS_MECANICAS))){
 						throw new BusinessException("El SCOPE ya cuenta con rechazo de " + tipoAprobacion);
 					}
 
@@ -329,10 +333,8 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 	}
 
 	private String getUserId(){
-		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-		BearerTokenAuthentication oauthToken = (BearerTokenAuthentication) authentication;
-
-		return oauthToken.getName();
+		UserInfoRequest userIfo = externalService.getUserInfo();
+		return  userIfo.getNombreUsuario();
 	}
 
 	@Override
