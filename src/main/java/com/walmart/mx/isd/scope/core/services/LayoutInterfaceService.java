@@ -4,8 +4,11 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.List;
 
+import com.walmart.mx.isd.scope.core.dto.AprobarFaseRequest;
 import com.walmart.mx.isd.scope.core.dto.LayoutsRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
+import com.walmart.mx.isd.scope.core.model.SolicitudProjection;
+import com.walmart.mx.isd.scope.core.response.GenericResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -17,6 +20,8 @@ public interface LayoutInterfaceService {
 	public void guardarLayouts(LayoutsModel layouts);
 	public void blobPrototipos(MultipartFile prototipos);
 	//funcion generica para devolver los models
+	GenericResponse<Page<SolicitudProjection>> getSolicitudes(String grupo, Integer idFormato, Integer idEstatus, String descSolicitud, PageParams pageParams, String uuid);
+	GenericResponse<Boolean> aprobarFaseSolicitud(AprobarFaseRequest request, String uuid);
 	public Page<LayoutsModel>  obtenerLayouts(LayoutsRequest repositoryRequest, PageParams pageParams, String idOperation);
 	public LayoutsModel getLayout(Integer idLayout );
 	public LayoutsModel updateLayout(LayoutsModel layoutsModel);

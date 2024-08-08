@@ -3,6 +3,8 @@ package com.walmart.mx.isd.scope.core.repositories;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import com.walmart.mx.isd.scope.core.model.OrdersLayoutsCatalogsModel;
@@ -12,5 +14,9 @@ public interface OrdersLayoutsCatalogsRepository extends JpaRepository<OrdersLay
 	
 // peticion que trae una lista de layouts con base en su id	
 	List<OrdersLayoutsCatalogsModel> findByIdLayouts(Long idLayouts);
+
+	@Modifying
+	@Query(value = "UPDATE SC_ORDERS_LAYOUTS_CATALOGS SET ID_ESTATUS = :idEstatus WHERE ID_LAYOUTS = :idLayout", nativeQuery = true)
+	Integer updateEstatusByIdLayout(Integer idLayout, Integer idEstatus);
 
 }
