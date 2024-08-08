@@ -3,6 +3,7 @@ package com.walmart.mx.isd.scope.core.controller;
 import com.walmart.mx.isd.scope.core.dto.LayoutsRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.dto.UserInfoResponse;
+import com.walmart.mx.isd.scope.core.model.GrupoModel;
 import com.walmart.mx.isd.scope.core.model.GruposNegociosFormatosModel;
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
 import com.walmart.mx.isd.scope.core.services.EstatusService;
@@ -32,6 +33,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -100,18 +102,18 @@ public class LoginController /* implements AuthenticationSuccessHandler */ {
 			if (userGroupAddBol) {
 				utileria.LoadCatalogoGrupo();
 				if (attr.get("memberOf") != null) {
-
 					String[] groupsArray = attr.get("memberOf").toString().split(",");
-					log.info("LoginController grupos iniciales :{}",attr.get("memberOf"));
+					log.info("LoginController grupos iniciales  memberOf :{}",attr.get("memberOf"));
 					for (int i = 0; i < groupsArray.length; i++) {
 						grupo = groupsArray[i];
 						String grupoLimpio = grupo.replaceFirst("\\[", "").replaceFirst("\\]", "").trim();
 						groups.add(grupoLimpio);
 					}
 				}
-				log.info("LoginController se imicia la validacion de grupos :{}",groups);
+				log.info("LoginController  validacion de grupos :{}",groups);
 				groups = utileria.getCatGrupo(groups);
-				log.info("LoginController  grupos Finales :{}",groups);
+				log.info("LoginController grupo Final prioridad :{}",groups);
+
 			} else {
 				grupo = usuariosService.findByUsuario(attrName.trim()) == null ?
 						null : usuariosService.findByUsuario(attrName.trim());

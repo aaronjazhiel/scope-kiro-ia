@@ -1,5 +1,6 @@
 package com.walmart.mx.isd.scope.core.utils;
 
+import com.walmart.mx.isd.scope.core.dto.UserInfoRequest;
 import com.walmart.mx.isd.scope.core.model.GrupoModel;
 import com.walmart.mx.isd.scope.core.repositories.GrupoRepository;
 import com.walmart.mx.isd.scope.core.dto.CatalogType;
@@ -11,9 +12,12 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -25,10 +29,12 @@ public class Utileria {
 
     private Map<CatalogType, Map<String, String>> mapCatalog = new HashMap<>();
 
+
     @Autowired
     GrupoRepository grupoRepository;
 
     Map<String, String> mapa = new HashMap<>();
+
 
     public void getEstadoLayous(){
         List<EstatusModel> responseCatMessage = estatusRepository.findAll();
@@ -80,6 +86,7 @@ public class Utileria {
     public void LoadCatalogoGrupo(){
         if(mapa.isEmpty()){
             log.info("LoadCatalogoGrupo:{} se inicia la carga de catalogo :");
+
             List<GrupoModel> responseGrupo = grupoRepository.findAll();
             responseGrupo.forEach(elt->{
                 if (elt.getClave()!=null &&!elt.getClave().isEmpty()){
@@ -112,7 +119,26 @@ public class Utileria {
             }
         }
         grupos = grupos.stream().distinct().collect(Collectors.toList());
+        GrupoModel valor = this.obtenerGrupoPrincipal(grupos);
+        grupos.clear();
+        grupos.add(valor.getDescGrupo());
         return grupos;
+    }
+
+    public GrupoModel obtenerGrupoPrincipal(List<String> nombresDeGrupos) {
+        // Obtener los grupos de la base de datos que coinciden con los nombres de la lista
+        List<GrupoModel> grupos = grupoRepository.findByDescGrupoIn(nombresDeGrupos);
+
+        // Mapear los grupos a un Map con el nombre del grupo como clave y el objeto Grupo como valor
+        Map<String, GrupoModel> grupoMap = grupos.stream()
+                .collect(Collectors.toMap(GrupoModel::getDescGrupo, Function.identity()));
+
+        // Filtrar y encontrar el grupo con la prioridad más baja
+        return nombresDeGrupos.stream()
+                .map(grupoMap::get)
+                .filter(java.util.Objects::nonNull)
+                .min(Comparator.comparingInt(GrupoModel::getPrioridad))
+                .orElse(null);  // Devuelve null si no hay coincidencias
     }
 
 }

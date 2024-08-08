@@ -20,4 +20,7 @@ public class GrupoModel {
 
     @Column(name = "CLAVE")
     private String clave;
+
+    @Column(name = "PRIORIDAD")
+    private Integer prioridad;
 }

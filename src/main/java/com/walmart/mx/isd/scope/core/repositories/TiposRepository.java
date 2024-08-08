@@ -6,5 +6,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface TiposRepository extends JpaRepository<Tipos, Long>{
-
+    Tipos findById(Integer id);
+    //Tipos findBynombre
 }

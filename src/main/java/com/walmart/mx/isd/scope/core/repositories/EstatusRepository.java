@@ -1,6 +1,5 @@
 package com.walmart.mx.isd.scope.core.repositories;
 
-
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -11,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.walmart.mx.isd.scope.core.model.EstatusModel;
 // clase encargada de interactuar con la tabla Estatus de nuestra base de datos
 @Repository
-public interface EstatusRepository extends JpaRepository<EstatusModel, Long>{
+public interface EstatusRepository extends JpaRepository<EstatusModel, Integer>{
 //Peticion que trae el estatus	
 	@Transactional(readOnly = true)
 	EstatusModel findByDescEstatus(String descEstatus);
