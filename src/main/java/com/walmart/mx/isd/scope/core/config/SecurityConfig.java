@@ -13,7 +13,6 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
-import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -74,8 +73,7 @@ public class SecurityConfig  extends  WebSecurityConfigurerAdapter{
 				.oauth2ResourceServer(oauth2 -> oauth2
 						.opaqueToken(opaqueToken -> opaqueToken
 								.introspectionUri(introspectionUri)
-								.introspectionClientCredentials(clientId,clientSecret)))
-				.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.ALWAYS);
+								.introspectionClientCredentials(clientId,clientSecret)));
 	}
 
 
