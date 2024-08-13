@@ -2,6 +2,9 @@ package com.walmart.mx.isd.scope.core.repositories;
 
 import java.util.List;
 
+import com.walmart.mx.isd.scope.core.response.CatalogResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -10,6 +13,10 @@ import com.walmart.mx.isd.scope.core.model.ScCatalogosModel;
 // clase encargada de interactuar con la tabla catalogos de nuestra base de datos
 @Repository
 public interface CatalogosRepository extends JpaRepository<ScCatalogosModel, Long>{
+	public Page<CatalogResponse> findAllProjectedBy(Pageable pageable);
+
+
+
 // query que trae una lista de prototipos de la tabla catalogos
 	@Query(value = "SELECT sc.ID_CATALOGO, sc.ID_PROTOTIPO, sc.EQUIPO, T.NOMBRE AS TIPO, sc.UBICACION, sc.IMAGEN_CONFIGURACION, "
 			+ "sc.OPCION, sc.MODELO_NUMERO_PARTE, sc.RESPONSABLE_TI, sc.PROVEEDOR, sc.DESCRIPCION, "

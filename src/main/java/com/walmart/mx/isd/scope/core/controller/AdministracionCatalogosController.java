@@ -1,11 +1,10 @@
 package com.walmart.mx.isd.scope.core.controller;
 
-import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.dto.CatalogoRequest;
+import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.model.NegocioModel;
-import com.walmart.mx.isd.scope.core.model.ScCatalogosModel;
 import com.walmart.mx.isd.scope.core.model.Tipos;
-import com.walmart.mx.isd.scope.core.response.AdministracionResponse;
+import com.walmart.mx.isd.scope.core.response.CatalogResponse;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
 import com.walmart.mx.isd.scope.core.services.AdministracionCatalogoService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -74,9 +73,9 @@ public class AdministracionCatalogosController {
 
 	@Operation(summary = "Consultar Listado de catalogos")
 	@GetMapping("/catalogos/catalogo/list")
-	public GenericResponse<Page<ScCatalogosModel>> getCatalogoList(@ParameterObject PageParams pageParams) {
+	public GenericResponse<Page<CatalogResponse>> getCatalogoList(@ParameterObject PageParams pageParams) {
 		log.info("getCatalogosList::REQUEST");
-		GenericResponse<Page<ScCatalogosModel>> response = administracionCatalogoService.getCatalogosList(pageParams);
+		GenericResponse<Page<CatalogResponse>> response = administracionCatalogoService.getCatalogosList(pageParams);
 		log.info("getCatalogosList::RESPONSE::{}", response);
 		return response;
 	}

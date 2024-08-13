@@ -1,16 +1,16 @@
 package com.walmart.mx.isd.scope.core.services;
 
 import com.walmart.mx.isd.scope.core.dto.Catalog;
-import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.dto.CatalogoRequest;
+import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.model.NegocioModel;
 import com.walmart.mx.isd.scope.core.model.PrototipoModelo;
-import com.walmart.mx.isd.scope.core.model.ScCatalogosModel;
 import com.walmart.mx.isd.scope.core.model.Tipos;
 import com.walmart.mx.isd.scope.core.repositories.CatalogosRepository;
 import com.walmart.mx.isd.scope.core.repositories.NegocioRepository;
 import com.walmart.mx.isd.scope.core.repositories.PrototipoRepository;
 import com.walmart.mx.isd.scope.core.repositories.TiposRepository;
+import com.walmart.mx.isd.scope.core.response.CatalogResponse;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
 import com.walmart.mx.isd.scope.core.utils.Utileria;
 import lombok.extern.slf4j.Slf4j;
@@ -117,11 +117,11 @@ public class AdministracionCatalogoService {
     }
 
 
-    public GenericResponse<Page<ScCatalogosModel>> getCatalogosList(PageParams pageParams) {
+    public GenericResponse<Page<CatalogResponse>> getCatalogosList(PageParams pageParams) {
         GenericResponse response = new GenericResponse();
         try{
             Pageable page = utileria.getPage(pageParams);
-            Page<ScCatalogosModel> responseBd = catalogosRepository.findAll(page);
+            Page<CatalogResponse> responseBd = catalogosRepository.findAllProjectedBy(page);
             response.setCode(0);
             response.setMessage("OK");
             response.setResult(responseBd);
