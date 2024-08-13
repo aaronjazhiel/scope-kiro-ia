@@ -2,6 +2,8 @@ package com.walmart.mx.isd.scope.core.controller;
 
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.dto.CatalogoRequest;
+import com.walmart.mx.isd.scope.core.model.NegocioModel;
+import com.walmart.mx.isd.scope.core.model.ScCatalogosModel;
 import com.walmart.mx.isd.scope.core.model.Tipos;
 import com.walmart.mx.isd.scope.core.response.AdministracionResponse;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/administracion")
@@ -28,14 +31,7 @@ public class AdministracionCatalogosController {
 	@Autowired
 	AdministracionCatalogoService administracionCatalogoService;
 
-	@Operation(summary = "Consultar Listado de Tipo de Equipos")
-	@GetMapping("/catalogos/tipo-equipos/list")
-	public GenericResponse<Page<Tipos>> getTiposList(@ParameterObject PageParams pageParams) {
-		log.info("getTiposList::REQUEST");
-		GenericResponse<Page<Tipos>> response = administracionCatalogoService.getTiposList(pageParams);
-		log.info("getTiposList::RESPONSE::{}", response);
-		return response;
-	}
+
 
 	@Operation(summary = "Registrar/Actualizar Tipo de Equipos ")
 	@PostMapping("/catalogos/tipo-equipos/merge")
@@ -47,4 +43,51 @@ public class AdministracionCatalogosController {
 	}
 
 
+	@Operation(summary = "Consultar Listado de Tipo de Equipos")
+	@GetMapping("/catalogos/tipo-equipos/list")
+	public GenericResponse<Page<Tipos>> getTiposList(@ParameterObject PageParams pageParams) {
+		log.info("getTiposList::REQUEST");
+		GenericResponse<Page<Tipos>> response = administracionCatalogoService.getTiposList(pageParams);
+		log.info("getTiposList::RESPONSE::{}", response);
+		return response;
+	}
+
+
+	@Operation(summary = "Consultar Listado de Prototipos")
+	@GetMapping("/catalogos/prototipos/list")
+	public GenericResponse<Page<Tipos>> getPrototiposList(@ParameterObject PageParams pageParams) {
+		log.info("getPrototiposList::REQUEST");
+		GenericResponse<Page<Tipos>> response = administracionCatalogoService.getPrototipoList(pageParams);
+		log.info("getPrototiposList::RESPONSE::{}", response);
+		return response;
+	}
+
+	@Operation(summary = "Consultar Listado de Negocios")
+	@GetMapping("/catalogos/negocios/list")
+	public GenericResponse<Page<NegocioModel>> getNegociosList(@ParameterObject PageParams pageParams) {
+		log.info("gesNegociosList::REQUEST");
+		GenericResponse<Page<NegocioModel>> response = administracionCatalogoService.getNegocioList(pageParams);
+		log.info("gesNegociosList::RESPONSE::{}", response);
+		return response;
+	}
+
+
+	@Operation(summary = "Consultar Listado de catalogos")
+	@GetMapping("/catalogos/catalogo/list")
+	public GenericResponse<Page<ScCatalogosModel>> getCatalogoList(@ParameterObject PageParams pageParams) {
+		log.info("getCatalogosList::REQUEST");
+		GenericResponse<Page<ScCatalogosModel>> response = administracionCatalogoService.getCatalogosList(pageParams);
+		log.info("getCatalogosList::RESPONSE::{}", response);
+		return response;
+	}
+
+
+	@Operation(summary = "Consultar Listado de catalogo administracion")
+	@GetMapping("/catalogos/list")
+	public GenericResponse<List<String>> getCatalogoAdminList() {
+		log.info("getCatalogoAdminList::REQUEST");
+		GenericResponse<List<String>> response = administracionCatalogoService.getCatalogosAdminList();
+		log.info("getCatalogoAdminList::RESPONSE::{}", response);
+		return response;
+	}
 }

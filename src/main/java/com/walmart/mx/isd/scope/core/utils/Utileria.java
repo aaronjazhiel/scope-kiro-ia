@@ -1,22 +1,22 @@
 package com.walmart.mx.isd.scope.core.utils;
 
-import com.walmart.mx.isd.scope.core.dto.UserInfoRequest;
-import com.walmart.mx.isd.scope.core.model.GrupoModel;
-import com.walmart.mx.isd.scope.core.repositories.GrupoRepository;
 import com.walmart.mx.isd.scope.core.dto.CatalogType;
+import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.model.EstatusModel;
+import com.walmart.mx.isd.scope.core.model.GrupoModel;
 import com.walmart.mx.isd.scope.core.repositories.EstatusRepository;
+import com.walmart.mx.isd.scope.core.repositories.GrupoRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -44,6 +44,7 @@ public class Utileria {
         }else{
             log.warn("CATALOGO VACIO: [{}]", CatalogType.LAYOUTS);
         }
+
 
     }
 
@@ -140,5 +141,14 @@ public class Utileria {
                 .min(Comparator.comparingInt(GrupoModel::getPrioridad))
                 .orElse(null);  // Devuelve null si no hay coincidencias
     }
+    public Pageable getPage(PageParams pageParams){
+        Integer pageNumber = (pageParams.getPageNumber()!=null)?pageParams.getPageNumber():0;
+        Integer pageSize = (pageParams.getPageSize()!=null)?pageParams.getPageSize():20;
+        pageParams.setPageNumber(pageNumber);
+        pageParams.setPageSize(pageSize);
+        Pageable page = PageRequest.of(pageNumber, pageSize);
+        return  page;
+    }
+
 
 }
