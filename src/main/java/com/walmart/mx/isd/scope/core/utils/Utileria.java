@@ -4,12 +4,15 @@ import com.walmart.mx.isd.scope.core.dto.CatalogType;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.model.EstatusModel;
 import com.walmart.mx.isd.scope.core.model.GrupoModel;
+import com.walmart.mx.isd.scope.core.model.PrototipoModelo;
 import com.walmart.mx.isd.scope.core.repositories.EstatusRepository;
 import com.walmart.mx.isd.scope.core.repositories.GrupoRepository;
+import com.walmart.mx.isd.scope.core.repositories.PrototipoRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -26,6 +29,8 @@ public class Utileria {
 
     @Autowired
     EstatusRepository estatusRepository;
+    @Autowired
+    PrototipoRepository prototipoRepository;
 
     private Map<CatalogType, Map<String, String>> mapCatalog = new HashMap<>();
 
@@ -39,13 +44,32 @@ public class Utileria {
     public void getEstadoLayous(){
         List<EstatusModel> responseCatMessage = estatusRepository.findAll();
         if (responseCatMessage != null && !responseCatMessage.isEmpty()){
-
             mapCatalog.put(CatalogType.LAYOUTS, responseCatMessage.stream().collect(Collectors.toMap(x -> x.getIdEstatus().toString(), x -> x.getDescEstatus())));
         }else{
             log.warn("CATALOGO VACIO: [{}]", CatalogType.LAYOUTS);
         }
 
 
+    }
+
+    public void getCatPrototipo(){
+        List<PrototipoModelo> response = prototipoRepository.findAll();
+        if (response != null && !response.isEmpty()){
+            mapCatalog.put(CatalogType.PROTOTIPOS, response.stream().collect(Collectors.toMap(x -> Long.toString(x.getIdPrototipo()) ,x -> x.getDescPrototipo())));
+        }else{
+            log.warn("CATALOGO VACIO: [{}]", CatalogType.PROTOTIPOS);
+        }
+
+
+    }
+    public String recoveryPrototipos(String clave)  {
+        String valor =null;
+        try {
+            valor =this.recoveryCatalogs(CatalogType.PROTOTIPOS, clave);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return valor;
     }
 
     public String recoveryCatalogs(String clave)  {
@@ -144,9 +168,14 @@ public class Utileria {
     public Pageable getPage(PageParams pageParams){
         Integer pageNumber = (pageParams.getPageNumber()!=null)?pageParams.getPageNumber():0;
         Integer pageSize = (pageParams.getPageSize()!=null)?pageParams.getPageSize():20;
+        String direccion= (pageParams.getSortDir()!=null)?pageParams.getSortDir():"DESC";
+
+
+        Sort sort = Sort.by(Sort.Direction.fromString(direccion), pageParams.getSort());
+
         pageParams.setPageNumber(pageNumber);
         pageParams.setPageSize(pageSize);
-        Pageable page = PageRequest.of(pageNumber, pageSize);
+        Pageable page = PageRequest.of(pageNumber, pageSize, sort);
         return  page;
     }
 

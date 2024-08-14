@@ -3,6 +3,7 @@ package com.walmart.mx.isd.scope.core.controller;
 import com.walmart.mx.isd.scope.core.dto.CatalogoRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.model.NegocioModel;
+import com.walmart.mx.isd.scope.core.model.ScCatalogosAdministracionModel;
 import com.walmart.mx.isd.scope.core.model.Tipos;
 import com.walmart.mx.isd.scope.core.response.CatalogResponse;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;

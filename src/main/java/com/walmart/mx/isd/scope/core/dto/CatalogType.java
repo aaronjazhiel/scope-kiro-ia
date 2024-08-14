@@ -1,4 +1,5 @@
 package com.walmart.mx.isd.scope.core.dto;
     public enum CatalogType {
-        LAYOUTS
+        LAYOUTS,
+        PROTOTIPOS
 }
