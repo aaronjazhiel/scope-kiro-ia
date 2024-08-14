@@ -3,15 +3,18 @@ package com.walmart.mx.isd.scope.core.services;
 import com.walmart.mx.isd.scope.core.dto.Catalog;
 import com.walmart.mx.isd.scope.core.dto.CatalogoRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
+import com.walmart.mx.isd.scope.core.model.FormatoNegocioModel;
 import com.walmart.mx.isd.scope.core.model.NegocioModel;
 import com.walmart.mx.isd.scope.core.model.PrototipoModelo;
 import com.walmart.mx.isd.scope.core.model.ScCatalogosAdministracionModel;
 import com.walmart.mx.isd.scope.core.model.Tipos;
 import com.walmart.mx.isd.scope.core.repositories.CatalogosAdministracionRepository;
+import com.walmart.mx.isd.scope.core.repositories.FormatosNegocioRepository;
 import com.walmart.mx.isd.scope.core.repositories.NegocioRepository;
 import com.walmart.mx.isd.scope.core.repositories.PrototipoRepository;
 import com.walmart.mx.isd.scope.core.repositories.TiposRepository;
 import com.walmart.mx.isd.scope.core.response.CatalogResponse;
+import com.walmart.mx.isd.scope.core.response.FormatoNegocioResponse;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
 import com.walmart.mx.isd.scope.core.utils.Utileria;
 import lombok.extern.slf4j.Slf4j;
@@ -33,13 +36,15 @@ public class AdministracionCatalogoService {
     private  final Utileria utileria;
     private final NegocioRepository negocioRepository;
     private final CatalogosAdministracionRepository catalogosAdministracionRepository;
+    private final FormatosNegocioRepository formatosNegocioRepository;
 
-    public AdministracionCatalogoService(TiposRepository tiposRepository, PrototipoRepository prototipoRepository, Utileria utileria, NegocioRepository negocioRepository, CatalogosAdministracionRepository catalogosAdministracionRepository) {
+    public AdministracionCatalogoService(TiposRepository tiposRepository, PrototipoRepository prototipoRepository, Utileria utileria, NegocioRepository negocioRepository, CatalogosAdministracionRepository catalogosAdministracionRepository, FormatosNegocioRepository formatosNegocioRepository) {
         this.tiposRepository = tiposRepository;
         this.prototipoRepository = prototipoRepository;
         this.utileria = utileria;
         this.negocioRepository = negocioRepository;
         this.catalogosAdministracionRepository = catalogosAdministracionRepository;
+        this.formatosNegocioRepository = formatosNegocioRepository;
     }
 
     public GenericResponse<Page<Tipos>> getTiposList(PageParams pageParams) {
@@ -107,7 +112,7 @@ public class AdministracionCatalogoService {
     public GenericResponse<Page<NegocioModel>> getNegocioList(PageParams pageParams) {
         GenericResponse response = new GenericResponse();
         try{
-            pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"ID_NEGOCIO");
+            pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idNegocio");
             //crear utileria para simplificar codigo
             Pageable page = utileria.getPage(pageParams);
             Page<NegocioModel> responseBd = negocioRepository.findAll(page);
@@ -158,28 +163,61 @@ public class AdministracionCatalogoService {
                         .collect(Collectors.toList());
             }
             valor = new PageImpl<>(productosModificados, page, responseBd.getTotalElements());
-                response.setCode(0);
-                response.setMessage("OK");
-                response.setResult( valor );
-            }catch (Exception exc){
-                response.setCode(-1);
-                response.setMessage(exc.getMessage());
-            }
-            return response;
+            response.setCode(0);
+            response.setMessage("OK");
+            response.setResult( valor );
+        }catch (Exception exc){
+            response.setCode(-1);
+            response.setMessage(exc.getMessage());
         }
-
-        public GenericResponse<List<String>> getCatalogosAdminList() {
-            GenericResponse response = new GenericResponse();
-            try{
-                List<String> responseService = Arrays.stream(Catalog.values()).map(Enum::name).collect(Collectors.toList());
-                response.setCode(0);
-                response.setMessage("OK");
-                response.setResult(responseService);
-            }catch (Exception exc){
-                response.setCode(-1);
-                response.setMessage(exc.getMessage());
-            }
-            return response;
-        }
+        return response;
     }
+    public GenericResponse<List<String>> getCatalogosAdminList() {
+        GenericResponse response = new GenericResponse();
+        try{
+            List<String> responseService = Arrays.stream(Catalog.values()).map(Enum::name).collect(Collectors.toList());
+            response.setCode(0);
+            response.setMessage("OK");
+            response.setResult(responseService);
+        }catch (Exception exc){
+            response.setCode(-1);
+            response.setMessage(exc.getMessage());
+        }
+        return response;
+    }
+
+    public GenericResponse<Page<FormatoNegocioResponse>> getFormatoNegociosList(PageParams pageParams) {
+        GenericResponse response = new GenericResponse();
+        try{
+            PageImpl<FormatoNegocioResponse> valor=null;
+
+            pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"IdFormato");
+            Pageable page = utileria.getPage(pageParams);
+            Page<FormatoNegocioModel> responseBd = formatosNegocioRepository.findAll(page);
+            utileria.getCatNegocio();
+
+            List<FormatoNegocioResponse> productosModificados = responseBd.getContent().stream()
+                    .map(elt -> {
+                        FormatoNegocioResponse formatoNegocioResponse = new FormatoNegocioResponse();
+                        formatoNegocioResponse.setIdFormato(elt.getIdFormato());
+                        formatoNegocioResponse.setIdNegocio(elt.getIdNegocio());
+                        formatoNegocioResponse.setDescFormato(elt.getDescFormato());
+                        formatoNegocioResponse.setDescNegocio(utileria.recoveryNegocios(String.valueOf(elt.getIdNegocio())));
+                        return formatoNegocioResponse;
+
+                    })
+                    .collect(Collectors.toList());
+
+            valor = new PageImpl<>(productosModificados, page, responseBd.getTotalElements());
+
+            response.setCode(0);
+            response.setMessage("OK");
+            response.setResult(valor);
+        }catch (Exception exc){
+            response.setCode(-1);
+            response.setMessage(exc.getMessage());
+        }
+        return response;
+    }
+}
 

@@ -4,9 +4,11 @@ import com.walmart.mx.isd.scope.core.dto.CatalogType;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.model.EstatusModel;
 import com.walmart.mx.isd.scope.core.model.GrupoModel;
+import com.walmart.mx.isd.scope.core.model.NegocioModel;
 import com.walmart.mx.isd.scope.core.model.PrototipoModelo;
 import com.walmart.mx.isd.scope.core.repositories.EstatusRepository;
 import com.walmart.mx.isd.scope.core.repositories.GrupoRepository;
+import com.walmart.mx.isd.scope.core.repositories.NegocioRepository;
 import com.walmart.mx.isd.scope.core.repositories.PrototipoRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +33,8 @@ public class Utileria {
     EstatusRepository estatusRepository;
     @Autowired
     PrototipoRepository prototipoRepository;
+    @Autowired
+    NegocioRepository negocioRepository;
 
     private Map<CatalogType, Map<String, String>> mapCatalog = new HashMap<>();
 
@@ -62,6 +66,28 @@ public class Utileria {
 
 
     }
+
+    public void getCatNegocio(){
+        List<NegocioModel> response = negocioRepository.findAll();
+        if (response != null && !response.isEmpty()){
+            mapCatalog.put(CatalogType.NEGOCIOS, response.stream().collect(Collectors.toMap(x -> Long.toString(x.getIdNegocio()) ,x -> x.getDescNegocio())));
+        }else{
+            log.warn("CATALOGO VACIO: [{}]", CatalogType.NEGOCIOS);
+        }
+
+
+    }
+
+    public String recoveryNegocios(String clave)  {
+        String valor =null;
+        try {
+            valor =this.recoveryCatalogs(CatalogType.NEGOCIOS, clave);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return valor;
+    }
+
     public String recoveryPrototipos(String clave)  {
         String valor =null;
         try {

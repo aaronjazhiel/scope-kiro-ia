@@ -3,9 +3,9 @@ package com.walmart.mx.isd.scope.core.controller;
 import com.walmart.mx.isd.scope.core.dto.CatalogoRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.model.NegocioModel;
-import com.walmart.mx.isd.scope.core.model.ScCatalogosAdministracionModel;
 import com.walmart.mx.isd.scope.core.model.Tipos;
 import com.walmart.mx.isd.scope.core.response.CatalogResponse;
+import com.walmart.mx.isd.scope.core.response.FormatoNegocioResponse;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
 import com.walmart.mx.isd.scope.core.services.AdministracionCatalogoService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -88,6 +88,15 @@ public class AdministracionCatalogosController {
 		log.info("getCatalogoAdminList::REQUEST");
 		GenericResponse<List<String>> response = administracionCatalogoService.getCatalogosAdminList();
 		log.info("getCatalogoAdminList::RESPONSE::{}", response);
+		return response;
+	}
+
+	@Operation(summary = "Consultar Listado de formatos de negocio")
+	@GetMapping("/catalogos/formato-negocio/list")
+	public GenericResponse<Page<FormatoNegocioResponse>> getFormatoNegociosList(@ParameterObject PageParams pageParams) {
+		log.info("getFormatoNegociosList::REQUEST");
+		GenericResponse<Page<FormatoNegocioResponse>> response = administracionCatalogoService.getFormatoNegociosList(pageParams);
+		log.info("getFormatoNegociosList::RESPONSE::{}", response);
 		return response;
 	}
 }
