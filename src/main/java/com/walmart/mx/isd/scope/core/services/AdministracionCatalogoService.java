@@ -50,10 +50,10 @@ public class AdministracionCatalogoService {
     public GenericResponse<Page<Tipos>> getTiposList(PageParams pageParams) {
         GenericResponse response = new GenericResponse();
         try{
-            pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"ID_TIPO");
+            pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"id");
             //crear utileria para simplificar codigo
             Pageable page = utileria.getPage(pageParams);
-            Page<Tipos> responseBd = tiposRepository.findAll(page);
+            Page<Tipos> responseBd = tiposRepository.findAllByEstatus(1,page);
             response.setCode(0);
             response.setMessage("OK");
             response.setResult(responseBd);
@@ -77,7 +77,7 @@ public class AdministracionCatalogoService {
                 tipoEquipo = new Tipos();
             }
             tipoEquipo.setNombre(request.getNombre());
-            tipoEquipo.setEstado(1);
+            tipoEquipo.setEstatus(1);
             tipoEquipo=tiposRepository.save(tipoEquipo);
 
             response.setCode(0);
@@ -92,13 +92,13 @@ public class AdministracionCatalogoService {
         return response;
     }
 
-    public GenericResponse<Page<Tipos>> getPrototipoList(PageParams pageParams) {
+    public GenericResponse<Page<PrototipoModelo>> getPrototipoList(PageParams pageParams) {
         GenericResponse response = new GenericResponse();
         try{
-            pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"ID_PROTOTIPO");
+            pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idPrototipo");
             //crear utileria para simplificar codigo
             Pageable page = utileria.getPage(pageParams);
-            Page<PrototipoModelo> responseBd = prototipoRepository.findAll(page);
+            Page<PrototipoModelo> responseBd = prototipoRepository.findAllByEstatus(1,page);
             response.setCode(0);
             response.setMessage("OK");
             response.setResult(responseBd);
@@ -108,14 +108,13 @@ public class AdministracionCatalogoService {
         }
         return response;
     }
-
     public GenericResponse<Page<NegocioModel>> getNegocioList(PageParams pageParams) {
         GenericResponse response = new GenericResponse();
         try{
             pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idNegocio");
             //crear utileria para simplificar codigo
             Pageable page = utileria.getPage(pageParams);
-            Page<NegocioModel> responseBd = negocioRepository.findAll(page);
+            Page<NegocioModel> responseBd = negocioRepository.findAllByEstatus(1,page);
             response.setCode(0);
             response.setMessage("OK");
             response.setResult(responseBd);
@@ -125,8 +124,6 @@ public class AdministracionCatalogoService {
         }
         return response;
     }
-
-
     public GenericResponse<Page<CatalogResponse>> getCatalogosList(PageParams pageParams) {
         GenericResponse response = new GenericResponse();
 
@@ -185,15 +182,13 @@ public class AdministracionCatalogoService {
         }
         return response;
     }
-
     public GenericResponse<Page<FormatoNegocioResponse>> getFormatoNegociosList(PageParams pageParams) {
         GenericResponse response = new GenericResponse();
         try{
             PageImpl<FormatoNegocioResponse> valor=null;
-
             pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"IdFormato");
             Pageable page = utileria.getPage(pageParams);
-            Page<FormatoNegocioModel> responseBd = formatosNegocioRepository.findAll(page);
+            Page<FormatoNegocioModel> responseBd = formatosNegocioRepository.findAllByEstatus(1,page);
             utileria.getCatNegocio();
 
             List<FormatoNegocioResponse> productosModificados = responseBd.getContent().stream()

@@ -30,5 +30,8 @@ public class FormatoNegocioModel {
     @Column(name = "DESC_FORMATO")
     private String descFormato;
 
+    @Column(name = "ESTATUS")
+    private String estatus;
+
 
 }

@@ -19,4 +19,7 @@ public class PrototipoModelo {
 	@Column(name = "DESC_PROTOTIPO")
 	private String descPrototipo;
 
+	@Column(name = "ESTATUS")
+	private Integer estatus;
+
 }

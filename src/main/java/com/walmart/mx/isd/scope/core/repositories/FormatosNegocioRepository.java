@@ -2,6 +2,8 @@ package com.walmart.mx.isd.scope.core.repositories;
 
 import com.walmart.mx.isd.scope.core.model.FormatoNegocioModel;
 import com.walmart.mx.isd.scope.core.model.FormatosNegocioProjection;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -17,4 +19,5 @@ public interface FormatosNegocioRepository extends JpaRepository<FormatoNegocioM
             "       WHERE FORNEG.ID_FORMATO = :idFormato AND NEG.DESC_NEGOCIO = :descNegocio", nativeQuery = true)
     List<FormatosNegocioProjection> findByIdFormatoAndDescNegocio(Integer idFormato, String descNegocio);
 
+    Page findAllByEstatus(Integer estatus, Pageable pageable);
 }
