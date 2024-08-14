@@ -52,6 +52,8 @@ public class AdministracionCatalogosController {
 		return response;
 	}
 
+ */
+
 	@Operation(summary = "Consultar Listado de Tipo de Equipos")
 	@GetMapping("/catalogos/tipo-equipos/list")
 	public GenericResponse<Page<Tipos>> getTiposList(@ParameterObject PageParams pageParams) {
@@ -60,7 +62,7 @@ public class AdministracionCatalogosController {
 		log.info("getTiposList::RESPONSE::{}", response);
 		return response;
 	}
-*/
+
 	@Operation(summary = "Consultar Listado de Prototipos")
 	@GetMapping("/catalogos/prototipos/list")
 	public GenericResponse<Page<PrototipoResponse>> getPrototiposList(@ParameterObject PageParams pageParams) {

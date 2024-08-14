@@ -155,32 +155,35 @@ public class AdministracionCatalogoService {
             Pageable page = utileria.getPage(pageParams);
             Page<ScCatalogosAdministracionModel> responseBd = catalogosAdministracionRepository.findAllByEstatus(1,page);
             utileria.getCatPrototipo();
-            for (ScCatalogosAdministracionModel elt : responseBd) {
-                productosModificados = responseBd.getContent().stream()
-                        .map(producto -> {
-                            CatalogResponse resumen = new CatalogResponse();
-                            resumen.setIdCatalogo(elt.getIdCatalogo());
-                            resumen.setIdPrototipo(elt.getIdPrototipo());
-                            resumen.setEquipo(elt.getEquipo());
-                            resumen.setTipo(elt.getTipo());
-                            resumen.setUbicacion(elt.getUbicacion());
-                            resumen.setImagenConfiguracion(elt.getImagenConfiguracion());
-                            resumen.setOpcion(elt.getOpcion());
-                            resumen.setUltimaModificacion(elt.getUltimaModificacion());
-                            resumen.setResponsableIt(elt.getResponsableIt());
-                            resumen.setProveedor(elt.getProveedor());
-                            resumen.setDescripcion(elt.getDescripcion());
-                            resumen.setCantidadDispositivo(elt.getCantidadDispositivo());
-                            resumen.setUltimaModificacion(elt.getUltimaModificacion());
-                            resumen.setProveedor(elt.getProveedor());
-                            resumen.setIdTipo(elt.getIdTipo());
-                            resumen.setEstatus(elt.getEstatus());
-                            resumen.setDescPrototipo((utileria.recoveryPrototipos(String.valueOf(elt.getIdPrototipo()))));
-                            return resumen;
-                        })
-                        .collect(Collectors.toList());
-            }
+
+
+            productosModificados = responseBd.getContent().stream()
+                    .map(elt -> {
+                        log.info("elt:{}",elt.getIdCatalogo());
+                        CatalogResponse catalogResponse = new CatalogResponse();
+                        catalogResponse.setIdCatalogo(elt.getIdCatalogo());
+                        catalogResponse.setIdPrototipo(elt.getIdPrototipo());
+                        catalogResponse.setEquipo(elt.getEquipo());
+                        catalogResponse.setTipo(elt.getTipo());
+                        catalogResponse.setUbicacion(elt.getUbicacion());
+                        catalogResponse.setImagenConfiguracion(elt.getImagenConfiguracion());
+                        catalogResponse.setOpcion(elt.getOpcion());
+                        catalogResponse.setUltimaModificacion(elt.getUltimaModificacion());
+                        catalogResponse.setResponsableIt(elt.getResponsableIt());
+                        catalogResponse.setProveedor(elt.getProveedor());
+                        catalogResponse.setDescripcion(elt.getDescripcion());
+                        catalogResponse.setCantidadDispositivo(elt.getCantidadDispositivo());
+                        catalogResponse.setUltimaModificacion(elt.getUltimaModificacion());
+                        catalogResponse.setProveedor(elt.getProveedor());
+                        catalogResponse.setIdTipo(elt.getIdTipo());
+                        catalogResponse.setEstatus(elt.getEstatus());
+                        catalogResponse.setDescPrototipo((utileria.recoveryPrototipos(String.valueOf(elt.getIdPrototipo()))));
+                        return catalogResponse;
+
+                    })
+                    .collect(Collectors.toList());
             valor = new PageImpl<>(productosModificados, page, responseBd.getTotalElements());
+
             response.setCode(0);
             response.setMessage("OK");
             response.setResult( valor );
