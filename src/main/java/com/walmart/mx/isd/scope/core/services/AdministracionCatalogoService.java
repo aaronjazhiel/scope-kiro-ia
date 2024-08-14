@@ -16,6 +16,7 @@ import com.walmart.mx.isd.scope.core.repositories.TiposRepository;
 import com.walmart.mx.isd.scope.core.response.CatalogResponse;
 import com.walmart.mx.isd.scope.core.response.FormatoNegocioResponse;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
+import com.walmart.mx.isd.scope.core.response.PrototipoResponse;
 import com.walmart.mx.isd.scope.core.utils.Utileria;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -92,16 +93,36 @@ public class AdministracionCatalogoService {
         return response;
     }
 
-    public GenericResponse<Page<PrototipoModelo>> getPrototipoList(PageParams pageParams) {
+    public GenericResponse<Page<PrototipoResponse>> getPrototipoList(PageParams pageParams) {
         GenericResponse response = new GenericResponse();
         try{
+            PageImpl<PrototipoResponse> valor=null;
             pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idPrototipo");
             //crear utileria para simplificar codigo
             Pageable page = utileria.getPage(pageParams);
             Page<PrototipoModelo> responseBd = prototipoRepository.findAllByEstatus(1,page);
+            utileria.getCatFormato();
+
+
+            List<PrototipoResponse> productosModificados = responseBd.getContent().stream()
+                    .map(elt -> {
+                        PrototipoResponse prototipoResponse = new PrototipoResponse();
+                        prototipoResponse.setIdPrototipo(elt.getIdPrototipo());
+                        prototipoResponse.setIdFormato(elt.getIdFormato());
+                        prototipoResponse.setDescFormato(utileria.recoveryFormatos(String.valueOf(elt.getIdFormato())));
+                        prototipoResponse.setDescPrototipo(elt.getDescPrototipo());
+                        return prototipoResponse;
+
+                    })
+                    .collect(Collectors.toList());
+
+            valor = new PageImpl<>(productosModificados, page, responseBd.getTotalElements());
+
+
+
             response.setCode(0);
             response.setMessage("OK");
-            response.setResult(responseBd);
+            response.setResult(valor);
         }catch (Exception exc){
             response.setCode(-1);
             response.setMessage(exc.getMessage());

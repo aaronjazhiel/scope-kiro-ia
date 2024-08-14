@@ -3,10 +3,12 @@ package com.walmart.mx.isd.scope.core.utils;
 import com.walmart.mx.isd.scope.core.dto.CatalogType;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.model.EstatusModel;
+import com.walmart.mx.isd.scope.core.model.FormatoNegocioModel;
 import com.walmart.mx.isd.scope.core.model.GrupoModel;
 import com.walmart.mx.isd.scope.core.model.NegocioModel;
 import com.walmart.mx.isd.scope.core.model.PrototipoModelo;
 import com.walmart.mx.isd.scope.core.repositories.EstatusRepository;
+import com.walmart.mx.isd.scope.core.repositories.FormatosNegocioRepository;
 import com.walmart.mx.isd.scope.core.repositories.GrupoRepository;
 import com.walmart.mx.isd.scope.core.repositories.NegocioRepository;
 import com.walmart.mx.isd.scope.core.repositories.PrototipoRepository;
@@ -35,6 +37,8 @@ public class Utileria {
     PrototipoRepository prototipoRepository;
     @Autowired
     NegocioRepository negocioRepository;
+    @Autowired
+    FormatosNegocioRepository formatosNegocioRepository;
 
     private Map<CatalogType, Map<String, String>> mapCatalog = new HashMap<>();
 
@@ -63,8 +67,15 @@ public class Utileria {
         }else{
             log.warn("CATALOGO VACIO: [{}]", CatalogType.PROTOTIPOS);
         }
+    }
 
-
+    public void getCatFormato(){
+        List<FormatoNegocioModel> response = formatosNegocioRepository.findAll();
+        if (response != null && !response.isEmpty()){
+            mapCatalog.put(CatalogType.FORMATOS, response.stream().collect(Collectors.toMap(x -> Long.toString(x.getIdFormato()) ,x -> x.getDescFormato())));
+        }else{
+            log.warn("CATALOGO VACIO: [{}]", CatalogType.FORMATOS);
+        }
     }
 
     public void getCatNegocio(){
@@ -76,7 +87,19 @@ public class Utileria {
         }
 
 
+
     }
+
+    public String recoveryFormatos(String clave)  {
+        String valor =null;
+        try {
+            valor =this.recoveryCatalogs(CatalogType.FORMATOS, clave);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return valor;
+    }
+
 
     public String recoveryNegocios(String clave)  {
         String valor =null;

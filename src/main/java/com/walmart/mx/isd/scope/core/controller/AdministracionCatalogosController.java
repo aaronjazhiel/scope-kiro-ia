@@ -8,6 +8,7 @@ import com.walmart.mx.isd.scope.core.model.Tipos;
 import com.walmart.mx.isd.scope.core.response.CatalogResponse;
 import com.walmart.mx.isd.scope.core.response.FormatoNegocioResponse;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
+import com.walmart.mx.isd.scope.core.response.PrototipoResponse;
 import com.walmart.mx.isd.scope.core.services.AdministracionCatalogoService;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
@@ -56,9 +57,9 @@ public class AdministracionCatalogosController {
 
 	@Operation(summary = "Consultar Listado de Prototipos")
 	@GetMapping("/catalogos/prototipos/list")
-	public GenericResponse<Page<PrototipoModelo>> getPrototiposList(@ParameterObject PageParams pageParams) {
+	public GenericResponse<Page<PrototipoResponse>> getPrototiposList(@ParameterObject PageParams pageParams) {
 		log.info("getPrototiposList::REQUEST");
-		GenericResponse<Page<PrototipoModelo>> response = administracionCatalogoService.getPrototipoList(pageParams);
+		GenericResponse<Page<PrototipoResponse>> response = administracionCatalogoService.getPrototipoList(pageParams);
 		log.info("getPrototiposList::RESPONSE::{}", response);
 		return response;
 	}

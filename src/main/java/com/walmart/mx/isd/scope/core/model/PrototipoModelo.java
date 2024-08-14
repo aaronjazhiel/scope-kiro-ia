@@ -18,7 +18,6 @@ public class PrototipoModelo {
 	private long idFormato;
 	@Column(name = "DESC_PROTOTIPO")
 	private String descPrototipo;
-
 	@Column(name = "ESTATUS")
 	private Integer estatus;
 
