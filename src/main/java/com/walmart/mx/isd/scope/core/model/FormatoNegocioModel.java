@@ -31,7 +31,7 @@ public class FormatoNegocioModel {
     private String descFormato;
 
     @Column(name = "ESTATUS")
-    private String estatus;
+    private Integer estatus;
 
 
 }
