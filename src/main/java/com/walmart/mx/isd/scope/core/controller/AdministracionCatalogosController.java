@@ -3,7 +3,6 @@ package com.walmart.mx.isd.scope.core.controller;
 import com.walmart.mx.isd.scope.core.dto.CatalogoRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.model.NegocioModel;
-import com.walmart.mx.isd.scope.core.model.PrototipoModelo;
 import com.walmart.mx.isd.scope.core.model.Tipos;
 import com.walmart.mx.isd.scope.core.response.CatalogResponse;
 import com.walmart.mx.isd.scope.core.response.FormatoNegocioResponse;
@@ -16,11 +15,13 @@ import org.springdoc.api.annotations.ParameterObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpHeaders;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
@@ -37,13 +38,21 @@ public class AdministracionCatalogosController {
 
 	@Operation(summary = "Registrar/Actualizar Tipo de Equipos ")
 	@PostMapping("/catalogos/tipo-equipos/merge")
-	public GenericResponse<Integer> mergeTipos(@Valid @RequestBody CatalogoRequest request, @RequestHeader HttpHeaders headers) {
-		log.info("mergeWarehouseProductThreshold::REQUEST::{}", request);
+	public GenericResponse<Integer> mergeTipos(@Valid @RequestBody CatalogoRequest request) {
+		log.info("mergeTipos::REQUEST::{}", request);
 		GenericResponse<Integer> response = administracionCatalogoService.mergeTipoEquipos(request);
-		log.info("mergeWarehouseProductThreshold::RESPONSE::{}", response);
+		log.info("mergeTipos::RESPONSE::{}", response);
 		return response;
 	}
 
+	@Operation(summary = "Registrar/Actualizar Tipo de negocios ")
+	@PostMapping("/catalogos/tipo-equipos/merge")
+	public GenericResponse<Integer> mergenegocios(@Valid @RequestBody CatalogoRequest request) {
+		log.info("mergenegocios::REQUEST::{}", request);
+		GenericResponse<Integer> response = administracionCatalogoService.mergenegocios(request);
+		log.info("mergenegocios::RESPONSE::{}", response);
+		return response;
+	}
 
 	@Operation(summary = "Consultar Listado de Tipo de Equipos")
 	@GetMapping("/catalogos/tipo-equipos/list")
@@ -53,7 +62,6 @@ public class AdministracionCatalogosController {
 		log.info("getTiposList::RESPONSE::{}", response);
 		return response;
 	}
-
 
 	@Operation(summary = "Consultar Listado de Prototipos")
 	@GetMapping("/catalogos/prototipos/list")
@@ -100,5 +108,45 @@ public class AdministracionCatalogosController {
 		GenericResponse<Page<FormatoNegocioResponse>> response = administracionCatalogoService.getFormatoNegociosList(pageParams);
 		log.info("getFormatoNegociosList::RESPONSE::{}", response);
 		return response;
+	}
+
+	@DeleteMapping("/catalogos/delete/tipo-equipos")
+	public GenericResponse<Boolean> desactivarTipoEquipo(@RequestParam Long id) {
+		log.info("eliminarTipoEquipo::REQUEST",id);
+		GenericResponse<Boolean> response = administracionCatalogoService.desactivarEquipo(id);
+		log.info("eliminarTipoEquipo::Response",response);
+		return  response;
+	}
+
+	@DeleteMapping("/catalogos/delete/prototipos")
+	public GenericResponse<Boolean> desactivarPrototipos(@RequestParam Long id) {
+		log.info("desactivarPrototipos::REQUEST",id);
+		GenericResponse<Boolean> response = administracionCatalogoService.desactivarPrototipos(id);
+		log.info("desactivarPrototipos::Response",response);
+		return  response;
+	}
+
+	@DeleteMapping("/catalogos/delete/negocios")
+	public GenericResponse<Boolean> desactivarNegocios(@RequestParam Long id) {
+		log.info("desactivarNegocios::REQUEST",id);
+		GenericResponse<Boolean> response = administracionCatalogoService.desactivarNegocios(id);
+		log.info("desactivarNegocios::Response",response);
+		return  response;
+	}
+
+	@DeleteMapping("/catalogos/delete/formato-negocio")
+	public GenericResponse<Boolean> desactivarformatoNegocio(@RequestParam Long id) {
+		log.info("desactivarformatoNegocio::REQUEST",id);
+		GenericResponse<Boolean> response = administracionCatalogoService.desactivarformatoNegocio(id);
+		log.info("desactivarformatoNegocio::Response",response);
+		return  response;
+	}
+
+	@DeleteMapping("/catalogos/delete/catalgos")
+	public GenericResponse<Boolean> desactivarCatalgos(@RequestParam Long id) {
+		log.info("desactivarCatalgos::REQUEST",id);
+		GenericResponse<Boolean> response = administracionCatalogoService.desactivarCatalgos(id);
+		log.info("desactivarCatalgos::Response",response);
+		return  response;
 	}
 }

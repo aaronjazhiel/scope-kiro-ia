@@ -10,5 +10,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface CatalogosAdministracionRepository extends JpaRepository<ScCatalogosAdministracionModel, Long>{
     Page<ScCatalogosAdministracionModel> findAllByEstatus(Integer estatus, Pageable page);
+    ScCatalogosAdministracionModel findByIdCatalogo(Long id);
+
 
 }

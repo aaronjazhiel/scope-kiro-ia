@@ -19,5 +19,8 @@ public interface FormatosNegocioRepository extends JpaRepository<FormatoNegocioM
             "       WHERE FORNEG.ID_FORMATO = :idFormato AND NEG.DESC_NEGOCIO = :descNegocio", nativeQuery = true)
     List<FormatosNegocioProjection> findByIdFormatoAndDescNegocio(Integer idFormato, String descNegocio);
 
-    Page findAllByEstatus(Integer estatus, Pageable pageable);
+    Page<FormatoNegocioModel> findAllByEstatus(Integer estatus, Pageable pageable);
+
+    FormatoNegocioModel findByIdFormato(Integer id);
+
 }

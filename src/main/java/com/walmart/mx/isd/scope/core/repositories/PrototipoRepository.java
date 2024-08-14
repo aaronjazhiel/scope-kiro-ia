@@ -14,4 +14,5 @@ public interface PrototipoRepository extends JpaRepository<PrototipoModelo, Long
 //peticion que trae una lista de prototipos con base en su id formato	
 	List<PrototipoModelo> findByIdFormato(long idFormato);
 	Page<PrototipoModelo> findAllByEstatus(Integer estatus, Pageable pageable);
+	PrototipoModelo findByIdPrototipo(long id);
 }

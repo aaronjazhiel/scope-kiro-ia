@@ -235,5 +235,149 @@ public class AdministracionCatalogoService {
         }
         return response;
     }
+
+    public GenericResponse<Boolean> desactivarEquipo(Long id) {
+        log.info("eliminarTipoEquipo::REQUEST::{}", id);
+        GenericResponse<Boolean> response = new GenericResponse<>();
+        try{
+            Tipos tipoEquipo;
+            tipoEquipo = tiposRepository.findById(Math.toIntExact(id));
+            if(tipoEquipo==null){
+                throw new Exception("no existe el id "+id);
+            }
+
+            tipoEquipo.setEstatus(0);
+            tiposRepository.save(tipoEquipo);
+
+            response.setCode(0);
+            response.setMessage("OK");
+            response.setResult(true);
+        }catch (Exception e){
+            response.setCode(-1);
+            response.setMessage(e.getMessage());
+            log.error("eliminarTipoEquipo::Exception::{}",e.getMessage());
+        }
+
+        return response;
+    }
+
+
+    public GenericResponse<Boolean> desactivarPrototipos(Long id) {
+        log.info("eliminarTipoEquipo::REQUEST::{}", id);
+        GenericResponse<Boolean> response = new GenericResponse<>();
+        try{
+            PrototipoModelo prototipoModelo = prototipoRepository.findByIdPrototipo(id);
+            if(prototipoModelo==null){
+                throw new Exception("no existe el id "+id);
+            }
+            prototipoModelo.setEstatus(0);
+            prototipoRepository.save(prototipoModelo);
+
+            response.setCode(0);
+            response.setMessage("OK");
+            response.setResult(true);
+        }catch (Exception e){
+            response.setCode(-1);
+            response.setMessage(e.getMessage());
+            log.error("eliminarTipoEquipo::Exception::{}",e.getMessage());
+        }
+
+        return response;
+    }
+
+    public GenericResponse<Boolean> desactivarNegocios(Long id) {
+        log.info("desactivarNegocios::REQUEST::{}", id);
+        GenericResponse<Boolean> response = new GenericResponse<>();
+        try{
+            NegocioModel negocios = negocioRepository.findByIdNegocio(Math.toIntExact(id));
+            if(negocios==null){
+                throw new Exception("no existe el id "+id);
+            }
+            negocios.setEstatus(0);
+            negocioRepository.save(negocios);
+
+            response.setCode(0);
+            response.setMessage("OK");
+            response.setResult(true);
+        }catch (Exception e){
+            response.setCode(-1);
+            response.setMessage(e.getMessage());
+            log.error("desactivarNegocios::Exception::{}",e.getMessage());
+        }
+
+        return response;
+    }
+
+    public GenericResponse<Boolean> desactivarformatoNegocio(Long id) {
+        log.info("desactivarformatoNegocio::REQUEST::{}", id);
+        GenericResponse<Boolean> response = new GenericResponse<>();
+        try{
+            FormatoNegocioModel fomatoNegocio = formatosNegocioRepository.findByIdFormato(Math.toIntExact(id));
+            if(fomatoNegocio==null){
+                throw new Exception("no existe el id "+id);
+            }
+            fomatoNegocio.setEstatus(0);
+            formatosNegocioRepository.save(fomatoNegocio);
+
+            response.setCode(0);
+            response.setMessage("OK");
+            response.setResult(true);
+        }catch (Exception e){
+            response.setCode(-1);
+            response.setMessage(e.getMessage());
+            log.error("desactivarformatoNegocio::Exception::{}",e.getMessage());
+        }
+
+        return response;
+    }
+
+    public GenericResponse<Boolean> desactivarCatalgos(Long id) {
+        log.info("desactivarCatalgos::REQUEST::{}", id);
+        GenericResponse<Boolean> response = new GenericResponse<>();
+        try{
+            ScCatalogosAdministracionModel catalogo = catalogosAdministracionRepository.findByIdCatalogo(id);
+            if(catalogo==null){
+                throw new Exception("no existe el id "+id);
+            }
+            catalogo.setEstatus(0);
+            catalogosAdministracionRepository.save(catalogo);
+
+            response.setCode(0);
+            response.setMessage("OK");
+            response.setResult(true);
+        }catch (Exception e){
+            response.setCode(-1);
+            response.setMessage(e.getMessage());
+            log.error("desactivarCatalgos::Exception::{}",e.getMessage());
+        }
+
+        return response;
+    }
+
+    public GenericResponse<Integer> mergenegocios(CatalogoRequest request) {
+        log.info("mergeNegocios::REQUEST::{}", request);
+        GenericResponse<Integer> response = new GenericResponse<>();
+
+        try{
+            NegocioModel negocios;
+            negocios = negocioRepository.findByIdNegocio(request.getId());
+            if(negocios==null){
+                negocios = new NegocioModel();
+            }
+            negocios.setDescNegocio(request.getNombre());
+            negocios.setEstatus(1);
+            negocios=negocioRepository.save(negocios);
+
+            response.setCode(0);
+            response.setMessage("OK");
+            response.setResult(negocios.getIdNegocio());
+        }catch (Exception e){
+            response.setCode(-1);
+            response.setMessage(e.getMessage());
+            log.error("mergeNegocios::Exception::{}",e.getMessage());
+        }
+
+        return response;
+    }
 }
 
