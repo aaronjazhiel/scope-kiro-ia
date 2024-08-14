@@ -14,12 +14,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springdoc.api.annotations.ParameterObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
-import org.springframework.http.HttpHeaders;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -44,7 +42,7 @@ public class AdministracionCatalogosController {
 		log.info("mergeTipos::RESPONSE::{}", response);
 		return response;
 	}
-
+/*
 	@Operation(summary = "Registrar/Actualizar Tipo de negocios ")
 	@PostMapping("/catalogos/tipo-equipos/merge")
 	public GenericResponse<Integer> mergenegocios(@Valid @RequestBody CatalogoRequest request) {
@@ -62,7 +60,7 @@ public class AdministracionCatalogosController {
 		log.info("getTiposList::RESPONSE::{}", response);
 		return response;
 	}
-
+*/
 	@Operation(summary = "Consultar Listado de Prototipos")
 	@GetMapping("/catalogos/prototipos/list")
 	public GenericResponse<Page<PrototipoResponse>> getPrototiposList(@ParameterObject PageParams pageParams) {
@@ -71,6 +69,8 @@ public class AdministracionCatalogosController {
 		log.info("getPrototiposList::RESPONSE::{}", response);
 		return response;
 	}
+
+
 
 	@Operation(summary = "Consultar Listado de Negocios")
 	@GetMapping("/catalogos/negocios/list")
