@@ -232,8 +232,12 @@ public class AdministracionCatalogoService {
             PageImpl<FormatoNegocioResponse> valor=null;
             pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"IdFormato");
             Pageable page = utileria.getPage(pageParams);
-            responseBd = formatosNegocioRepository.findAllByEstatus(1,page);
-            utileria.getCatNegocio();
+
+            if(pageParams.getDescNegocio()!=null&&!pageParams.getDescNegocio().isEmpty()){
+                responseBd=  formatosNegocioRepository.findByNombreNecio(pageParams.getDescNegocio(),page);
+            }else{
+                responseBd = formatosNegocioRepository.findAllByEstatus(1,page);
+            }
 
             List<FormatoNegocioResponse> productosModificados = responseBd.getContent().stream()
                     .map(elt -> {
@@ -241,7 +245,7 @@ public class AdministracionCatalogoService {
                         formatoNegocioResponse.setIdFormato(elt.getIdFormato());
                         formatoNegocioResponse.setIdNegocio(elt.getIdNegocio());
                         formatoNegocioResponse.setDescFormato(elt.getDescFormato());
-                        formatoNegocioResponse.setDescNegocio(utileria.recoveryNegocios(String.valueOf(elt.getIdNegocio())));
+                        formatoNegocioResponse.setDescNegocio(elt.getNegocioModel().getDescNegocio());
                         return formatoNegocioResponse;
 
                     })
@@ -424,7 +428,7 @@ public class AdministracionCatalogoService {
 
             response.setCode(0);
             response.setMessage("OK");
-            response.setResult(id.getIdNegocio());
+            response.setResult(id.getIdFormato());
         }catch (Exception e){
             response.setCode(-1);
             response.setMessage(e.getMessage());

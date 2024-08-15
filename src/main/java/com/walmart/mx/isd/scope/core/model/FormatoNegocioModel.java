@@ -9,6 +9,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.OneToOne;
 import javax.persistence.Table;
 
 @Entity
@@ -26,6 +28,10 @@ public class FormatoNegocioModel {
 
     @Column(name = "ID_NEGOCIO")
     private Integer idNegocio;
+
+    @OneToOne
+    @JoinColumn(name = "ID_NEGOCIO", referencedColumnName = "ID_NEGOCIO ", insertable = false, updatable = false)
+    private NegocioModel negocioModel;
 
     @Column(name = "DESC_FORMATO")
     private String descFormato;
