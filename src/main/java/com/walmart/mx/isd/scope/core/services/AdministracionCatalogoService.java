@@ -137,10 +137,16 @@ public class AdministracionCatalogoService {
     public GenericResponse<Page<NegocioModel>> getNegocioList(PageParams pageParams) {
         GenericResponse response = new GenericResponse();
         try{
+            Page<NegocioModel> responseBd;
             pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idNegocio");
             //crear utileria para simplificar codigo
             Pageable page = utileria.getPage(pageParams);
-            Page<NegocioModel> responseBd = negocioRepository.findAllByEstatus(1,page);
+            if(pageParams.getNombreNegocio()!=null&&!pageParams.getNombreNegocio().isEmpty()){
+                responseBd = negocioRepository.findAllByDescNegocio(pageParams.getNombreNegocio(),page);
+            }else{
+                 responseBd = negocioRepository.findAllByEstatus(1,page);
+            }
+
             response.setCode(0);
             response.setMessage("OK");
             response.setResult(responseBd);

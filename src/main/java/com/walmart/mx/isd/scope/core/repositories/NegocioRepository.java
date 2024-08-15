@@ -11,4 +11,5 @@ public interface NegocioRepository extends JpaRepository<NegocioModel, Integer>{
     Page findAllByEstatus(Integer estatus, Pageable pageable);
     NegocioModel findByIdNegocio(Integer id);
 
+    Page<NegocioModel> findAllByDescNegocio(String nombreNegocio,Pageable page);
 }
