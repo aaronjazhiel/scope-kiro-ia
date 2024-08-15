@@ -35,7 +35,7 @@ public class AdministracionCatalogosController {
 
 
 	@Operation(summary = "Registrar/Actualizar Tipo de Equipos ")
-	@PostMapping("/catalogos/tipo-equipos/merge")
+	@PostMapping("/catalogos/tipo-equipo/merge")
 	public GenericResponse<Integer> mergeTipos(@Valid @RequestBody CatalogoRequest request) {
 		log.info("mergeTipos::REQUEST::{}", request);
 		GenericResponse<Integer> response = administracionCatalogoService.mergeTipoEquipos(request);
@@ -44,7 +44,7 @@ public class AdministracionCatalogosController {
 	}
 
 	@Operation(summary = "Registrar/Actualizar Tipo de prototipos ")
-	@PostMapping("/catalogos/prototipos/merge")
+	@PostMapping("/catalogos/prototipo/merge")
 	public GenericResponse<Integer> mergePrototipos(@Valid @RequestBody CatalogoRequest request) {
 		log.info("mergePrototipos::REQUEST::{}", request);
 		GenericResponse<Integer> response = administracionCatalogoService.mergePrototipos(request);
@@ -53,7 +53,7 @@ public class AdministracionCatalogosController {
 	}
 
 	@Operation(summary = "Registrar/Actualizar Tipo de negocios ")
-	@PostMapping("/catalogos/negocios/merge")
+	@PostMapping("/catalogos/negocio/merge")
 	public GenericResponse<Integer> mergenegocios(@Valid @RequestBody CatalogoRequest request) {
 		log.info("mergenegocios::REQUEST::{}", request);
 		GenericResponse<Integer> response = administracionCatalogoService.mergenegocios(request);
@@ -139,7 +139,7 @@ public class AdministracionCatalogosController {
 		return response;
 	}
 
-	@DeleteMapping("/catalogos/delete/tipo-equipos")
+	@DeleteMapping("/catalogos/delete/tipo-equipo")
 	public GenericResponse<Boolean> desactivarTipoEquipo(@RequestParam Long id) {
 		log.info("eliminarTipoEquipo::REQUEST",id);
 		GenericResponse<Boolean> response = administracionCatalogoService.desactivarEquipo(id);
@@ -147,7 +147,7 @@ public class AdministracionCatalogosController {
 		return  response;
 	}
 
-	@DeleteMapping("/catalogos/delete/prototipos")
+	@DeleteMapping("/catalogos/delete/prototipo")
 	public GenericResponse<Boolean> desactivarPrototipos(@RequestParam Long id) {
 		log.info("desactivarPrototipos::REQUEST",id);
 		GenericResponse<Boolean> response = administracionCatalogoService.desactivarPrototipos(id);
@@ -155,7 +155,7 @@ public class AdministracionCatalogosController {
 		return  response;
 	}
 
-	@DeleteMapping("/catalogos/delete/negocios")
+	@DeleteMapping("/catalogos/delete/negocio")
 	public GenericResponse<Boolean> desactivarNegocios(@RequestParam Long id) {
 		log.info("desactivarNegocios::REQUEST",id);
 		GenericResponse<Boolean> response = administracionCatalogoService.desactivarNegocios(id);
@@ -171,7 +171,7 @@ public class AdministracionCatalogosController {
 		return  response;
 	}
 
-	@DeleteMapping("/catalogos/delete/catalgos")
+	@DeleteMapping("/catalogos/delete/catalgo")
 	public GenericResponse<Boolean> desactivarCatalgos(@RequestParam Long id) {
 		log.info("desactivarCatalgos::REQUEST",id);
 		GenericResponse<Boolean> response = administracionCatalogoService.desactivarCatalgos(id);
