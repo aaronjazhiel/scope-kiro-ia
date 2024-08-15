@@ -17,6 +17,7 @@ import com.walmart.mx.isd.scope.core.response.CatalogResponse;
 import com.walmart.mx.isd.scope.core.response.FormatoNegocioResponse;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
 import com.walmart.mx.isd.scope.core.response.PrototipoResponse;
+import com.walmart.mx.isd.scope.core.utils.ScopeUtils;
 import com.walmart.mx.isd.scope.core.utils.Utileria;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -26,6 +27,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -487,5 +489,71 @@ public class AdministracionCatalogoService {
 
         return response;
     }
+
+    public GenericResponse<Integer> mergeCatalogos(CatalogoRequest request) {
+        log.info("mergeCatalogos::REQUEST::{}", request);
+        GenericResponse<Integer> response = new GenericResponse<>();
+        try{
+            ScCatalogosAdministracionModel catalogos=null;
+            if (request.getId()!=null){
+                catalogos = catalogosAdministracionRepository.findByIdCatalogo(Long.valueOf(request.getId()));
+                if(catalogos==null){
+                    throw new Exception("no existe el id a actualizar");
+                }
+            }else{
+                catalogos = new ScCatalogosAdministracionModel();
+            }
+
+
+            if(request.getIdTipo()!=null){
+                Tipos tipo = tiposRepository.findById(request.getIdTipo());
+                if(tipo==null){
+                    throw new Exception("no existe el id tipo a proporcionado verifique la informacion");
+                }else{
+                    if(!tipo.getNombre().equals(request.getTipo())){
+                        //cordina el nombre con el id
+                        throw new Exception("el nombre del id no coincide con el idTipo relacionado");
+                    }
+                    catalogos.setIdTipo(Long.valueOf(request.getIdTipo()));
+                    catalogos.setTipo(request.getTipo());
+                }
+
+            }
+
+            if(request.getIdPrototipo()>=0){
+                PrototipoModelo idPrototipo = prototipoRepository.findByIdPrototipo(request.getIdPrototipo());
+
+                if(idPrototipo==null){
+                    throw new Exception("no existe el id Prototipo   proporcionado verifique la informacion");
+                }else{
+                    catalogos.setIdPrototipo(request.getIdPrototipo());
+                }
+            }
+
+            catalogos.setEquipo(request.getEquipo());
+            catalogos.setUbicacion(request.getUbicacion());
+            catalogos.setImagenConfiguracion(request.getImagenConfiguracion());
+            catalogos.setOpcion(request.getOpcion());
+            catalogos.setModeloNumeroParte(request.getModeloNumeroParte());
+            catalogos.setResponsableIt(request.getResponsableIt());
+            catalogos.setProveedor(request.getProveedor());
+            catalogos.setDescripcion(request.getDescripcion());
+            catalogos.setCantidadDispositivo(request.getCantidadDispositivo());
+            catalogos.setEstatus(1);
+            catalogos.setUltimaModificacion(ScopeUtils.obtenerFechaActualMx());
+            catalogos=catalogosAdministracionRepository.save(catalogos);
+
+            response.setCode(0);
+            response.setMessage("OK");
+            response.setResult(Math.toIntExact(catalogos.getIdCatalogo()));
+        }catch (Exception e){
+            response.setCode(-1);
+            response.setMessage(e.getMessage());
+            log.error("mergeCatalogos::Exception::{}",e.getMessage());
+        }
+
+        return response;
+    }
 }
+
 

@@ -61,6 +61,15 @@ public class AdministracionCatalogosController {
 		return response;
 	}
 
+	@Operation(summary = "Registrar/Actualizar catalogo ")
+	@PostMapping("/catalogos/catalogo/merge")
+	public GenericResponse<Integer> mergeCatalogos(@Valid @RequestBody CatalogoRequest request) {
+		log.info("mergeCatalogos::REQUEST::{}", request);
+		GenericResponse<Integer> response = administracionCatalogoService.mergeCatalogos(request);
+		log.info("mergeCatalogos::RESPONSE::{}", response);
+		return response;
+	}
+
 
 	@Operation(summary = "Registrar/Actualizar Tipo de negocios ")
 	@PostMapping("/catalogos/formato-negocio/merge")
