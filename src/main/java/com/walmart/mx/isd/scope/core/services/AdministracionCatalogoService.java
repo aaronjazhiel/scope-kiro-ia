@@ -260,7 +260,6 @@ public class AdministracionCatalogoService {
         }
         return response;
     }
-
     public GenericResponse<Boolean> desactivarEquipo(Long id) {
         log.info("eliminarTipoEquipo::REQUEST::{}", id);
         GenericResponse<Boolean> response = new GenericResponse<>();
@@ -285,8 +284,6 @@ public class AdministracionCatalogoService {
 
         return response;
     }
-
-
     public GenericResponse<Boolean> desactivarPrototipos(Long id) {
         log.info("eliminarTipoEquipo::REQUEST::{}", id);
         GenericResponse<Boolean> response = new GenericResponse<>();
@@ -309,7 +306,6 @@ public class AdministracionCatalogoService {
 
         return response;
     }
-
     public GenericResponse<Boolean> desactivarNegocios(Long id) {
         log.info("desactivarNegocios::REQUEST::{}", id);
         GenericResponse<Boolean> response = new GenericResponse<>();
@@ -332,7 +328,6 @@ public class AdministracionCatalogoService {
 
         return response;
     }
-
     public GenericResponse<Boolean> desactivarformatoNegocio(Long id) {
         log.info("desactivarformatoNegocio::REQUEST::{}", id);
         GenericResponse<Boolean> response = new GenericResponse<>();
@@ -355,7 +350,6 @@ public class AdministracionCatalogoService {
 
         return response;
     }
-
     public GenericResponse<Boolean> desactivarCatalgos(Long id) {
         log.info("desactivarCatalgos::REQUEST::{}", id);
         GenericResponse<Boolean> response = new GenericResponse<>();
@@ -378,7 +372,6 @@ public class AdministracionCatalogoService {
 
         return response;
     }
-
     public GenericResponse<Integer> mergenegocios(CatalogoRequest request) {
         log.info("mergeNegocios::REQUEST::{}", request);
         GenericResponse<Integer> response = new GenericResponse<>();
@@ -400,6 +393,45 @@ public class AdministracionCatalogoService {
             response.setCode(-1);
             response.setMessage(e.getMessage());
             log.error("mergeNegocios::Exception::{}",e.getMessage());
+        }
+
+        return response;
+    }
+    public GenericResponse<Boolean> mergeFormatoNegocios(CatalogoRequest request) {
+        log.info("mergeFormatoNegocios::REQUEST::{}", request);
+        GenericResponse<Boolean> response = new GenericResponse<>();
+        try{
+
+            FormatoNegocioModel formatoNegocioModel;
+            formatoNegocioModel = formatosNegocioRepository.findByIdFormato(request.getId());
+            if(formatoNegocioModel==null){
+                formatoNegocioModel = new FormatoNegocioModel();
+            }
+
+
+            if (request.getIdNegocio()!=null&&formatoNegocioModel.getIdNegocio()!=request.getIdNegocio()){
+                NegocioModel idnegocio = negocioRepository.findByIdNegocio(request.getIdNegocio());
+                log.info("idnegocio:{}",idnegocio);
+
+                if(idnegocio ==null){
+                    throw new Exception("no existe id Negocio a actualizar , favor de validar");
+                }
+
+                formatoNegocioModel.setIdNegocio(request.getIdNegocio());
+            }
+
+            formatoNegocioModel.setDescFormato(request.getNombre());
+            formatoNegocioModel.setEstatus(1);
+            formatosNegocioRepository.save(formatoNegocioModel);
+
+            response.setCode(0);
+            response.setMessage("OK");
+            response.setResult(true);
+        }catch (Exception e){
+            response.setCode(-1);
+            response.setMessage(e.getMessage());
+            log.error("mergeFormatoNegocios::Exception::{}",e.getMessage());
+            e.printStackTrace();
         }
 
         return response;
