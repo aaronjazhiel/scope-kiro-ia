@@ -378,11 +378,20 @@ public class AdministracionCatalogoService {
         log.info("mergeNegocios::REQUEST::{}", request);
         GenericResponse<Integer> response = new GenericResponse<>();
         try{
-            NegocioModel negocios;
-            negocios = negocioRepository.findByIdNegocio(request.getId());
-            if(negocios==null){
+            NegocioModel negocios=null;
+
+            if (request.getId()!=null){
+                negocios = negocioRepository.findByIdNegocio(request.getId());
+                if(negocios==null){
+                    throw new Exception("no existe el id a actualizar");
+                }
+            }else{
                 negocios = new NegocioModel();
             }
+
+
+
+
             negocios.setDescNegocio(request.getNombre());
             negocios.setEstatus(1);
             negocios=negocioRepository.save(negocios);
@@ -403,8 +412,13 @@ public class AdministracionCatalogoService {
         GenericResponse<Integer> response = new GenericResponse<>();
         try{
             FormatoNegocioModel formatoNegocioModel;
-            formatoNegocioModel = formatosNegocioRepository.findByIdFormato(request.getId());
-            if(formatoNegocioModel==null){
+
+            if (request.getId()!=null){
+                formatoNegocioModel = formatosNegocioRepository.findByIdFormato(request.getId());
+                if(formatoNegocioModel==null){
+                    throw new Exception("no existe el id a actualizar");
+                }
+            }else{
                 formatoNegocioModel = new FormatoNegocioModel();
             }
 
@@ -439,12 +453,16 @@ public class AdministracionCatalogoService {
         log.info("mergePrototipos::REQUEST::{}", request);
         GenericResponse<Integer> response = new GenericResponse<>();
         try{
-
             PrototipoModelo prototipoModelo;
-            prototipoModelo = prototipoRepository.findByIdPrototipo(request.getId());
-            if(prototipoModelo==null){
+            if (request.getId()!=null){
+                prototipoModelo = prototipoRepository.findByIdPrototipo(request.getId());
+                if(prototipoModelo==null){
+                    throw new Exception("no existe el id a actualizar");
+                }
+            }else{
                 prototipoModelo = new PrototipoModelo();
             }
+
             if (request.getIdFormato()!=null&&prototipoModelo.getIdFormato()!=request.getIdFormato()){
                 FormatoNegocioModel idSecundario = formatosNegocioRepository.findByIdFormato(request.getIdFormato());
                 if(idSecundario ==null){
