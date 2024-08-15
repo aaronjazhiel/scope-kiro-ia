@@ -43,6 +43,15 @@ public class AdministracionCatalogosController {
 		return response;
 	}
 
+	@Operation(summary = "Registrar/Actualizar Tipo de prototipos ")
+	@PostMapping("/catalogos/prototipos/merge")
+	public GenericResponse<Integer> mergePrototipos(@Valid @RequestBody CatalogoRequest request) {
+		log.info("mergePrototipos::REQUEST::{}", request);
+		GenericResponse<Integer> response = administracionCatalogoService.mergePrototipos(request);
+		log.info("mergePrototipos::RESPONSE::{}", response);
+		return response;
+	}
+
 	@Operation(summary = "Registrar/Actualizar Tipo de negocios ")
 	@PostMapping("/catalogos/negocios/merge")
 	public GenericResponse<Integer> mergenegocios(@Valid @RequestBody CatalogoRequest request) {
@@ -55,9 +64,9 @@ public class AdministracionCatalogosController {
 
 	@Operation(summary = "Registrar/Actualizar Tipo de negocios ")
 	@PostMapping("/catalogos/formato-negocio/merge")
-	public GenericResponse<Boolean> mergeFormatoNegocios(@Valid @RequestBody CatalogoRequest request) {
+	public GenericResponse<Integer> mergeFormatoNegocios(@Valid @RequestBody CatalogoRequest request) {
 		log.info("mergeFormatoNegocios::REQUEST::{}", request);
-		GenericResponse<Boolean> response = administracionCatalogoService.mergeFormatoNegocios(request);
+		GenericResponse<Integer> response = administracionCatalogoService.mergeFormatoNegocios(request);
 		log.info("mergeFormatoNegocios::RESPONSE::{}", response);
 		return response;
 	}

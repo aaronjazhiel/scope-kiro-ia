@@ -13,5 +13,5 @@ public class CatalogoRequest {
     private Integer id;
     @NotEmpty
     private String nombre;
-    private  Integer idNegocio; //valor ocupado para el  flujo de mergeNecio
+    private  Integer idSecundario; //valor ocupado para el  flujo de mergeNecio
 }

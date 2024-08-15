@@ -397,9 +397,9 @@ public class AdministracionCatalogoService {
 
         return response;
     }
-    public GenericResponse<Boolean> mergeFormatoNegocios(CatalogoRequest request) {
+    public GenericResponse<Integer> mergeFormatoNegocios(CatalogoRequest request) {
         log.info("mergeFormatoNegocios::REQUEST::{}", request);
-        GenericResponse<Boolean> response = new GenericResponse<>();
+        GenericResponse<Integer> response = new GenericResponse<>();
         try{
 
             FormatoNegocioModel formatoNegocioModel;
@@ -409,24 +409,66 @@ public class AdministracionCatalogoService {
             }
 
 
-            if (request.getIdNegocio()!=null&&formatoNegocioModel.getIdNegocio()!=request.getIdNegocio()){
-                NegocioModel idnegocio = negocioRepository.findByIdNegocio(request.getIdNegocio());
+            if (request.getIdSecundario()!=null&&formatoNegocioModel.getIdNegocio()!=request.getIdSecundario()){
+                NegocioModel idnegocio = negocioRepository.findByIdNegocio(request.getIdSecundario());
                 log.info("idnegocio:{}",idnegocio);
 
                 if(idnegocio ==null){
                     throw new Exception("no existe id Negocio a actualizar , favor de validar");
                 }
 
-                formatoNegocioModel.setIdNegocio(request.getIdNegocio());
+                formatoNegocioModel.setIdNegocio(request.getIdSecundario());
             }
 
             formatoNegocioModel.setDescFormato(request.getNombre());
             formatoNegocioModel.setEstatus(1);
-            formatosNegocioRepository.save(formatoNegocioModel);
+            FormatoNegocioModel id = formatosNegocioRepository.save(formatoNegocioModel);
 
             response.setCode(0);
             response.setMessage("OK");
-            response.setResult(true);
+            response.setResult(id.getIdNegocio());
+        }catch (Exception e){
+            response.setCode(-1);
+            response.setMessage(e.getMessage());
+            log.error("mergeFormatoNegocios::Exception::{}",e.getMessage());
+            e.printStackTrace();
+        }
+
+        return response;
+    }
+
+    public GenericResponse<Integer> mergePrototipos(CatalogoRequest request) {
+        log.info("mergePrototipos::REQUEST::{}", request);
+        GenericResponse<Integer> response = new GenericResponse<>();
+        try{
+
+            PrototipoModelo prototipoModelo;
+            prototipoModelo = prototipoRepository.findByIdPrototipo(request.getId());
+            if(prototipoModelo==null){
+                prototipoModelo = new PrototipoModelo();
+            }
+
+
+            if (request.getIdSecundario()!=null&&prototipoModelo.getIdFormato()!=request.getIdSecundario()){
+
+                FormatoNegocioModel idSecundario = formatosNegocioRepository.findByIdFormato(request.getIdSecundario());
+
+                if(idSecundario ==null){
+                    throw new Exception("no existe id Formato a actualizar , favor de validar");
+                }
+
+                prototipoModelo.setIdFormato(request.getIdSecundario());
+            }
+
+            prototipoModelo.setDescPrototipo(request.getNombre());
+            prototipoModelo.setEstatus(1);
+
+            PrototipoModelo id = prototipoRepository.save(prototipoModelo);
+            Integer idPrototipo= Math.toIntExact(id.getIdPrototipo());
+
+            response.setCode(0);
+            response.setMessage("OK");
+            response.setResult(idPrototipo);
         }catch (Exception e){
             response.setCode(-1);
             response.setMessage(e.getMessage());
