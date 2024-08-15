@@ -102,8 +102,8 @@ public class AdministracionCatalogoService {
             Pageable page = utileria.getPage(pageParams);
             Page<PrototipoModelo> responseBd;
 
-            if(pageParams.getNombreNegocio()!=null&&!pageParams.getNombreNegocio().isEmpty()){
-                responseBd = prototipoRepository.findBySecondaryEntityAttribute(pageParams.getNombreNegocio(),page);
+            if(pageParams.getDescFormato()!=null&&!pageParams.getDescFormato().isEmpty()){
+                responseBd = prototipoRepository.findBySecondaryEntityAttribute(pageParams.getDescFormato(),page);
 
             }else{
                 responseBd = prototipoRepository.findAllByEstatus(1,page);
@@ -141,8 +141,8 @@ public class AdministracionCatalogoService {
             pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idNegocio");
             //crear utileria para simplificar codigo
             Pageable page = utileria.getPage(pageParams);
-            if(pageParams.getNombreNegocio()!=null&&!pageParams.getNombreNegocio().isEmpty()){
-                responseBd = negocioRepository.findAllByDescNegocio(pageParams.getNombreNegocio(),page);
+            if(pageParams.getDescNegocio()!=null&&!pageParams.getDescNegocio().isEmpty()){
+                responseBd = negocioRepository.findAllByDescNegocio(pageParams.getDescNegocio(),page);
             }else{
                  responseBd = negocioRepository.findAllByEstatus(1,page);
             }
@@ -166,18 +166,16 @@ public class AdministracionCatalogoService {
             pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idCatalogo");
             Pageable page = utileria.getPage(pageParams);
 
-            if(pageParams.getNombreNegocio()!=null&&!pageParams.getNombreNegocio().isEmpty()&&pageParams.getTipo()!=null){
-                responseBd = catalogosAdministracionRepository.findBySecondaryAll(pageParams.getNombreNegocio(),pageParams.getTipo(), page);
+            if(pageParams.getDescPrototipo()!=null&&!pageParams.getDescPrototipo().isEmpty()&&pageParams.getTipo()!=null){
+                responseBd = catalogosAdministracionRepository.findBySecondaryAll(pageParams.getDescPrototipo(),pageParams.getTipo(), page);
 
-            }else if (pageParams.getNombreNegocio()!=null&&!pageParams.getNombreNegocio().isEmpty()){
-                responseBd = catalogosAdministracionRepository.findBySecondaryEntityAttribute(pageParams.getNombreNegocio(), page);
+            }else if (pageParams.getDescPrototipo()!=null&&!pageParams.getDescPrototipo().isEmpty()){
+                responseBd = catalogosAdministracionRepository.findBySecondaryEntityAttribute(pageParams.getDescPrototipo(), page);
             }else if(pageParams.getTipo()!=null) {
                 responseBd = catalogosAdministracionRepository.findBySecondaryTipo(pageParams.getTipo(), page);
             }else{
                  responseBd = catalogosAdministracionRepository.findAllByEstatus(1, page);
             }
-
-
 
             productosModificados = responseBd.getContent().stream()
                     .map(elt -> {
