@@ -100,8 +100,14 @@ public class AdministracionCatalogoService {
             pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idPrototipo");
             //crear utileria para simplificar codigo
             Pageable page = utileria.getPage(pageParams);
-            Page<PrototipoModelo> responseBd = prototipoRepository.findAllByEstatus(1,page);
-            utileria.getCatFormato();
+            Page<PrototipoModelo> responseBd;
+
+            if(pageParams.getNombreNegocio()!=null&&!pageParams.getNombreNegocio().isEmpty()){
+                responseBd = prototipoRepository.findBySecondaryEntityAttribute(pageParams.getNombreNegocio(),page);
+
+            }else{
+                responseBd = prototipoRepository.findAllByEstatus(1,page);
+            }
 
 
             List<PrototipoResponse> productosModificados = responseBd.getContent().stream()
@@ -109,7 +115,7 @@ public class AdministracionCatalogoService {
                         PrototipoResponse prototipoResponse = new PrototipoResponse();
                         prototipoResponse.setIdPrototipo(elt.getIdPrototipo());
                         prototipoResponse.setIdFormato(elt.getIdFormato());
-                        prototipoResponse.setDescFormato(utileria.recoveryFormatos(String.valueOf(elt.getIdFormato())));
+                        prototipoResponse.setDescFormato(elt.getFormatoNegocioModel().getDescFormato());
                         prototipoResponse.setDescPrototipo(elt.getDescPrototipo());
                         return prototipoResponse;
 
@@ -117,7 +123,6 @@ public class AdministracionCatalogoService {
                     .collect(Collectors.toList());
 
             valor = new PageImpl<>(productosModificados, page, responseBd.getTotalElements());
-
 
 
             response.setCode(0);

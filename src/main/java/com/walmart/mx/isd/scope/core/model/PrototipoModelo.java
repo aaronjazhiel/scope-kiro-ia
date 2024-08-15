@@ -14,10 +14,17 @@ public class PrototipoModelo {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "ID_PROTOTIPO")
 	private long idPrototipo;
-	@Column(name = "ID_FORMATO")
-	private long idFormato;
+
 	@Column(name = "DESC_PROTOTIPO")
 	private String descPrototipo;
+
+	@Column(name = "ID_FORMATO")
+	private long idFormato;
+
+	@OneToOne
+	@JoinColumn(name = "ID_FORMATO", referencedColumnName = "ID_FORMATO ", insertable = false, updatable = false)
+	private FormatoNegocioModel FormatoNegocioModel;
+
 	@Column(name = "ESTATUS")
 	private Integer estatus;
 
