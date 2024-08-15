@@ -4,11 +4,14 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 import org.springframework.lang.Nullable;
 
+import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.OneToOne;
 import javax.persistence.Table;
 import java.util.Date;
 
@@ -25,6 +28,10 @@ public class ScCatalogosAdministracionModel {
 	
 	@Column(name = "ID_PROTOTIPO")
 	private long idPrototipo;
+
+	@OneToOne
+	@JoinColumn(name = "ID_PROTOTIPO", referencedColumnName = "ID_PROTOTIPO ", insertable = false, updatable = false)
+	private PrototipoModelo prototipoModelo;
 	
 	@Column(name = "EQUIPO") 
 	private String equipo;

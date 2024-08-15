@@ -16,4 +16,6 @@ public class PageParams {
     private Integer pageSize;
     private  String sort;
     private  String sortDir;
+    private  String nombreNegocio;
+    private String tipo;
 }

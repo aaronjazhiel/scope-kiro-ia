@@ -149,17 +149,27 @@ public class AdministracionCatalogoService {
         GenericResponse response = new GenericResponse();
 
         try{
+            Page<ScCatalogosAdministracionModel> responseBd= null;
             PageImpl<CatalogResponse> valor=null;
             List<CatalogResponse> productosModificados=null;
             pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idCatalogo");
             Pageable page = utileria.getPage(pageParams);
-            Page<ScCatalogosAdministracionModel> responseBd = catalogosAdministracionRepository.findAllByEstatus(1,page);
-            utileria.getCatPrototipo();
+
+            if(pageParams.getNombreNegocio()!=null&&!pageParams.getNombreNegocio().isEmpty()&&pageParams.getTipo()!=null){
+                responseBd = catalogosAdministracionRepository.findBySecondaryAll(pageParams.getNombreNegocio(),pageParams.getTipo(), page);
+
+            }else if (pageParams.getNombreNegocio()!=null&&!pageParams.getNombreNegocio().isEmpty()){
+                responseBd = catalogosAdministracionRepository.findBySecondaryEntityAttribute(pageParams.getNombreNegocio(), page);
+            }else if(pageParams.getTipo()!=null) {
+                responseBd = catalogosAdministracionRepository.findBySecondaryTipo(pageParams.getTipo(), page);
+            }else{
+                 responseBd = catalogosAdministracionRepository.findAllByEstatus(1, page);
+            }
+
 
 
             productosModificados = responseBd.getContent().stream()
                     .map(elt -> {
-                        log.info("elt:{}",elt.getIdCatalogo());
                         CatalogResponse catalogResponse = new CatalogResponse();
                         catalogResponse.setIdCatalogo(elt.getIdCatalogo());
                         catalogResponse.setIdPrototipo(elt.getIdPrototipo());
@@ -177,7 +187,7 @@ public class AdministracionCatalogoService {
                         catalogResponse.setProveedor(elt.getProveedor());
                         catalogResponse.setIdTipo(elt.getIdTipo());
                         catalogResponse.setEstatus(elt.getEstatus());
-                        catalogResponse.setDescPrototipo((utileria.recoveryPrototipos(String.valueOf(elt.getIdPrototipo()))));
+                        catalogResponse.setDescPrototipo(elt.getPrototipoModelo().getDescPrototipo());
                         return catalogResponse;
 
                     })
@@ -209,10 +219,11 @@ public class AdministracionCatalogoService {
     public GenericResponse<Page<FormatoNegocioResponse>> getFormatoNegociosList(PageParams pageParams) {
         GenericResponse response = new GenericResponse();
         try{
+            Page<FormatoNegocioModel> responseBd;
             PageImpl<FormatoNegocioResponse> valor=null;
             pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"IdFormato");
             Pageable page = utileria.getPage(pageParams);
-            Page<FormatoNegocioModel> responseBd = formatosNegocioRepository.findAllByEstatus(1,page);
+            responseBd = formatosNegocioRepository.findAllByEstatus(1,page);
             utileria.getCatNegocio();
 
             List<FormatoNegocioResponse> productosModificados = responseBd.getContent().stream()
