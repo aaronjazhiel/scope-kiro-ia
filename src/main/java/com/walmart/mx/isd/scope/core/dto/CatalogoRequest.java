@@ -19,7 +19,6 @@ public class CatalogoRequest {
     private Integer idPrototipo;
     private Integer idTipo;
     private String equipo;
-    private String tipo;
     private String ubicacion;
     private String imagenConfiguracion;
     private String opcion;
@@ -28,5 +27,4 @@ public class CatalogoRequest {
     private String proveedor;
     private String descripcion;
     private Integer cantidadDispositivo;
-
 }

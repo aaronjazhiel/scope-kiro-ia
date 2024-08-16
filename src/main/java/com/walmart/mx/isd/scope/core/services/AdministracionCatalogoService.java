@@ -506,12 +506,8 @@ public class AdministracionCatalogoService {
                 if(tipo==null){
                     throw new Exception("no existe el id tipo a proporcionado verifique la informacion");
                 }else{
-                    if(!tipo.getNombre().equals(request.getTipo())){
-                        //cordina el nombre con el id
-                        throw new Exception("el nombre del id no coincide con el idTipo relacionado");
-                    }
                     catalogos.setIdTipo(Long.valueOf(request.getIdTipo()));
-                    catalogos.setTipo(request.getTipo());
+                    catalogos.setTipo(tipo.getNombre());
                 }
 
             }
