@@ -194,6 +194,7 @@ public class AdministracionCatalogoService {
                         catalogResponse.setProveedor(elt.getProveedor());
                         catalogResponse.setIdTipo(elt.getIdTipo());
                         catalogResponse.setEstatus(elt.getEstatus());
+                        catalogResponse.setModeloNumeroParte(elt.getModeloNumeroParte());
                         catalogResponse.setDescPrototipo(elt.getPrototipoModelo().getDescPrototipo());
                         return catalogResponse;
 
