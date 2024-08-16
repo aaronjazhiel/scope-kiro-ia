@@ -25,6 +25,6 @@ public class Tipos implements Serializable {
 	private int id;
 	@Column(name = "NOMBRE")
 	private String nombre;
-	@Column(name = "ESTADO")
-	private Integer estado;
+	@Column(name = "ESTATUS")
+	private Integer estatus;
 }
