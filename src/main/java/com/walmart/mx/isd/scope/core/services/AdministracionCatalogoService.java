@@ -391,7 +391,7 @@ public class AdministracionCatalogoService {
 
 
 
-            negocios.setDescNegocio(request.getNombre());
+            negocios.setDescNegocio(request.getDescNegocio());
             negocios.setEstatus(1);
             negocios=negocioRepository.save(negocios);
 

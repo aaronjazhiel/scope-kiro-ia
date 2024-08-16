@@ -16,6 +16,7 @@ public class CatalogoRequest {
     private Integer idFormato;
     private  Integer idCatalogo;
 
+    private  String descNegocio;
     private Integer idPrototipo;
     private Integer idTipo;
     private String equipo;
