@@ -14,8 +14,9 @@ public class CatalogoRequest {
     private String nombre;
     private  Integer idNegocio; //valor ocupado para el  flujo de mergeNecio
     private Integer idFormato;
+    private  Integer idCatalogo;
 
-    private long idPrototipo;
+    private Integer idPrototipo;
     private Integer idTipo;
     private String equipo;
     private String tipo;

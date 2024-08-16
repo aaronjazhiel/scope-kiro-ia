@@ -66,9 +66,6 @@ public class AdministracionCatalogoService {
         }
         return response;
     }
-
-    //funcion para pa
-
     public GenericResponse<Integer> mergeTipoEquipos(CatalogoRequest request) {
         log.info("mergeTipoEquipos::REQUEST::{}", request);
         GenericResponse<Integer> response = new GenericResponse<>();
@@ -94,7 +91,6 @@ public class AdministracionCatalogoService {
 
         return response;
     }
-
     public GenericResponse<Page<PrototipoResponse>> getPrototipoList(PageParams pageParams) {
         GenericResponse response = new GenericResponse();
         try{
@@ -415,8 +411,9 @@ public class AdministracionCatalogoService {
         try{
             FormatoNegocioModel formatoNegocioModel;
 
-            if (request.getId()!=null){
-                formatoNegocioModel = formatosNegocioRepository.findByIdFormato(request.getId());
+
+            if (request.getIdFormato()!=null){
+                formatoNegocioModel = formatosNegocioRepository.findByIdFormato(request.getIdFormato());
                 if(formatoNegocioModel==null){
                     throw new Exception("no existe el id a actualizar");
                 }
@@ -426,7 +423,6 @@ public class AdministracionCatalogoService {
 
             if (request.getIdNegocio()!=null&&formatoNegocioModel.getIdNegocio()!=request.getIdNegocio()){
                 NegocioModel idnegocio = negocioRepository.findByIdNegocio(request.getIdNegocio());
-                log.info("idnegocio:{}",idnegocio);
 
                 if(idnegocio ==null){
                     throw new Exception("no existe id Negocio a actualizar , favor de validar");
@@ -450,14 +446,13 @@ public class AdministracionCatalogoService {
         }
         return response;
     }
-
     public GenericResponse<Integer> mergePrototipos(CatalogoRequest request) {
         log.info("mergePrototipos::REQUEST::{}", request);
         GenericResponse<Integer> response = new GenericResponse<>();
         try{
             PrototipoModelo prototipoModelo;
-            if (request.getId()!=null){
-                prototipoModelo = prototipoRepository.findByIdPrototipo(request.getId());
+            if (request.getIdPrototipo()!=null){
+                prototipoModelo = prototipoRepository.findByIdPrototipo(request.getIdPrototipo());
                 if(prototipoModelo==null){
                     throw new Exception("no existe el id a actualizar");
                 }
@@ -472,8 +467,10 @@ public class AdministracionCatalogoService {
                 }
                 prototipoModelo.setIdFormato(request.getIdFormato());
             }
+
             prototipoModelo.setDescPrototipo(request.getNombre());
             prototipoModelo.setEstatus(1);
+            log.info("pro:{}",prototipoModelo);
             PrototipoModelo id = prototipoRepository.save(prototipoModelo);
             Integer idPrototipo= Math.toIntExact(id.getIdPrototipo());
 
@@ -489,14 +486,13 @@ public class AdministracionCatalogoService {
 
         return response;
     }
-
     public GenericResponse<Integer> mergeCatalogos(CatalogoRequest request) {
         log.info("mergeCatalogos::REQUEST::{}", request);
         GenericResponse<Integer> response = new GenericResponse<>();
         try{
             ScCatalogosAdministracionModel catalogos=null;
-            if (request.getId()!=null){
-                catalogos = catalogosAdministracionRepository.findByIdCatalogo(Long.valueOf(request.getId()));
+            if (request.getIdCatalogo()!=null){
+                catalogos = catalogosAdministracionRepository.findByIdCatalogo(Long.valueOf(request.getIdCatalogo()));
                 if(catalogos==null){
                     throw new Exception("no existe el id a actualizar");
                 }

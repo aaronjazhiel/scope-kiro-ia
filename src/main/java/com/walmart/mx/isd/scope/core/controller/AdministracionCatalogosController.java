@@ -148,33 +148,33 @@ public class AdministracionCatalogosController {
 	}
 
 	@DeleteMapping("/catalogos/delete/prototipo")
-	public GenericResponse<Boolean> desactivarPrototipos(@RequestParam Long id) {
-		log.info("desactivarPrototipos::REQUEST",id);
-		GenericResponse<Boolean> response = administracionCatalogoService.desactivarPrototipos(id);
+	public GenericResponse<Boolean> desactivarPrototipos(@RequestParam Long idPrototipo) {
+		log.info("desactivarPrototipos::REQUEST",idPrototipo);
+		GenericResponse<Boolean> response = administracionCatalogoService.desactivarPrototipos(idPrototipo);
 		log.info("desactivarPrototipos::Response",response);
 		return  response;
 	}
 
 	@DeleteMapping("/catalogos/delete/negocio")
-	public GenericResponse<Boolean> desactivarNegocios(@RequestParam Long id) {
-		log.info("desactivarNegocios::REQUEST",id);
-		GenericResponse<Boolean> response = administracionCatalogoService.desactivarNegocios(id);
+	public GenericResponse<Boolean> desactivarNegocios(@RequestParam Long idNegocio) {
+		log.info("desactivarNegocios::REQUEST",idNegocio);
+		GenericResponse<Boolean> response = administracionCatalogoService.desactivarNegocios(idNegocio);
 		log.info("desactivarNegocios::Response",response);
 		return  response;
 	}
 
 	@DeleteMapping("/catalogos/delete/formato-negocio")
-	public GenericResponse<Boolean> desactivarformatoNegocio(@RequestParam Long id) {
-		log.info("desactivarformatoNegocio::REQUEST",id);
-		GenericResponse<Boolean> response = administracionCatalogoService.desactivarformatoNegocio(id);
+	public GenericResponse<Boolean> desactivarformatoNegocio(@RequestParam Long idFormato) {
+		log.info("desactivarformatoNegocio::REQUEST",idFormato);
+		GenericResponse<Boolean> response = administracionCatalogoService.desactivarformatoNegocio(idFormato);
 		log.info("desactivarformatoNegocio::Response",response);
 		return  response;
 	}
 
 	@DeleteMapping("/catalogos/delete/catalgo")
-	public GenericResponse<Boolean> desactivarCatalgos(@RequestParam Long id) {
-		log.info("desactivarCatalgos::REQUEST",id);
-		GenericResponse<Boolean> response = administracionCatalogoService.desactivarCatalgos(id);
+	public GenericResponse<Boolean> desactivarCatalgos(@RequestParam Long idCatalogo) {
+		log.info("desactivarCatalgos::REQUEST",idCatalogo);
+		GenericResponse<Boolean> response = administracionCatalogoService.desactivarCatalgos(idCatalogo);
 		log.info("desactivarCatalgos::Response",response);
 		return  response;
 	}
