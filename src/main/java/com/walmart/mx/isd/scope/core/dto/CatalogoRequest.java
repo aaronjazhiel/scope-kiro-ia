@@ -27,4 +27,5 @@ public class CatalogoRequest {
     private String proveedor;
     private String descripcion;
     private Integer cantidadDispositivo;
+    private String descPrototipo;
 }

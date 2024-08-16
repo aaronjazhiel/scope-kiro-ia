@@ -468,8 +468,7 @@ public class AdministracionCatalogoService {
                 }
                 prototipoModelo.setIdFormato(request.getIdFormato());
             }
-
-            prototipoModelo.setDescPrototipo(request.getNombre());
+            prototipoModelo.setDescPrototipo(request.getDescPrototipo());
             prototipoModelo.setEstatus(1);
             log.info("pro:{}",prototipoModelo);
             PrototipoModelo id = prototipoRepository.save(prototipoModelo);
