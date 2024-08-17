@@ -1,22 +1,29 @@
 package com.walmart.mx.isd.scope.core.utils;
 
-import com.walmart.mx.isd.scope.core.dto.UserInfoRequest;
-import com.walmart.mx.isd.scope.core.model.GrupoModel;
-import com.walmart.mx.isd.scope.core.repositories.GrupoRepository;
 import com.walmart.mx.isd.scope.core.dto.CatalogType;
+import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.model.EstatusModel;
+import com.walmart.mx.isd.scope.core.model.FormatoNegocioModel;
+import com.walmart.mx.isd.scope.core.model.GrupoModel;
+import com.walmart.mx.isd.scope.core.model.NegocioModel;
+import com.walmart.mx.isd.scope.core.model.PrototipoModelo;
 import com.walmart.mx.isd.scope.core.repositories.EstatusRepository;
+import com.walmart.mx.isd.scope.core.repositories.FormatosNegocioRepository;
+import com.walmart.mx.isd.scope.core.repositories.GrupoRepository;
+import com.walmart.mx.isd.scope.core.repositories.NegocioRepository;
+import com.walmart.mx.isd.scope.core.repositories.PrototipoRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -26,6 +33,12 @@ public class Utileria {
 
     @Autowired
     EstatusRepository estatusRepository;
+    @Autowired
+    PrototipoRepository prototipoRepository;
+    @Autowired
+    NegocioRepository negocioRepository;
+    @Autowired
+    FormatosNegocioRepository formatosNegocioRepository;
 
     private Map<CatalogType, Map<String, String>> mapCatalog = new HashMap<>();
 
@@ -39,12 +52,73 @@ public class Utileria {
     public void getEstadoLayous(){
         List<EstatusModel> responseCatMessage = estatusRepository.findAll();
         if (responseCatMessage != null && !responseCatMessage.isEmpty()){
-
             mapCatalog.put(CatalogType.LAYOUTS, responseCatMessage.stream().collect(Collectors.toMap(x -> x.getIdEstatus().toString(), x -> x.getDescEstatus())));
         }else{
             log.warn("CATALOGO VACIO: [{}]", CatalogType.LAYOUTS);
         }
 
+
+    }
+
+    public void getCatPrototipo(){
+        List<PrototipoModelo> response = prototipoRepository.findAll();
+        if (response != null && !response.isEmpty()){
+            mapCatalog.put(CatalogType.PROTOTIPOS, response.stream().collect(Collectors.toMap(x -> Long.toString(x.getIdPrototipo()) ,x -> x.getDescPrototipo())));
+        }else{
+            log.warn("CATALOGO VACIO: [{}]", CatalogType.PROTOTIPOS);
+        }
+    }
+
+    public void getCatFormato(){
+        List<FormatoNegocioModel> response = formatosNegocioRepository.findAll();
+        if (response != null && !response.isEmpty()){
+            mapCatalog.put(CatalogType.FORMATOS, response.stream().collect(Collectors.toMap(x -> Long.toString(x.getIdFormato()) ,x -> x.getDescFormato())));
+        }else{
+            log.warn("CATALOGO VACIO: [{}]", CatalogType.FORMATOS);
+        }
+    }
+
+    public void getCatNegocio(){
+        List<NegocioModel> response = negocioRepository.findAll();
+        if (response != null && !response.isEmpty()){
+            mapCatalog.put(CatalogType.NEGOCIOS, response.stream().collect(Collectors.toMap(x -> Long.toString(x.getIdNegocio()) ,x -> x.getDescNegocio())));
+        }else{
+            log.warn("CATALOGO VACIO: [{}]", CatalogType.NEGOCIOS);
+        }
+
+
+
+    }
+
+    public String recoveryFormatos(String clave)  {
+        String valor =null;
+        try {
+            valor =this.recoveryCatalogs(CatalogType.FORMATOS, clave);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return valor;
+    }
+
+
+    public String recoveryNegocios(String clave)  {
+        String valor =null;
+        try {
+            valor =this.recoveryCatalogs(CatalogType.NEGOCIOS, clave);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return valor;
+    }
+
+    public String recoveryPrototipos(String clave)  {
+        String valor =null;
+        try {
+            valor =this.recoveryCatalogs(CatalogType.PROTOTIPOS, clave);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return valor;
     }
 
     public String recoveryCatalogs(String clave)  {
@@ -140,5 +214,19 @@ public class Utileria {
                 .min(Comparator.comparingInt(GrupoModel::getPrioridad))
                 .orElse(null);  // Devuelve null si no hay coincidencias
     }
+    public Pageable getPage(PageParams pageParams){
+        Integer pageNumber = (pageParams.getPageNumber()!=null)?pageParams.getPageNumber():0;
+        Integer pageSize = (pageParams.getPageSize()!=null)?pageParams.getPageSize():20;
+        String direccion= (pageParams.getSortDir()!=null)?pageParams.getSortDir():"DESC";
+
+
+        Sort sort = Sort.by(Sort.Direction.fromString(direccion), pageParams.getSort());
+
+        pageParams.setPageNumber(pageNumber);
+        pageParams.setPageSize(pageSize);
+        Pageable page = PageRequest.of(pageNumber, pageSize, sort);
+        return  page;
+    }
+
 
 }
