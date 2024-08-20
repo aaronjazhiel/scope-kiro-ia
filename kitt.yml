@@ -75,7 +75,7 @@ deploy:
                         -Dspring.config.location=classpath:/application.properties,classpath:/application.yml"
           scaling:
             min: 1
-            max: 1
+            max: 2
             enable: "true"
           secrets:
             akeyless: true
