@@ -18,7 +18,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtDecoderFactory;
 import org.springframework.security.oauth2.jwt.JwtException;
-import org.springframework.session.jdbc.config.annotation.web.http.EnableJdbcHttpSession;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -37,7 +37,6 @@ import java.util.Map;
 @Configuration
 @Slf4j
 @EnableWebSecurity
-@EnableJdbcHttpSession
 public class SecurityConfig  extends  WebSecurityConfigurerAdapter{
 
 	@Value("${cross.origin.portal}")
@@ -55,6 +54,11 @@ public class SecurityConfig  extends  WebSecurityConfigurerAdapter{
 	@Value("${spring.security.oauth2.resourceserver.opaquetoken.client-secret}")
 	private String clientSecret;
 
+	private final CustomLogoutHandler customLogoutHandler;
+
+	public SecurityConfig(CustomLogoutHandler customLogoutHandler) {
+		this.customLogoutHandler = customLogoutHandler;
+	}
 
 	@Override
 	protected void configure(HttpSecurity http) throws Exception {
@@ -64,17 +68,23 @@ public class SecurityConfig  extends  WebSecurityConfigurerAdapter{
 				.configurationSource(corsFilter())
 				.and()
 				.authorizeRequests()
-				.antMatchers("/", "/login", "/health/**")
+				.antMatchers("/", "/login", "/salir", "/health/**")
 				.permitAll()
 				.anyRequest()
 				.authenticated().and()
 				.oauth2Login(oauth2Login -> oauth2Login
 						.defaultSuccessUrl("/oauth-login", true)
 				)
+				.logout(x -> x.logoutRequestMatcher(new AntPathRequestMatcher("/salir"))
+						.addLogoutHandler(customLogoutHandler)
+						.invalidateHttpSession(true)
+						.clearAuthentication(true)
+						.deleteCookies("JSESSIONID").permitAll())
 				.oauth2ResourceServer(oauth2 -> oauth2
 						.opaqueToken(opaqueToken -> opaqueToken
 								.introspectionUri(introspectionUri)
-								.introspectionClientCredentials(clientId,clientSecret)));
+								.introspectionClientCredentials(clientId,clientSecret)))
+				;
 	}
 
 	@Bean
