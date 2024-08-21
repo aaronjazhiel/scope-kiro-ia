@@ -249,7 +249,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 					solicitud.setEstadoAprobacion(ScopeUtils.convertListToString(estadoAprobacionList));
 					solicitud.setRechazo(ScopeUtils.convertListToString(estadoRechazoList));
 
-					this.guardarComentarios(solicitud, comentarios);
+					this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus());
 				}else{
 					throw new BusinessException("El tipoSolicitud es inválido: " + solicitud.getTipoSolicitud());
 				}
@@ -291,7 +291,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 				solicitud.setEstadoAprobacion(ScopeUtils.convertListToString(estadoAprobacionList));
 				solicitud.setRechazo(ScopeUtils.convertListToString(estadoRechazoList));
 
-				this.guardarComentarios(solicitud, comentarios);
+				this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus());
 
 				// Valida si el campo estadoAprobacion ya tiene los mismos elementos que flujoAprobacion
 //				List<Integer> flujoAprobacionList = ScopeUtils.convertStringToList(solicitud.getFlujoAprobacion());
@@ -323,10 +323,10 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 		return response;
 	}
 
-	private void guardarComentarios(LayoutsModel solicitud, String comentarios){
+	private void guardarComentarios(LayoutsModel solicitud, String comentarios,String descEstatusFase){
 		ScHistorialComentario scHistorialComentario = new ScHistorialComentario();
 		scHistorialComentario.setIdLayout(solicitud);
-		scHistorialComentario.setComentario(solicitud.getIdEstatus().getDescEstatus() + " - " + comentarios);
+		scHistorialComentario.setComentario(descEstatusFase + " - " + comentarios);
 		scHistorialComentario.setFechaComentario(ScopeUtils.obtenerFechaActualMx());
 		scHistorialComentario.setUsuario(this.getUserId()); // TODO: Validar si es necesario guardar el nombre en lugar del email
 		historialComentarioRepository.save(scHistorialComentario);

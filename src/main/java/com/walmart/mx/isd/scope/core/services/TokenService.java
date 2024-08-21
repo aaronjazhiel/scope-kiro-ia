@@ -96,8 +96,15 @@ public class TokenService {
 
     }
 
-//    public void revokeToken(String refreshToken) {
-//
+    public void revokeToken() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        OAuth2AuthenticationToken oauthToken = (OAuth2AuthenticationToken) authentication;
+
+        authorizedClientService.removeAuthorizedClient(
+                oauthToken.getAuthorizedClientRegistrationId(),
+                oauthToken.getName()
+        );
+
 //        HttpHeaders headers = new HttpHeaders();
 //        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
 //        headers.setBasicAuth(clientId, clientSecret);
@@ -115,7 +122,7 @@ public class TokenService {
 //        } else {
 //            System.err.println("Failed to revoke token: " + response.getStatusCode());
 //        }
-//
-//    }
+
+    }
 
 }
