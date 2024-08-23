@@ -12,6 +12,7 @@ import com.walmart.mx.isd.scope.core.repositories.FormatosNegocioRepository;
 import com.walmart.mx.isd.scope.core.repositories.GrupoRepository;
 import com.walmart.mx.isd.scope.core.repositories.NegocioRepository;
 import com.walmart.mx.isd.scope.core.repositories.PrototipoRepository;
+import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
@@ -20,6 +21,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -227,6 +229,28 @@ public class Utileria {
         Pageable page = PageRequest.of(pageNumber, pageSize, sort);
         return  page;
     }
+
+    @SneakyThrows
+    public boolean isValidFile(String fileName)  {
+        boolean response = false;
+
+        List<String> validExtensions = Arrays.asList(".pdf", ".cad", ".dxf", ".dwg");
+        if(fileName!=null&&!fileName.isEmpty()){
+            response = validExtensions.stream()
+                    .anyMatch(fileName.toLowerCase()::endsWith);
+            if (!response) {
+                log.error(" Extension del documento no valida:{}",fileName);
+                throw new Exception("Extension del documento no valida " );
+            }
+        }else{
+            log.error(" Extension del documento no valida");
+            throw new Exception("nombre del documento no valido " );
+        }
+
+
+        return response;
+    }
+
 
 
 }

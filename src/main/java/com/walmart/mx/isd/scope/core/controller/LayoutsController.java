@@ -12,6 +12,7 @@ import com.walmart.mx.isd.scope.core.services.EstatusService;
 import com.walmart.mx.isd.scope.core.services.LayoutInterfaceService;
 import com.walmart.mx.isd.scope.core.utils.Constantes;
 import com.walmart.mx.isd.scope.core.utils.ScopeUtils;
+import com.walmart.mx.isd.scope.core.utils.Utileria;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
 import org.springdoc.api.annotations.ParameterObject;
@@ -48,6 +49,10 @@ public class LayoutsController {
 	// Autowired que inyecta las dependecias de la clase estatusService
 	@Autowired
 	EstatusService estatusService;
+
+	@Autowired
+	Utileria utileria;
+
 
 	@GetMapping(path = "/solicitudes", produces = MediaType.APPLICATION_JSON_VALUE)
 	public GenericResponse<Page<SolicitudProjection>> getSolicitudes(@RequestParam("grupo") String grupo,
@@ -106,71 +111,11 @@ public class LayoutsController {
 	}
 	// Peticion para guardar layouts con su informacion correspondiente
 	@PostMapping(value = "/guardar/prototipos/descripcion", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE},  produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<HttpStatus> upload(RequestLayout request) {
-		log.info("MS para guardar layouts correspondientes: "+request);
-
-		if (request.getIdLayouts() == null) {
-			LayoutsModel laymodel = new LayoutsModel();
-			laymodel.setIdPrototipo(Integer.valueOf( request.getPrototipo()));
-			log.info(request.getPrototipo());
-			try {// Peticion para guardar el nombre de los archivos pdf y cad dentro de la base de datos
-				request.getDescripcion().forEach(prototipo -> {
-					log.info(prototipo.getOriginalFilename());
-					if(prototipo.getOriginalFilename().contains(".cad") ||
-							prototipo.getOriginalFilename().contains(".dxf") ||
-							prototipo.getOriginalFilename().contains(".dwg")) {
-						laymodel.setLayoutCad(prototipo.getOriginalFilename());
-						layoutInterfaceService.blobPrototipos(prototipo);
-					}
-					if (prototipo.getOriginalFilename().contains(".pdf") ) {
-						laymodel.setLayoutPdf(prototipo.getOriginalFilename());
-						layoutInterfaceService.blobPrototipos(prototipo);
-					}
-// peticion que guarda el Estatus, Fecha, y el comentario de layout guardado correctamente
-				});
-				laymodel.setIdEstatus(estatusService.findByIdEstatus(0).get());
-				Date fechaHoraActual = ScopeUtils.obtenerFechaActualMx();
-				laymodel.setFechaCarga(fechaHoraActual);
-				laymodel.setUltimaModificacion(fechaHoraActual);
-				laymodel.setFlujoAprobacion("3,4,5,6");
-				laymodel.setTipoSolicitud("LAYOUT");
-				layoutInterfaceService.guardarLayouts(laymodel);
-				log.info("Se guardo correctamente el layout.");
-			} catch (NullPointerException e) {
-				return ResponseEntity.badRequest().body(HttpStatus.BAD_REQUEST);
-			}
-
-		} else {
-			LayoutsModel laymodel = layoutInterfaceService.getLayout(Integer.valueOf(request.getIdLayouts().toString()));
-			laymodel.setIdPrototipo(Integer.valueOf(request.getPrototipo()));
-			try {
-				request.getDescripcion().forEach(prototipo -> {
-					log.info(prototipo.getOriginalFilename());
-					if (prototipo.getOriginalFilename().contains(".cad") ||
-							prototipo.getOriginalFilename().contains(".dxf") ||
-							prototipo.getOriginalFilename().contains(".dwg")) {
-						laymodel.setLayoutCad(prototipo.getOriginalFilename());
-						layoutInterfaceService.blobPrototipos(prototipo);
-					}
-					if (prototipo.getOriginalFilename().contains(".pdf")) {
-						laymodel.setLayoutPdf(prototipo.getOriginalFilename());
-						layoutInterfaceService.blobPrototipos(prototipo);
-					}
-
-				});
-				laymodel.setIdEstatus(estatusService.findByIdEstatus(0).get());
-				laymodel.setUltimaModificacion(ScopeUtils.obtenerFechaActualMx());
-				laymodel.setTipoSolicitud(laymodel.getTipoSolicitud());
-				layoutInterfaceService.guardarLayouts(laymodel);
-				log.info("Se guardo correctamente el layout.");
-			} catch (NullPointerException e) {
-				return ResponseEntity.badRequest().body(HttpStatus.BAD_REQUEST);
-			}
-		}
-
-		return ResponseEntity.ok().body(HttpStatus.CREATED);
-
-
+	public GenericResponse<Boolean> upload(RequestLayout request) {
+		log.info("Request::upload{}: ",request);
+		GenericResponse<Boolean> responseService = layoutInterfaceService.guardarArchvos(request);
+		log.info("Response::upload{}: ",responseService);
+		return responseService;
 	}
 	// Peticion para descargar los arvhivos selecionados
 	@GetMapping("/descargarArchivo/{nombre}")

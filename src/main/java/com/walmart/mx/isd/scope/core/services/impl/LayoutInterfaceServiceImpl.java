@@ -13,6 +13,7 @@ import com.microsoft.azure.storage.blob.ListBlobItem;
 import com.walmart.mx.isd.scope.core.dto.AprobarFaseRequest;
 import com.walmart.mx.isd.scope.core.dto.LayoutsRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
+import com.walmart.mx.isd.scope.core.dto.RequestLayout;
 import com.walmart.mx.isd.scope.core.dto.TipoAprobacion;
 import com.walmart.mx.isd.scope.core.dto.UserInfoRequest;
 import com.walmart.mx.isd.scope.core.exception.BusinessException;
@@ -30,6 +31,7 @@ import com.walmart.mx.isd.scope.core.repositories.OrdersLayoutsCatalogsRepositor
 import com.walmart.mx.isd.scope.core.repositories.SolicitudesRepository;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
 import com.walmart.mx.isd.scope.core.response.LayoutsResponse;
+import com.walmart.mx.isd.scope.core.services.EstatusService;
 import com.walmart.mx.isd.scope.core.services.LayoutInterfaceService;
 import com.walmart.mx.isd.scope.core.utils.ExternalService;
 import com.walmart.mx.isd.scope.core.utils.ScopeUtils;
@@ -55,6 +57,7 @@ import java.net.URISyntaxException;
 import java.security.InvalidKeyException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
@@ -81,6 +84,9 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 
 	@Autowired
 	LayoutCustomRepository layoutCustomRepository;
+
+	@Autowired
+	EstatusService estatusService;
 
 	private final SolicitudesRepository solicitudesRepository;
 	private final FormatosNegocioRepository formatosNegocioRepository;
@@ -328,7 +334,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 		scHistorialComentario.setIdLayout(solicitud);
 		scHistorialComentario.setComentario(descEstatusFase + " - " + comentarios);
 		scHistorialComentario.setFechaComentario(ScopeUtils.obtenerFechaActualMx());
-		scHistorialComentario.setUsuario(this.getUserId()); // TODO: Validar si es necesario guardar el nombre en lugar del email
+		scHistorialComentario.setUsuario(this.getUserId());
 		historialComentarioRepository.save(scHistorialComentario);
 	}
 
@@ -486,5 +492,53 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 		return null;
 	}
 
+	@Override
+	public GenericResponse<Boolean> guardarArchvos(RequestLayout request) {
+		GenericResponse<Boolean> responseService = null;
+		try{
+			//validacion de nombre de archivo
+			request.getDescripcion().forEach(elt->
+					utileria.isValidFile(elt.getOriginalFilename())
+			);
 
+			UserInfoRequest userInfo = externalService.getUserInfo();
+			LayoutsModel laymodel = null;
+
+			if(request.getIdLayouts()==null){
+				laymodel = new LayoutsModel();
+				laymodel.setTipoSolicitud("LAYOUT");
+				laymodel.setFlujoAprobacion("3,4,5,6");
+			}else{
+				laymodel=jpaLayoutRepository.findByIdLayout(request.getIdLayouts());
+				laymodel.setTipoSolicitud(laymodel.getTipoSolicitud());
+				laymodel.setIdPrototipo(Integer.valueOf( request.getPrototipo()));
+
+				for (MultipartFile prototipo : request.getDescripcion()) {
+					if (prototipo.getOriginalFilename().contains(".pdf")) {
+						laymodel.setLayoutPdf(prototipo.getOriginalFilename());
+						this.blobPrototipos(prototipo);
+					} else {
+						laymodel.setLayoutCad(prototipo.getOriginalFilename());
+						this.blobPrototipos(prototipo);
+					}
+					laymodel.setIdEstatus(estatusService.findByIdEstatus(0).get());
+					Date fechaHoraActual = ScopeUtils.obtenerFechaActualMx();
+					laymodel.setFechaCarga(fechaHoraActual);
+					laymodel.setUltimaModificacion(fechaHoraActual);
+					laymodel.setUsrPropietario(userInfo.getNombreUsuario());
+					this.guardarLayouts(laymodel);
+					log.info("Se guardo correctamente el layout.");
+				}
+				responseService.setCode(0);
+				responseService.setMessage("OK");
+				responseService.setResult(true);
+			}
+
+		} catch (Exception e){
+			responseService.setCode(-1);
+			responseService.setMessage(e.getMessage());
+			log.error(e.getMessage());
+		}
+		return responseService;
+	}
 }
