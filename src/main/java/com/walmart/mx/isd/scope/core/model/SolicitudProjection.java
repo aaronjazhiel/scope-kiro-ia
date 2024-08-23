@@ -17,6 +17,6 @@ public interface SolicitudProjection {
 	Integer getIdFormato();
 	String getDescFormato();
 	String getTotalEquipos();
-	String getUserPropietario();
+	String getPropietario();
 
 }

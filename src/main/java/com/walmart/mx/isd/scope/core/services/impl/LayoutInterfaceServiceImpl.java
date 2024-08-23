@@ -494,7 +494,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 
 	@Override
 	public GenericResponse<Boolean> guardarArchvos(RequestLayout request) {
-		GenericResponse<Boolean> responseService = null;
+		GenericResponse<Boolean> responseService =new GenericResponse<>();
 		try{
 			//validacion de nombre de archivo
 			request.getDescripcion().forEach(elt->
@@ -502,37 +502,40 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 			);
 
 			UserInfoRequest userInfo = externalService.getUserInfo();
+			log.info("userInfo:{}",userInfo);
 			LayoutsModel laymodel = null;
 
 			if(request.getIdLayouts()==null){
 				laymodel = new LayoutsModel();
 				laymodel.setTipoSolicitud("LAYOUT");
 				laymodel.setFlujoAprobacion("3,4,5,6");
-			}else{
-				laymodel=jpaLayoutRepository.findByIdLayout(request.getIdLayouts());
+				laymodel.setIdPrototipo(Integer.valueOf(request.getPrototipo()));
+			}else {
+				laymodel = jpaLayoutRepository.findByIdLayout(request.getIdLayouts());
 				laymodel.setTipoSolicitud(laymodel.getTipoSolicitud());
-				laymodel.setIdPrototipo(Integer.valueOf( request.getPrototipo()));
 
-				for (MultipartFile prototipo : request.getDescripcion()) {
-					if (prototipo.getOriginalFilename().contains(".pdf")) {
-						laymodel.setLayoutPdf(prototipo.getOriginalFilename());
-						this.blobPrototipos(prototipo);
-					} else {
-						laymodel.setLayoutCad(prototipo.getOriginalFilename());
-						this.blobPrototipos(prototipo);
-					}
-					laymodel.setIdEstatus(estatusService.findByIdEstatus(0).get());
-					Date fechaHoraActual = ScopeUtils.obtenerFechaActualMx();
-					laymodel.setFechaCarga(fechaHoraActual);
-					laymodel.setUltimaModificacion(fechaHoraActual);
-					laymodel.setUsrPropietario(userInfo.getNombreUsuario());
-					this.guardarLayouts(laymodel);
-					log.info("Se guardo correctamente el layout.");
-				}
-				responseService.setCode(0);
-				responseService.setMessage("OK");
-				responseService.setResult(true);
 			}
+
+			for (MultipartFile prototipo : request.getDescripcion()) {
+				if (prototipo.getOriginalFilename().contains(".pdf")) {
+					laymodel.setLayoutPdf(prototipo.getOriginalFilename());
+					this.blobPrototipos(prototipo);
+				} else {
+					laymodel.setLayoutCad(prototipo.getOriginalFilename());
+					this.blobPrototipos(prototipo);
+				}
+				laymodel.setIdEstatus(estatusService.findByIdEstatus(0).get());
+				Date fechaHoraActual = ScopeUtils.obtenerFechaActualMx();
+				laymodel.setFechaCarga(fechaHoraActual);
+				laymodel.setUltimaModificacion(fechaHoraActual);
+				laymodel.setUsrPropietario(userInfo.getCuenta());
+				this.guardarLayouts(laymodel);
+				log.info("Se guardo correctamente el layout.");
+			}
+			responseService.setCode(0);
+			responseService.setMessage("OK");
+			responseService.setResult(true);
+
 
 		} catch (Exception e){
 			responseService.setCode(-1);
