@@ -69,7 +69,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 
 	@Override
 	public GenericResponse<Boolean> saveOrderCatalogs(OrdersLayoutsDTO ordersLayoutsDTO) {
-		GenericResponse<Boolean> responseService = null;
+		GenericResponse<Boolean> responseService = new GenericResponse<>();
 		OrdersLayoutsCatalogsModel ordersLayouts;
 		try{
 		if (ordersLayoutsDTO.getOrders() != null) {
@@ -89,7 +89,6 @@ public class CatalogosServiceImpl implements CatalogosService{
 					ordersLayouts.setCantidadDispositivos(elt.getCantidadDispositivos());
 					ordersLayouts.setEstatus(0);
 					ordersLayoutsCatalogsRepository.save(ordersLayouts);
-
 			}
 			responseService.setCode(0);
 			responseService.setMessage("OK");
@@ -102,6 +101,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 			responseService.setResult(false);
 		}
 		}catch (Exception e){
+			log.error(e.getMessage());
 			responseService.setCode(-1);
 			responseService.setMessage(e.getMessage());
 		}
