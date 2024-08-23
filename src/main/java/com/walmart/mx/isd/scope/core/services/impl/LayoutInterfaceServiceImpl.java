@@ -493,24 +493,23 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 	}
 
 	@Override
-	public GenericResponse<Boolean> guardarArchvos(RequestLayout request) {
+	public GenericResponse<Boolean> guardarArchvos(RequestLayout request,String uuid) {
 		GenericResponse<Boolean> responseService =new GenericResponse<>();
-		try{
+		try {
 			//validacion de nombre de archivo
-			request.getDescripcion().forEach(elt->
+			request.getDescripcion().forEach(elt ->
 					utileria.isValidFile(elt.getOriginalFilename())
 			);
 
 			UserInfoRequest userInfo = externalService.getUserInfo();
-			log.info("userInfo:{}",userInfo);
 			LayoutsModel laymodel = null;
 
-			if(request.getIdLayouts()==null){
+			if (request.getIdLayouts() == null) {
 				laymodel = new LayoutsModel();
 				laymodel.setTipoSolicitud("LAYOUT");
 				laymodel.setFlujoAprobacion("3,4,5,6");
 				laymodel.setIdPrototipo(Integer.valueOf(request.getPrototipo()));
-			}else {
+			} else {
 				laymodel = jpaLayoutRepository.findByIdLayout(request.getIdLayouts());
 				laymodel.setTipoSolicitud(laymodel.getTipoSolicitud());
 
@@ -535,12 +534,10 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 			responseService.setCode(0);
 			responseService.setMessage("OK");
 			responseService.setResult(true);
-
-
 		} catch (Exception e){
 			responseService.setCode(-1);
-			responseService.setMessage(e.getMessage());
-			log.error(e.getMessage());
+			responseService.setMessage(uuid+e.getMessage());
+			log.error("guardarArchvos::id:{},{}",uuid,e.getMessage());
 		}
 		return responseService;
 	}

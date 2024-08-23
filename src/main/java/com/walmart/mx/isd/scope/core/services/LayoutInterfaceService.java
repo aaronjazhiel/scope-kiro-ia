@@ -32,5 +32,5 @@ public interface LayoutInterfaceService {
 	public List<LayoutsModel> getSolicitudesCompras();
 	public List<LayoutsModel> getSolicitudesAprobadoresCatalogos();
 
-	public GenericResponse<Boolean> guardarArchvos(RequestLayout request);
+	public GenericResponse<Boolean> guardarArchvos(RequestLayout request,String uuid);
 }

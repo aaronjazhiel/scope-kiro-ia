@@ -112,9 +112,10 @@ public class LayoutsController {
 	// Peticion para guardar layouts con su informacion correspondiente
 	@PostMapping(value = "/guardar/prototipos/descripcion", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE},  produces = MediaType.APPLICATION_JSON_VALUE)
 	public GenericResponse<Boolean> upload(RequestLayout request) {
-		log.info("Request::upload{}: ",request);
-		GenericResponse<Boolean> responseService = layoutInterfaceService.guardarArchvos(request);
-		log.info("Response::upload{}: ",responseService);
+		String uuid = UUID.randomUUID().toString();
+		log.info("Request::upload :{},{}: ",uuid,request);
+		GenericResponse<Boolean> responseService = layoutInterfaceService.guardarArchvos(request,uuid);
+		log.info("Response::upload :{}:{} ",uuid,responseService);
 		return responseService;
 	}
 	// Peticion para descargar los arvhivos selecionados
