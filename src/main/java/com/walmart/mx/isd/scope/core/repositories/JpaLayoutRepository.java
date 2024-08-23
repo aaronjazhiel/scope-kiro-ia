@@ -24,7 +24,7 @@ public interface JpaLayoutRepository extends JpaRepository<LayoutsModel, Integer
 			+ " sl.FLUJO_APROBACION," +
 			" sl.ESTADO_APROBACION," +
 			" sl.RECHAZO," +
-			" sl.TIPO_SOLICITUD "
+			" sl.TIPO_SOLICITUD,SL.USR_PROPIETARIO "
 			+ "FROM SC_LAYOUTS sl " + "WHERE sl.ID_LAYOUTS = ?1", nativeQuery = true)
 	public LayoutsModel findByIdLayout(long idLayout);
 
