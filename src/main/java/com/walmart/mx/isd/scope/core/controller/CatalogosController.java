@@ -2,7 +2,6 @@ package com.walmart.mx.isd.scope.core.controller;
 
 import com.walmart.mx.isd.scope.core.dto.CatalogosDTO;
 import com.walmart.mx.isd.scope.core.dto.HistorialComentariosDTO;
-import com.walmart.mx.isd.scope.core.dto.Order;
 import com.walmart.mx.isd.scope.core.dto.OrderDTO;
 import com.walmart.mx.isd.scope.core.dto.OrderFullDTO;
 import com.walmart.mx.isd.scope.core.dto.OrdersLayoutsDTO;
@@ -43,32 +42,32 @@ import java.util.stream.Stream;
 @RequestMapping("/api")
 @Slf4j
 public class CatalogosController {
-// Autowired que inyecta las dependecias de la clase CatalogosService
+	// Autowired que inyecta las dependecias de la clase CatalogosService
 	@Autowired
 	CatalogosService catalogosService;
-// Autowired que inyecta las dependecias de la clase EstatusService
+	// Autowired que inyecta las dependecias de la clase EstatusService
 	@Autowired
 	EstatusService estatusService;
-// Autowired que inyecta las dependecias de la clase ordersLayoutsCatalogsService
+	// Autowired que inyecta las dependecias de la clase ordersLayoutsCatalogsService
 	@Autowired
 	OrdersLayoutsCatalogsService ordersLayoutsCatalogsService;
-// Autowired que inyecta las dependecias de la clase historialComentarioService
+	// Autowired que inyecta las dependecias de la clase historialComentarioService
 	@Autowired
 	historialComentarioService historialComentarioService;
-// Autowired que inyecta las dependecias de la clase layoutInterfaceService
+	// Autowired que inyecta las dependecias de la clase layoutInterfaceService
 	@Autowired
 	LayoutInterfaceService layoutInterfaceService;
 
 	@Autowired
 	private JwtUtil jwtUtil;
 
-// Peticion que trae un prototipo por medio de su id
+	// Peticion que trae un prototipo por medio de su id
 	@GetMapping(path = "/obtener/catalogo/{idPrototipo}", produces = MediaType.APPLICATION_JSON_VALUE)
 	public  ResponseEntity<List<ScCatalogosModel>> getCatalogo(@PathVariable("idPrototipo") long idPrototipo) {
 		log.info("MS para buscar el catalogo correspondientes al idPrototipo: "+idPrototipo);
 		return ResponseEntity.ok().body(catalogosService.findByIdPrototipo(idPrototipo));
 	}
-// Peticion que guarda la orden de los catalogos solicitados al momento de crear la peticion
+	// Peticion que guarda la orden de los catalogos solicitados al momento de crear la peticion
 	@PostMapping(path = "/guardar/orden/catalogo", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
 	public GenericResponse<Boolean> saveOrderCatalogs(@RequestBody OrdersLayoutsDTO ordersLayoutsDTO) {
 		log.info("Request:saveOrderCatalogs:{}",ordersLayoutsDTO );
@@ -89,18 +88,19 @@ public class CatalogosController {
 		return ResponseEntity.ok().body(estatusService.findByIdEstatusAprobadores(ids));
 	}
 
-// Peticion que trae una lista de layouts con base en su orden aprobada por los difetentes aprobadores
+	// Peticion que trae una lista de layouts con base en su orden aprobada por los difetentes aprobadores
 	@GetMapping(path = "/obtener/orden/catalogo", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<OrderFullDTO> getOrdenCatalogo(@RequestParam(name = "idLayout", required = true) Long idLayout,
-			@RequestParam(name = "grupo", required = true) String grupo) {
+														 @RequestParam(name = "grupo", required = true) String grupo) {
 		log.info("MS para buscar la orden del catalogo del layout : " + idLayout);
 
 		OrderFullDTO orderFullDTO = new OrderFullDTO();
 		List<ScCatalogosModel> catalogosModels = new ArrayList<ScCatalogosModel>();
 		List<Long> listRechazo = new ArrayList<Long>();
 		orderFullDTO.setIdLayout(idLayout);
-		if (grupo.contains("APROBADOR")) {
-			if (grupo.contains("PROTOTIPOS")) {
+
+		if (grupo.contains("APROBADOR")||grupo.equals("MX-SCOPE-ADMIN")) {
+			if (grupo.contains("PROTOTIPOS")||grupo.equals("MX-SCOPE-ADMIN")) {
 				catalogosModels = catalogosService.findOrderCatalogs(idLayout);
 			}else if (grupo.contains("PLATAFORMAS")) {
 				catalogosModels = catalogosService.findOrderCatalogsPlataformas(idLayout);
@@ -109,7 +109,9 @@ public class CatalogosController {
 			}else if (grupo.contains("TELECOMUNICACIONES")) {
 				catalogosModels = catalogosService.findOrderCatalogsTelecomunicaciones(idLayout);
 			}
+
 		}
+
 
 		List<ScHistorialComentario> comentarios = historialComentarioService
 				.findByOrderWithComments(idLayout);
@@ -117,8 +119,8 @@ public class CatalogosController {
 
 
 		if (layout.getRechazo() == null || layout.getRechazo().isEmpty()) {
-			if (grupo.contains("APROBADOR")) {
-				if (grupo.contains("PROTOTIPOS")) {
+			if (grupo.contains("APROBADOR")||grupo.equals("MX-SCOPE-ADMIN")) {
+				if (grupo.contains("PROTOTIPOS")||grupo.equals("MX-SCOPE-ADMIN")) {
 					catalogosModels = catalogosService.findOrderCatalogs(idLayout);
 				}else if (grupo.contains("PLATAFORMAS")) {
 					catalogosModels = catalogosService.findOrderCatalogsPlataformas(idLayout);
@@ -131,7 +133,7 @@ public class CatalogosController {
 				catalogosModels = catalogosService.findOrderCatalogs(idLayout);
 			}
 		}else {
-			 listRechazo = Stream.of(layout.getRechazo().split(","))
+			listRechazo = Stream.of(layout.getRechazo().split(","))
 					.map(Long::parseLong).collect(Collectors.toList());
 //Peticion que trae todos los Layouts con estatus aprobado del operador Plataformas
 			List<String> rechazos = new ArrayList<String>();
@@ -139,21 +141,21 @@ public class CatalogosController {
 				if (rechazo.equals(3L)) {
 					rechazos.add(estatusService.findByIdEstatus(3).get().getDescEstatus());
 					if (!grupo.contains("APROBADOR")) {
-					catalogosModels.addAll(catalogosService.findOrderCatalogsPlataformas(idLayout));
+						catalogosModels.addAll(catalogosService.findOrderCatalogsPlataformas(idLayout));
 					}
 				}
 //Peticion que trae todos los Layouts con estatus aprobado del aprobador de Guias
 				if (rechazo.equals(4L)) {
 					rechazos.add(estatusService.findByIdEstatus(4).get().getDescEstatus());
 					if (!grupo.contains("APROBADOR")) {
-					catalogosModels.addAll(catalogosService.findOrderCatalogsTelecomunicaciones(idLayout));
+						catalogosModels.addAll(catalogosService.findOrderCatalogsTelecomunicaciones(idLayout));
 					}
 				}
 //Peticion que trae todos los Layouts con estatus aprobado del aprobador de Telecomunicaciones				
 				if (rechazo.equals(5L)) {
 					rechazos.add(estatusService.findByIdEstatus(5).get().getDescEstatus());
 					if (!grupo.contains("APROBADOR")) {
-					catalogosModels.addAll(catalogosService.findOrderCatalogsGuiasMecanicas(idLayout));
+						catalogosModels.addAll(catalogosService.findOrderCatalogsGuiasMecanicas(idLayout));
 					}
 				}
 			}
@@ -188,22 +190,22 @@ public class CatalogosController {
 			}
 
 		}
-			List<CatalogosDTO> listC = new ArrayList<CatalogosDTO>();
-			catalogosModels.forEach(v ->{
-				listC.add(new CatalogosDTO(v));
+		List<CatalogosDTO> listC = new ArrayList<CatalogosDTO>();
+		catalogosModels.forEach(v ->{
+			listC.add(new CatalogosDTO(v));
 
-			});
-			orderFullDTO.setCatalogosDTOs(listC);
-			List<HistorialComentariosDTO> listH = new ArrayList<HistorialComentariosDTO>();
-			comentarios.forEach(v ->{
-				listH.add(new HistorialComentariosDTO(v));
+		});
+		orderFullDTO.setCatalogosDTOs(listC);
+		List<HistorialComentariosDTO> listH = new ArrayList<HistorialComentariosDTO>();
+		comentarios.forEach(v ->{
+			listH.add(new HistorialComentariosDTO(v));
 
-			});
-			orderFullDTO.setHistorialComentariosDTOs(listH);
+		});
+		orderFullDTO.setHistorialComentariosDTOs(listH);
 
 		return ResponseEntity.ok().body(orderFullDTO);
 	}
-// Codigo para actualizar una orden de solicitud
+	// Codigo para actualizar una orden de solicitud
 	@PatchMapping(path = "/update/order", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
 	public  ResponseEntity<HttpStatus> UpdateLayout(@RequestBody OrderDTO orderDTO) {
 		ScHistorialComentario scHistorialComentario = new ScHistorialComentario();
@@ -215,7 +217,7 @@ public class CatalogosController {
 
 		if (layout.getEstadoAprobacion() != null) {
 			List<Long> listEstado = Stream.of(layout.
-					getEstadoAprobacion().split(","))
+							getEstadoAprobacion().split(","))
 					.map(Long::parseLong).collect(Collectors.toList());
 			listEstado.sort(Collections.reverseOrder());
 			List<Long> estatus= new ArrayList<Long>();
