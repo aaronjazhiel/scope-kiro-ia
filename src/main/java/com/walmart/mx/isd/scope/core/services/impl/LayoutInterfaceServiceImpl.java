@@ -225,8 +225,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 					if(estatusModel.getDescEstatus().equalsIgnoreCase("Aprobado")){
 						solicitud.setTipoSolicitud("SCOPE");
 					}
-
-					solicitud.setComentarios(comentarios);
+					this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus(),solicitud.getTipoSolicitud(),grupo);
 				}else if(solicitud.getTipoSolicitud().equals("SCOPE")){
 					// SEGUNDO MOMENTO
 					List<Integer> estadoAprobacionList = ScopeUtils.convertStringToList(solicitud.getEstadoAprobacion());
