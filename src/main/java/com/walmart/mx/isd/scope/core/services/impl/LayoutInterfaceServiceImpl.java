@@ -512,7 +512,6 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 			} else {
 				laymodel = jpaLayoutRepository.findByIdLayout(request.getIdLayouts());
 				laymodel.setTipoSolicitud(laymodel.getTipoSolicitud());
-
 			}
 
 			for (MultipartFile prototipo : request.getDescripcion()) {
@@ -528,7 +527,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 				laymodel.setFechaCarga(fechaHoraActual);
 				laymodel.setUltimaModificacion(fechaHoraActual);
 				laymodel.setUsrPropietario(userInfo.getCuenta());
-				this.guardarLayouts(laymodel);
+				jpaLayoutRepository.save(laymodel);
 				log.info("Se guardo correctamente el layout.");
 			}
 			responseService.setCode(0);
