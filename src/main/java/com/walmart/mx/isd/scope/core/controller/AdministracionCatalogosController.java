@@ -1,5 +1,6 @@
 package com.walmart.mx.isd.scope.core.controller;
 
+import com.walmart.mx.isd.scope.core.dto.AdministradorCatalogoEnum;
 import com.walmart.mx.isd.scope.core.dto.CatalogoRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.model.NegocioModel;
@@ -185,7 +186,7 @@ public class AdministracionCatalogosController {
 	}
 
 	@GetMapping("/export")
-	public ResponseEntity<byte[]> exportToExcel(@RequestParam String table) throws IOException {
+	public ResponseEntity<byte[]> exportToExcel(@RequestParam AdministradorCatalogoEnum table) throws IOException {
 		GenericResponse<ResponseFileAdmin> excelData = administracionCatalogoService.exportTableToExcel(table);
 		HttpHeaders headers = new HttpHeaders();
 		headers.add("Content-Disposition", "attachment; filename=" + excelData.getResult().getNombre() + ".xlsx");

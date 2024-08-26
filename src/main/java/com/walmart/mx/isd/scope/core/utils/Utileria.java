@@ -276,10 +276,16 @@ public class Utileria {
         try (Workbook workbook = new XSSFWorkbook()) {
             Class<?> clazz = models.get(0).getClass();
             Field[] fields = clazz.getDeclaredFields();
-            String nombre="Reporte de " + clazz.getSimpleName();
+            String nombre="Catalogo de " + clazz.getSimpleName();
 
+            List<Field> filteredFields = new ArrayList<>();
+            for (Field field : fields) {
+                // Excluir campos que no son primitivos ni String (esto excluye asociaciones)
+                if (field.getType().isPrimitive() || field.getType().equals(String.class)) {
+                    filteredFields.add(field);
+                }
+            }
             Sheet sheet = workbook.createSheet(nombre);
-
             CellStyle titleStyle = workbook.createCellStyle();
             Font titleFont = workbook.createFont();
             titleFont.setBold(true);
@@ -290,11 +296,10 @@ public class Utileria {
             // Crear fila de título
             Row titleRow = sheet.createRow(0);
             Cell titleCell = titleRow.createCell(0);
-            titleCell.setCellValue("Reporte de " + clazz.getSimpleName());
+            titleCell.setCellValue("Catalogo de " + clazz.getSimpleName());
             titleCell.setCellStyle(titleStyle);
 
-            // Merge de las celdas para el título (en todas las columnas)
-            sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, fields.length - 1));
+            sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, filteredFields.size() - 1));
 
             // Crear estilo para el encabezado
             CellStyle headerStyle = workbook.createCellStyle();
@@ -310,13 +315,12 @@ public class Utileria {
 
             // Crear fila de encabezado
             Row headerRow = sheet.createRow(1);
-            for (int i = 0; i < fields.length; i++) {
-                fields[i].setAccessible(true);
+            for (int i = 0; i < filteredFields.size(); i++) {
+                filteredFields.get(i).setAccessible(true);
                 Cell cell = headerRow.createCell(i);
-                cell.setCellValue(fields[i].getName());
+                cell.setCellValue(filteredFields.get(i).getName());
                 cell.setCellStyle(headerStyle);
             }
-
 
             // Crear estilos alternos para las filas
             CellStyle shadedStyle = workbook.createCellStyle();
@@ -333,25 +337,24 @@ public class Utileria {
             unshadedStyle.setBorderLeft(BorderStyle.THIN);
             unshadedStyle.setBorderRight(BorderStyle.THIN);
 
-            // Crear filas con datos
-            int rowIndex = 2;
+            int rowIndex = 2; // Comienza en la tercera fila porque ya se crearon la de título y encabezado
             for (T model : models) {
                 Row dataRow = sheet.createRow(rowIndex++);
-                for (int i = 0; i < fields.length; i++) {
-                    CellStyle rowStyle = (rowIndex % 2 == 0) ? shadedStyle : unshadedStyle; // Alternar estilo
+                for (int i = 0; i < filteredFields.size(); i++) {
                     Cell cell = dataRow.createCell(i);
                     try {
-                        Object value = fields[i].get(model);
+                        Object value = filteredFields.get(i).get(model);
                         cell.setCellValue(value != null ? value.toString() : "null");
-                        cell.setCellStyle(rowStyle);
+                        cell.setCellStyle(unshadedStyle);
                     } catch (IllegalAccessException e) {
                         e.printStackTrace();
                     }
                 }
             }
-            for (int i = 0; i < fields.length; i++) {
-                sheet.autoSizeColumn(i);
 
+            // Ajuste de ancho de columnas
+            for (int i = 0; i < filteredFields.size(); i++) {
+                sheet.autoSizeColumn(i);
             }
 
             // Escribir en un ByteArrayOutputStream para devolver como byte[]

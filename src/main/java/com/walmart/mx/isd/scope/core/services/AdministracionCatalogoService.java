@@ -1,5 +1,6 @@
 package com.walmart.mx.isd.scope.core.services;
 
+import com.walmart.mx.isd.scope.core.dto.AdministradorCatalogoEnum;
 import com.walmart.mx.isd.scope.core.dto.Catalog;
 import com.walmart.mx.isd.scope.core.dto.CatalogoRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
@@ -548,23 +549,24 @@ public class AdministracionCatalogoService {
         return response;
     }
 
-    public GenericResponse<ResponseFileAdmin> exportTableToExcel(String tableName) throws IOException {
+    public GenericResponse<ResponseFileAdmin> exportTableToExcel(AdministradorCatalogoEnum tableName) throws IOException {
         GenericResponse<ResponseFileAdmin> responseService = new GenericResponse<ResponseFileAdmin>();
         List<?> models;
-        switch (tableName.toLowerCase()) {
-            case "1":
-                models = tiposRepository.findAll();
+
+        switch (tableName.name()) {
+            case "TIPO_EQUIPO":
+                models = tiposRepository.findAll();  //OK
                 break;
-            case "2":
+            case "PROTOTIPO":
                 models = prototipoRepository.findAll();
                 break;
-            case "3":
-                models = negocioRepository.findAll();
+            case "NEGOCIO":
+                models = negocioRepository.findAll();  //OK
                 break;
-            case "4":
+            case "EQUIPO":
                 models = catalogosAdministracionRepository.findAll();
                 break;
-            case "5":
+            case "FORMATO_NEGOCIO":
                 models = formatosNegocioRepository.findAll();
                 break;
             default:

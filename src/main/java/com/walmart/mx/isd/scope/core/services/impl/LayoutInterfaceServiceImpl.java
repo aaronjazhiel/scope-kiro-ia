@@ -526,7 +526,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 				Date fechaHoraActual = ScopeUtils.obtenerFechaActualMx();
 				laymodel.setFechaCarga(fechaHoraActual);
 				laymodel.setUltimaModificacion(fechaHoraActual);
-				laymodel.setUsrPropietario(userInfo.getCuenta());
+				laymodel.setUsrPropietario(userInfo.getNombreUsuario());
 				jpaLayoutRepository.save(laymodel);
 				log.info("Se guardo correctamente el layout.");
 			}
