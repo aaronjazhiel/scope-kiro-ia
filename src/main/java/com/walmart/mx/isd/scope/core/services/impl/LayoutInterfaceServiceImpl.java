@@ -255,7 +255,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 					solicitud.setEstadoAprobacion(ScopeUtils.convertListToString(estadoAprobacionList));
 					solicitud.setRechazo(ScopeUtils.convertListToString(estadoRechazoList));
 
-					this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus());
+					this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus(),solicitud.getTipoSolicitud(),grupo);
 				}else{
 					throw new BusinessException("El tipoSolicitud es inválido: " + solicitud.getTipoSolicitud());
 				}
@@ -297,7 +297,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 				solicitud.setEstadoAprobacion(ScopeUtils.convertListToString(estadoAprobacionList));
 				solicitud.setRechazo(ScopeUtils.convertListToString(estadoRechazoList));
 
-				this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus());
+				this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus(),solicitud.getTipoSolicitud(),grupo);
 
 				// Valida si el campo estadoAprobacion ya tiene los mismos elementos que flujoAprobacion
 //				List<Integer> flujoAprobacionList = ScopeUtils.convertStringToList(solicitud.getFlujoAprobacion());
@@ -329,12 +329,14 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 		return response;
 	}
 
-	private void guardarComentarios(LayoutsModel solicitud, String comentarios,String descEstatusFase){
+	private void guardarComentarios(LayoutsModel solicitud, String comentarios,String descEstatusFase,String tipoSolicitud,String perfilValidacion){
 		ScHistorialComentario scHistorialComentario = new ScHistorialComentario();
 		scHistorialComentario.setIdLayout(solicitud);
 		scHistorialComentario.setComentario(descEstatusFase + " - " + comentarios);
 		scHistorialComentario.setFechaComentario(ScopeUtils.obtenerFechaActualMx());
 		scHistorialComentario.setUsuario(this.getUserId());
+		scHistorialComentario.setTipoSolicitud(tipoSolicitud);
+		scHistorialComentario.setPerfilValidacion(perfilValidacion);
 		historialComentarioRepository.save(scHistorialComentario);
 	}
 

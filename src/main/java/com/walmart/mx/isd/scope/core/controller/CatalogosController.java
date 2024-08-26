@@ -235,11 +235,16 @@ public class CatalogosController {
 
 
 
-		scHistorialComentario.setIdLayout(layout);
+		/*scHistorialComentario.setIdLayout(layout);
 		scHistorialComentario.setComentario(orderDTO.getComentario());
 		scHistorialComentario.setUsuario(orderDTO.getUsuario());
 		scHistorialComentario.setFechaComentario(ScopeUtils.obtenerFechaActualMx());
+		scHistorialComentario.setPerfilValidacion(orderDTO.getGrupo());
+		scHistorialComentario.setTipoSolicitud("SCOPE");
+
 		historialComentarioService.guardarComentario(scHistorialComentario);
+
+		 */
 		ordersLayoutsCatalogsService.updateOrder(ordersLayoutsCatalogsModel);
 		return ResponseEntity.ok().body(HttpStatus.ACCEPTED);
 	}
