@@ -102,9 +102,12 @@ public class AdministracionCatalogoService {
             Pageable page = utileria.getPage(pageParams);
             Page<PrototipoModelo> responseBd;
 
-            if(pageParams.getDescFormato()!=null&&!pageParams.getDescFormato().isEmpty()){
+            if(pageParams.getIdPrototipo()!=null){
+                responseBd = prototipoRepository.findByIdPrototipo(Long.valueOf(pageParams.getIdPrototipo()),page);
+            }else if(pageParams.getDescFormato()!=null&&!pageParams.getDescFormato().isEmpty()){
                 responseBd = prototipoRepository.findBySecondaryEntityAttribute(pageParams.getDescFormato(),page);
-
+            }else if(pageParams.getDescPrototipo()!=null&&!pageParams.getDescPrototipo().isEmpty()) {
+                responseBd = prototipoRepository.findByDescPrototipo(pageParams.getDescPrototipo(), page);
             }else{
                 responseBd = prototipoRepository.findAllByEstatus(1,page);
             }
@@ -117,6 +120,7 @@ public class AdministracionCatalogoService {
                         prototipoResponse.setIdFormato(elt.getIdFormato());
                         prototipoResponse.setDescFormato(elt.getFormatoNegocioModel().getDescFormato());
                         prototipoResponse.setDescPrototipo(elt.getDescPrototipo());
+                        prototipoResponse.setEstatus(elt.getEstatus());
                         return prototipoResponse;
 
                     })

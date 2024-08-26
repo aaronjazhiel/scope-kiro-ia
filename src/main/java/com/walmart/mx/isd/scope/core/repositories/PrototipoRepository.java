@@ -19,4 +19,9 @@ public interface PrototipoRepository extends JpaRepository<PrototipoModelo, Long
 
 	@Query("SELECT p FROM PrototipoModelo p INNER JOIN p.FormatoNegocioModel s WHERE s.descFormato = :attributeValue")
 	Page<PrototipoModelo> findBySecondaryEntityAttribute(@Param("attributeValue") String attributeValue, Pageable pageable);
+
+	Page<PrototipoModelo> findByIdPrototipo(Long id,Pageable pageable);
+	Page<PrototipoModelo> findByDescPrototipo(String descPrototipo,Pageable pageable);
+
+
 }
