@@ -17,6 +17,7 @@ import com.walmart.mx.isd.scope.core.response.CatalogResponse;
 import com.walmart.mx.isd.scope.core.response.FormatoNegocioResponse;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
 import com.walmart.mx.isd.scope.core.response.PrototipoResponse;
+import com.walmart.mx.isd.scope.core.response.ResponseFileAdmin;
 import com.walmart.mx.isd.scope.core.utils.ScopeUtils;
 import com.walmart.mx.isd.scope.core.utils.Utileria;
 import lombok.extern.slf4j.Slf4j;
@@ -25,9 +26,9 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -142,7 +143,7 @@ public class AdministracionCatalogoService {
             if(pageParams.getDescNegocio()!=null&&!pageParams.getDescNegocio().isEmpty()){
                 responseBd = negocioRepository.findAllByDescNegocio(pageParams.getDescNegocio(),page);
             }else{
-                 responseBd = negocioRepository.findAllByEstatus(1,page);
+                responseBd = negocioRepository.findAllByEstatus(1,page);
             }
 
             response.setCode(0);
@@ -172,7 +173,7 @@ public class AdministracionCatalogoService {
             }else if(pageParams.getTipo()!=null) {
                 responseBd = catalogosAdministracionRepository.findBySecondaryTipo(pageParams.getTipo(), page);
             }else{
-                 responseBd = catalogosAdministracionRepository.findAllByEstatus(1, page);
+                responseBd = catalogosAdministracionRepository.findAllByEstatus(1, page);
             }
 
             productosModificados = responseBd.getContent().stream()
@@ -545,6 +546,33 @@ public class AdministracionCatalogoService {
         }
 
         return response;
+    }
+
+    public GenericResponse<ResponseFileAdmin> exportTableToExcel(String tableName) throws IOException {
+        GenericResponse<ResponseFileAdmin> responseService = new GenericResponse<ResponseFileAdmin>();
+        List<?> models;
+        switch (tableName.toLowerCase()) {
+            case "1":
+                models = tiposRepository.findAll();
+                break;
+            case "2":
+                models = prototipoRepository.findAll();
+                break;
+            case "3":
+                models = negocioRepository.findAll();
+                break;
+            case "4":
+                models = catalogosAdministracionRepository.findAll();
+                break;
+            case "5":
+                models = formatosNegocioRepository.findAll();
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown table: " + tableName);
+        }
+        ResponseFileAdmin repsonseExe = utileria.generateExcel(models);
+        responseService.setResult(repsonseExe);
+        return responseService;
     }
 }
 
