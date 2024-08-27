@@ -225,7 +225,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 					if(estatusModel.getDescEstatus().equalsIgnoreCase("Aprobado")){
 						solicitud.setTipoSolicitud("SCOPE");
 					}
-					this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus(),solicitud.getTipoSolicitud(),grupo);
+					this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus(),solicitud.getTipoSolicitud(),request.getTipo().name());
 				}else if(solicitud.getTipoSolicitud().equals("SCOPE")){
 					// SEGUNDO MOMENTO
 					List<Integer> estadoAprobacionList = ScopeUtils.convertStringToList(solicitud.getEstadoAprobacion());
@@ -254,7 +254,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 					solicitud.setEstadoAprobacion(ScopeUtils.convertListToString(estadoAprobacionList));
 					solicitud.setRechazo(ScopeUtils.convertListToString(estadoRechazoList));
 
-					this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus(),solicitud.getTipoSolicitud(),grupo);
+					this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus(),solicitud.getTipoSolicitud(),request.getTipo().name());
 				}else{
 					throw new BusinessException("El tipoSolicitud es inválido: " + solicitud.getTipoSolicitud());
 				}
@@ -275,7 +275,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 					}
 
 					if(estadoRechazoList.contains(tipoAprobacion.getIdAprobacion())){
-						estadoRechazoList.remove(tipoAprobacion.getIdAprobacion());
+						estadoRechazoList.removeIf(person -> person.longValue()==tipoAprobacion.getIdAprobacion());
 					}
 
 					estadoAprobacionList.add(tipoAprobacion.getIdAprobacion());
@@ -296,7 +296,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 				solicitud.setEstadoAprobacion(ScopeUtils.convertListToString(estadoAprobacionList));
 				solicitud.setRechazo(ScopeUtils.convertListToString(estadoRechazoList));
 
-				this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus(),solicitud.getTipoSolicitud(),grupo);
+				this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus(),solicitud.getTipoSolicitud(),request.getTipo().name());
 
 				// Valida si el campo estadoAprobacion ya tiene los mismos elementos que flujoAprobacion
 //				List<Integer> flujoAprobacionList = ScopeUtils.convertStringToList(solicitud.getFlujoAprobacion());
@@ -320,6 +320,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 			response.setCode(ex.getCode());
 			response.setMessage(ex.getMessage());
 		}catch (Exception ex){
+			ex.printStackTrace();
 			log.error("aprobarFaseSolicitud::GENERAL_EXCEPTION: " + uuid, ex);
 			response.setCode(-1);
 			response.setMessage("Excepcion No Esperada: " + uuid);
