@@ -49,4 +49,10 @@ public interface SolicitudesRepository extends JpaRepository<LayoutsModel, Integ
 													 String descSolicitud,
 											  	   Pageable pageable);
 
+
+	String condicionId = "WHERE LAY.ID_LAYOUTS= :idLayaouts  ";
+
+	@Query(value = baseProjection + baseFrom  +condicionId, nativeQuery = true)
+	SolicitudProjection findByIdLayouts(Long idLayaouts);
+
 }

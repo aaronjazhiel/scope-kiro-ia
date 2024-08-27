@@ -234,20 +234,15 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 						if(!estadoAprobacionList.containsAll(Arrays.asList(3,4,5))){
 							throw new BusinessException("El SCOPE aún no cuenta con el VoBo de los aprobadores");
 						}
-
-						if(estadoRechazoList.contains(tipoAprobacion.getIdAprobacion())){
-							estadoRechazoList.remove(tipoAprobacion.getIdAprobacion());
-						}
+						estadoRechazoList.removeIf(estado -> estado.equals(tipoAprobacion.getIdAprobacion()));
 
 						estadoAprobacionList.add(tipoAprobacion.getIdAprobacion());
 
 						// Actualizar estatus ACTIVO de equipos asociados a este SCOPE
 						ordersLayoutsCatalogsRepository.updateEstatusByIdLayout(solicitud.getIdLayouts(), 1);
 					}else if(estatusModel.getDescEstatus().equalsIgnoreCase("Rechazado")){
-						if(estadoAprobacionList.contains(tipoAprobacion.getIdAprobacion())){
-							estadoAprobacionList.remove(tipoAprobacion.getIdAprobacion());
-						}
 
+						estadoAprobacionList.removeIf(estado -> estado.equals(tipoAprobacion.getIdAprobacion()));
 						estadoRechazoList.add(tipoAprobacion.getIdAprobacion());
 					}
 
@@ -274,9 +269,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 						throw new BusinessException("El SCOPE ya cuenta con aprobación de " + tipoAprobacion);
 					}
 
-					if(estadoRechazoList.contains(tipoAprobacion.getIdAprobacion())){
-						estadoRechazoList.removeIf(person -> person.longValue()==tipoAprobacion.getIdAprobacion());
-					}
+					estadoRechazoList.removeIf(estado -> estado.equals(tipoAprobacion.getIdAprobacion()));
 
 					estadoAprobacionList.add(tipoAprobacion.getIdAprobacion());
 				}else if(estatusModel.getDescEstatus().equalsIgnoreCase("Rechazado")){
@@ -286,9 +279,8 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 						throw new BusinessException("El SCOPE ya cuenta con rechazo de " + tipoAprobacion);
 					}
 
-					if(estadoAprobacionList.contains(tipoAprobacion.getIdAprobacion())){
-						estadoAprobacionList.remove(tipoAprobacion.getIdAprobacion());
-					}
+
+					estadoAprobacionList.removeIf(estado -> estado.equals(tipoAprobacion.getIdAprobacion()));
 
 					estadoRechazoList.add(tipoAprobacion.getIdAprobacion());
 				}
