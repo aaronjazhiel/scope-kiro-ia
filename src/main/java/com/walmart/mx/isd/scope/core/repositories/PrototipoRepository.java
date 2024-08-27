@@ -14,14 +14,14 @@ import java.util.List;
 public interface PrototipoRepository extends JpaRepository<PrototipoModelo, Long> {
 	//peticion que trae una lista de prototipos con base en su id formato
 	List<PrototipoModelo> findByIdFormato(long idFormato);
-	Page<PrototipoModelo> findAllByEstatus(Integer estatus, Pageable pageable);
+	Page<PrototipoModelo> findAllByEstatusNot(Integer estatus, Pageable pageable);
 	PrototipoModelo findByIdPrototipo(long id);
 
-	@Query("SELECT p FROM PrototipoModelo p INNER JOIN p.FormatoNegocioModel s WHERE s.descFormato = :attributeValue")
-	Page<PrototipoModelo> findBySecondaryEntityAttribute(@Param("attributeValue") String attributeValue, Pageable pageable);
+	@Query("SELECT p FROM PrototipoModelo p INNER JOIN p.FormatoNegocioModel s WHERE s.descFormato = :attributeValue  and p.estatus NOT IN :estatus")
+	Page<PrototipoModelo> findBySecondaryEntityAttribute(@Param("attributeValue") String attributeValue,@Param("estatus") Integer estatus, Pageable pageable);
 
-	Page<PrototipoModelo> findByIdPrototipo(Long id,Pageable pageable);
-	Page<PrototipoModelo> findByDescPrototipo(String descPrototipo,Pageable pageable);
+	Page<PrototipoModelo> findByIdPrototipoAndEstatusNot(Long id,Integer estatus,Pageable pageable);
+	Page<PrototipoModelo> findByDescPrototipoAndEstatusNot(String descPrototipo,Integer estatus,Pageable pageable);
 
 
 }

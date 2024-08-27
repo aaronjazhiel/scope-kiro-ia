@@ -15,13 +15,13 @@ public interface CatalogosAdministracionRepository extends JpaRepository<ScCatal
     ScCatalogosAdministracionModel findByIdCatalogo(Long id);
 
 
-    @Query("SELECT p FROM ScCatalogosAdministracionModel p INNER JOIN p.prototipoModelo s WHERE s.descPrototipo = :attributeValue")
-    Page<ScCatalogosAdministracionModel> findBySecondaryEntityAttribute(@Param("attributeValue") String attributeValue,Pageable pageable);
+    @Query("SELECT p FROM ScCatalogosAdministracionModel p INNER JOIN p.prototipoModelo s WHERE s.descPrototipo = :attributeValue and p.estatus NOT IN :estatus ")
+    Page<ScCatalogosAdministracionModel> findBySecondaryEntityAttribute(@Param("attributeValue") String attributeValue,@Param("estatus") Integer estatus,Pageable pageable);
 
-    @Query("SELECT p FROM ScCatalogosAdministracionModel p INNER JOIN p.prototipoModelo s WHERE p.tipo = :attributeValue")
-    Page<ScCatalogosAdministracionModel> findBySecondaryTipo(@Param("attributeValue") String attributeValue,Pageable pageable);
+    @Query("SELECT p FROM ScCatalogosAdministracionModel p INNER JOIN p.prototipoModelo s WHERE p.tipo = :attributeValue and p.estatus NOT IN :estatus ")
+    Page<ScCatalogosAdministracionModel> findBySecondaryTipo(@Param("attributeValue") String attributeValue,@Param("estatus") Integer estatus,Pageable pageable);
 
-    @Query("SELECT p FROM ScCatalogosAdministracionModel p INNER JOIN p.prototipoModelo s WHERE p.tipo = :attributeTipo and s.descPrototipo = :attributeNombre")
-    Page<ScCatalogosAdministracionModel> findBySecondaryAll(@Param("attributeNombre") String attributeNombre,@Param("attributeTipo") String attributeTipo ,Pageable pageable);
+    @Query("SELECT p FROM ScCatalogosAdministracionModel p INNER JOIN p.prototipoModelo s WHERE p.tipo = :attributeTipo and s.descPrototipo = :attributeNombre and p.estatus NOT IN :estatus ")
+    Page<ScCatalogosAdministracionModel> findBySecondaryAll(@Param("attributeNombre") String attributeNombre,@Param("attributeTipo") String attributeTipo,@Param("estatus") Integer estatus,Pageable pageable);
 
 }

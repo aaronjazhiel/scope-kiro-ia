@@ -21,13 +21,15 @@ public interface FormatosNegocioRepository extends JpaRepository<FormatoNegocioM
             "       WHERE FORNEG.ID_FORMATO = :idFormato AND NEG.DESC_NEGOCIO = :descNegocio", nativeQuery = true)
     List<FormatosNegocioProjection> findByIdFormatoAndDescNegocio(Integer idFormato, String descNegocio);
 
-    Page<FormatoNegocioModel> findAllByEstatus(Integer estatus, Pageable pageable);
+    Page<FormatoNegocioModel> findAllByEstatusNot(Integer estatus, Pageable pageable);
 
     FormatoNegocioModel findByIdFormato(Integer id);
 
-    @Query("SELECT p FROM FormatoNegocioModel p INNER JOIN p.negocioModel s WHERE s.descNegocio = :attributeNombre ")
-    Page<FormatoNegocioModel> findByNombreNecio(@Param("attributeNombre") String descNegocio , Pageable pageable);
+    @Query("SELECT p FROM FormatoNegocioModel p INNER JOIN p.negocioModel s WHERE s.descNegocio = :attributeNombre and p.estatus NOT IN :estatus ")
+    Page<FormatoNegocioModel> findByNombreNecio(@Param("attributeNombre") String descNegocio ,@Param("estatus") Integer estatus , Pageable pageable);
 
+
+    Page<FormatoNegocioModel> findAllByEstatusIn(List<Integer> estatus, Pageable pageable);
 
 
 
