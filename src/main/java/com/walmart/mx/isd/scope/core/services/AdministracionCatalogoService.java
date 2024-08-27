@@ -155,7 +155,7 @@ public class AdministracionCatalogoService {
             }else if(pageParams.getTipo()!=null) {
                 responseBd = catalogosAdministracionRepository.findBySecondaryTipo(pageParams.getTipo(), desactivadoEstatus,page);
             }else{
-                responseBd = catalogosAdministracionRepository.findAllByEstatus(desactivadoEstatus, page);
+                responseBd = catalogosAdministracionRepository.findAllByEstatusNot(desactivadoEstatus, page);
             }
 
             productosModificados = responseBd.getContent().stream()

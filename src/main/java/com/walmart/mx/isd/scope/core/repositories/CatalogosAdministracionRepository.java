@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository;
 // clase encargada de interactuar con la tabla catalogos de nuestra base de datos
 @Repository
 public interface CatalogosAdministracionRepository extends JpaRepository<ScCatalogosAdministracionModel, Long>{
-    Page<ScCatalogosAdministracionModel> findAllByEstatus(Integer estatus, Pageable page);
+    Page<ScCatalogosAdministracionModel> findAllByEstatusNot(Integer estatus, Pageable page);
     ScCatalogosAdministracionModel findByIdCatalogo(Long id);
 
 
