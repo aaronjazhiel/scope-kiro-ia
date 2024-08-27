@@ -212,7 +212,7 @@ public class AdministracionCatalogoService {
         try{
             Page<FormatoNegocioModel> responseBd;
             PageImpl<FormatoNegocioResponse> valor=null;
-            pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"IdFormato");
+            pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idFormato");
             Pageable page = utileria.getPage(pageParams);
 
             if(pageParams.getDescNegocio()!=null&&!pageParams.getDescNegocio().isEmpty()){

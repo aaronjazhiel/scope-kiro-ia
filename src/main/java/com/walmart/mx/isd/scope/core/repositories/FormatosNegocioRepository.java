@@ -27,11 +27,4 @@ public interface FormatosNegocioRepository extends JpaRepository<FormatoNegocioM
 
     @Query("SELECT p FROM FormatoNegocioModel p INNER JOIN p.negocioModel s WHERE s.descNegocio = :attributeNombre and p.estatus NOT IN :estatus ")
     Page<FormatoNegocioModel> findByNombreNecio(@Param("attributeNombre") String descNegocio ,@Param("estatus") Integer estatus , Pageable pageable);
-
-
-    Page<FormatoNegocioModel> findAllByEstatusIn(List<Integer> estatus, Pageable pageable);
-
-
-
-
 }
