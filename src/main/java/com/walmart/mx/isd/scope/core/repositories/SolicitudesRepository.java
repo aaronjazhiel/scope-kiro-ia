@@ -37,7 +37,7 @@ public interface SolicitudesRepository extends JpaRepository<LayoutsModel, Integ
 
 	String idEstatusCondition = "AND (:idEstatus IS NULL OR LAY.ID_ESTATUS = :idEstatus) ";
 
-	String fileNameCondition = "AND (:descSolicitud IS NULL OR (LAY.LAYOUT_CAD like %:descSolicitud% OR LAY.LAYOUT_PDF like %:descSolicitud%)) ";
+	String fileNameCondition = "AND (:descSolicitud IS NULL OR ( LAY.ID_LAYOUTS like %:descSolicitud% OR LAY.LAYOUT_CAD like %:descSolicitud% OR LAY.LAYOUT_PDF like %:descSolicitud%)) ";
 
 	@Query(value = baseProjection + baseFrom + baseConditions + negocioCondition + formatoNegocioCondition + tipoSolicitudCondition + idEstatusCondition + fileNameCondition,
 		   countQuery = baseCount + baseFrom + baseConditions + negocioCondition + formatoNegocioCondition + tipoSolicitudCondition + idEstatusCondition + fileNameCondition, nativeQuery = true)
