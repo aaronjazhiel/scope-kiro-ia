@@ -24,7 +24,7 @@ public interface JpaLayoutRepository extends JpaRepository<LayoutsModel, Integer
 			+ " sl.FLUJO_APROBACION," +
 			" sl.ESTADO_APROBACION," +
 			" sl.RECHAZO," +
-			" sl.TIPO_SOLICITUD "
+			" sl.TIPO_SOLICITUD,SL.USR_PROPIETARIO "
 			+ "FROM SC_LAYOUTS sl " + "WHERE sl.ID_LAYOUTS = ?1", nativeQuery = true)
 	public LayoutsModel findByIdLayout(long idLayout);
 
@@ -41,7 +41,7 @@ public interface JpaLayoutRepository extends JpaRepository<LayoutsModel, Integer
 			"sl.FECHA_CARGA, sl.ULTIMA_MODIFICACION, '' COMENTARIOS, solc.ID_ESTATUS, " + //
 			" 'SCOPE'  " + //
 			"AS TIPO_SOLICITUD, se.DESC_ESTATUS,  "
-			+ " sl.FLUJO_APROBACION, sl.ESTADO_APROBACION, sl.RECHAZO " + //
+			+ " sl.FLUJO_APROBACION, sl.ESTADO_APROBACION, sl.RECHAZO, sl.USR_PROPIETARIO " + //
 			"FROM SC_LAYOUTS sl  " + //
 			"INNER JOIN SC_ORDERS_LAYOUTS_CATALOGS solc  " + //
 			"ON solc.ID_LAYOUTS = sl.ID_LAYOUTS " + //

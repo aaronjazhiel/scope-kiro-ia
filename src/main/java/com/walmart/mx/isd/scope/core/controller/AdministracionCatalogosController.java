@@ -1,5 +1,6 @@
 package com.walmart.mx.isd.scope.core.controller;
 
+import com.walmart.mx.isd.scope.core.dto.AdministradorCatalogoEnum;
 import com.walmart.mx.isd.scope.core.dto.CatalogoRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.model.NegocioModel;
@@ -8,21 +9,27 @@ import com.walmart.mx.isd.scope.core.response.CatalogResponse;
 import com.walmart.mx.isd.scope.core.response.FormatoNegocioResponse;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
 import com.walmart.mx.isd.scope.core.response.PrototipoResponse;
+import com.walmart.mx.isd.scope.core.response.ResponseFileAdmin;
 import com.walmart.mx.isd.scope.core.services.AdministracionCatalogoService;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 import org.springdoc.api.annotations.ParameterObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
+import java.io.IOException;
 import java.util.List;
 
 @RestController
@@ -139,6 +146,43 @@ public class AdministracionCatalogosController {
 		return response;
 	}
 
+
+	@PutMapping("/catalogos/tipo-equipo/estatus")
+	public GenericResponse<Boolean> actualizarEstadoTipoEquipo(@RequestParam Long id) {
+		log.info("actualizarEstadoTipoEquipo::REQUEST",id);
+		GenericResponse<Boolean> response = administracionCatalogoService.updateStatusTipoEquipo(id);
+		log.info("actualizarEstadoTipoEquipo::Response",response);
+		return  response;
+	}
+	@PutMapping("/catalogos/prototipo/estatus")
+	public GenericResponse<Boolean> actualizarEstatusPrototipos(@RequestParam Long idPrototipo) {
+		log.info("actualizarEstatusPrototipos::REQUEST",idPrototipo);
+		GenericResponse<Boolean> response = administracionCatalogoService.updateStatusPrototipos(idPrototipo);
+		log.info("actualizarEstatusPrototipos::Response",response);
+		return  response;
+	}
+	@PutMapping("/catalogos/negocio/estatus")
+	public GenericResponse<Boolean> actualizaEstatusNegocios(@RequestParam Long idNegocio) {
+		log.info("actualizaEstatusNegocios::REQUEST",idNegocio);
+		GenericResponse<Boolean> response = administracionCatalogoService.updateStatusNegocios(idNegocio);
+		log.info("actualizaEstatusNegocios::Response",response);
+		return  response;
+	}
+	@PutMapping("/catalogos/formato-negocio/estatus")
+	public GenericResponse<Boolean> actualizarEstatusformatoNegocio(@RequestParam Long idFormato) {
+		log.info("actualizarEstatusformatoNegocio::REQUEST",idFormato);
+		GenericResponse<Boolean> response = administracionCatalogoService.updateStatusformatoNegocio(idFormato);
+		log.info("actualizarEstatusformatoNegocio::Response",response);
+		return  response;
+	}
+	@PutMapping("/catalogos/equipos/estatus")
+	public GenericResponse<Boolean>actualzarEstatusEquipos(@RequestParam Long idCatalogo) {
+		log.info("actualzarEstatusEquipos::REQUEST",idCatalogo);
+		GenericResponse<Boolean> response = administracionCatalogoService.updateStatusEquipos(idCatalogo);
+		log.info("actualzarEstatusEquipos::Response",response);
+		return  response;
+	}
+
 	@DeleteMapping("/catalogos/delete/tipo-equipo")
 	public GenericResponse<Boolean> desactivarTipoEquipo(@RequestParam Long id) {
 		log.info("eliminarTipoEquipo::REQUEST",id);
@@ -146,7 +190,6 @@ public class AdministracionCatalogosController {
 		log.info("eliminarTipoEquipo::Response",response);
 		return  response;
 	}
-
 	@DeleteMapping("/catalogos/delete/prototipo")
 	public GenericResponse<Boolean> desactivarPrototipos(@RequestParam Long idPrototipo) {
 		log.info("desactivarPrototipos::REQUEST",idPrototipo);
@@ -154,7 +197,6 @@ public class AdministracionCatalogosController {
 		log.info("desactivarPrototipos::Response",response);
 		return  response;
 	}
-
 	@DeleteMapping("/catalogos/delete/negocio")
 	public GenericResponse<Boolean> desactivarNegocios(@RequestParam Long idNegocio) {
 		log.info("desactivarNegocios::REQUEST",idNegocio);
@@ -162,7 +204,6 @@ public class AdministracionCatalogosController {
 		log.info("desactivarNegocios::Response",response);
 		return  response;
 	}
-
 	@DeleteMapping("/catalogos/delete/formato-negocio")
 	public GenericResponse<Boolean> desactivarformatoNegocio(@RequestParam Long idFormato) {
 		log.info("desactivarformatoNegocio::REQUEST",idFormato);
@@ -170,12 +211,18 @@ public class AdministracionCatalogosController {
 		log.info("desactivarformatoNegocio::Response",response);
 		return  response;
 	}
-
-	@DeleteMapping("/catalogos/delete/catalogo")
-	public GenericResponse<Boolean> desactivarCatalgos(@RequestParam Long idCatalogo) {
-		log.info("desactivarCatalgos::REQUEST",idCatalogo);
-		GenericResponse<Boolean> response = administracionCatalogoService.desactivarCatalgos(idCatalogo);
+	@DeleteMapping("/catalogos/delete/equipos")
+	public GenericResponse<Boolean> desactivarCatalgos(@RequestParam Long idEquipo) {
+		log.info("desactivarCatalgos::REQUEST",idEquipo);
+		GenericResponse<Boolean> response = administracionCatalogoService.desactivarCatalgos(idEquipo);
 		log.info("desactivarCatalgos::Response",response);
 		return  response;
+	}
+	@GetMapping("/export")
+	public ResponseEntity<byte[]> exportToExcel(@RequestParam AdministradorCatalogoEnum table) throws IOException {
+		GenericResponse<ResponseFileAdmin> excelData = administracionCatalogoService.exportTableToExcel(table);
+		HttpHeaders headers = new HttpHeaders();
+		headers.add("Content-Disposition", "attachment; filename=" + excelData.getResult().getNombre() + ".xlsx");
+		return new ResponseEntity<>(excelData.getResult().getFile(), headers, HttpStatus.OK);
 	}
 }

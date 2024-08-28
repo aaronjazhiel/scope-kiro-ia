@@ -74,5 +74,8 @@ public class LayoutsModel implements Serializable {
 
 	@Column(name = "TIPO_SOLICITUD")
 	private String tipoSolicitud;
-	
+
+	@Column(name = "USR_PROPIETARIO")
+	private String usrPropietario;
+
 }

@@ -49,4 +49,6 @@ public class OrdersLayoutsCatalogsModel implements Serializable {
 	@Column(name = "CANTIDAD_DISPOSITIVOS")
 	private String cantidadDispositivos;
 
+	@Column(name = "ESTATUS")
+	private Integer estatus;
 }
