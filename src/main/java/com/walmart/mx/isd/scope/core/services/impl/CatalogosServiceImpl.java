@@ -84,7 +84,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 				totalEquipo= Integer.valueOf(valor.getTotalEquipos());
 				String rechazo = valor.getRechazo();
 
-				if (rechazo==null || rechazo.isEmpty()&&totalEquipo>0){
+				if ((rechazo==null || rechazo.isEmpty())&&totalEquipo>0){
 					log.error("no se permite la actualizacion del id  :{}",ordersLayoutsDTO.getOrders().get(0).getIdLayouts());
 					throw  new BusinessException("no se permite la actualizacion del id "+ordersLayoutsDTO.getOrders().get(0).getIdLayouts());
 				}
