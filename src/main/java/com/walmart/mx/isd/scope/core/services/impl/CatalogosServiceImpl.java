@@ -85,11 +85,9 @@ public class CatalogosServiceImpl implements CatalogosService{
 				String rechazo = valor.getRechazo();
 
 				if ((rechazo==null || rechazo.isEmpty())&&totalEquipo>0){
-					log.error("no se permite la actualizacion del id   :{}",ordersLayoutsDTO.getOrders().get(0).getIdLayouts());
+					log.error("no se permite la actualizacion del id :{}",ordersLayoutsDTO.getOrders().get(0).getIdLayouts());
 					throw  new BusinessException("no se permite la actualizacion del id "+ordersLayoutsDTO.getOrders().get(0).getIdLayouts());
 				}
-
-
 
 				//validar Que todos los valores de cantidades dean mayores a 1
 				ordersLayoutsCatalogsRepository.updateDesactivacionByIdLayout(ordersLayoutsDTO.getOrders().get(0).getIdLayouts(),1);
