@@ -147,38 +147,38 @@ public class AdministracionCatalogosController {
 	}
 
 
-	@PutMapping("/catalogos/estatus/tipo-equipo")
+	@PutMapping("/catalogos/tipo-equipo/estatus")
 	public GenericResponse<Boolean> actualizarEstadoTipoEquipo(@RequestParam Long id) {
 		log.info("actualizarEstadoTipoEquipo::REQUEST",id);
 		GenericResponse<Boolean> response = administracionCatalogoService.updateStatusTipoEquipo(id);
 		log.info("actualizarEstadoTipoEquipo::Response",response);
 		return  response;
 	}
-	@PutMapping("/catalogos/estatus/prototipo")
+	@PutMapping("/catalogos/prototipo/estatus")
 	public GenericResponse<Boolean> actualizarEstatusPrototipos(@RequestParam Long idPrototipo) {
 		log.info("actualizarEstatusPrototipos::REQUEST",idPrototipo);
 		GenericResponse<Boolean> response = administracionCatalogoService.updateStatusPrototipos(idPrototipo);
 		log.info("actualizarEstatusPrototipos::Response",response);
 		return  response;
 	}
-	@PutMapping("/catalogos/estatus/negocio")
+	@PutMapping("/catalogos/negocio/estatus")
 	public GenericResponse<Boolean> actualizaEstatusNegocios(@RequestParam Long idNegocio) {
 		log.info("actualizaEstatusNegocios::REQUEST",idNegocio);
 		GenericResponse<Boolean> response = administracionCatalogoService.updateStatusNegocios(idNegocio);
 		log.info("actualizaEstatusNegocios::Response",response);
 		return  response;
 	}
-	@PutMapping("/catalogos/estatus/formato-negocio")
+	@PutMapping("/catalogos/formato-negocio/estatus")
 	public GenericResponse<Boolean> actualizarEstatusformatoNegocio(@RequestParam Long idFormato) {
 		log.info("actualizarEstatusformatoNegocio::REQUEST",idFormato);
 		GenericResponse<Boolean> response = administracionCatalogoService.updateStatusformatoNegocio(idFormato);
 		log.info("actualizarEstatusformatoNegocio::Response",response);
 		return  response;
 	}
-	@PutMapping("/catalogos/estatus/equipos")
-	public GenericResponse<Boolean>actualzarEstatusEquipos(@RequestParam Long idEquipo) {
-		log.info("actualzarEstatusEquipos::REQUEST",idEquipo);
-		GenericResponse<Boolean> response = administracionCatalogoService.updateStatusEquipos(idEquipo);
+	@PutMapping("/catalogos/equipos/estatus")
+	public GenericResponse<Boolean>actualzarEstatusEquipos(@RequestParam Long idCatalogo) {
+		log.info("actualzarEstatusEquipos::REQUEST",idCatalogo);
+		GenericResponse<Boolean> response = administracionCatalogoService.updateStatusEquipos(idCatalogo);
 		log.info("actualzarEstatusEquipos::Response",response);
 		return  response;
 	}
