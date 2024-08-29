@@ -211,7 +211,7 @@ public class AdministracionCatalogosController {
 		log.info("desactivarformatoNegocio::Response",response);
 		return  response;
 	}
-	@DeleteMapping("/catalogos/delete/catalogos")
+	@DeleteMapping("/catalogos/delete/catalogo")
 	public GenericResponse<Boolean> desactivarCatalgos(@RequestParam Long idEquipo) {
 		log.info("desactivarCatalgos::REQUEST",idEquipo);
 		GenericResponse<Boolean> response = administracionCatalogoService.desactivarCatalgos(idEquipo);
