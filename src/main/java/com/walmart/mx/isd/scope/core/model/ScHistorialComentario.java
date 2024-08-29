@@ -62,6 +62,4 @@ public class ScHistorialComentario implements Serializable{
 	@Column(name = "PERFIL_VALIDACION")
 	private String perfilValidacion;
 
-
-	
 }
