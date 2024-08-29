@@ -225,7 +225,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 					if(estatusModel.getDescEstatus().equalsIgnoreCase("Aprobado")){
 						solicitud.setTipoSolicitud("SCOPE");
 					}
-					this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus(),solicitud.getTipoSolicitud(),request.getTipo().name());
+					this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus(),solicitud.getTipoSolicitud(),request.getTipo().name(),grupo);
 				}else if(solicitud.getTipoSolicitud().equals("SCOPE")){
 					// SEGUNDO MOMENTO
 					List<Integer> estadoAprobacionList = ScopeUtils.convertStringToList(solicitud.getEstadoAprobacion());
@@ -249,7 +249,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 					solicitud.setEstadoAprobacion(ScopeUtils.convertListToString(estadoAprobacionList));
 					solicitud.setRechazo(ScopeUtils.convertListToString(estadoRechazoList));
 
-					this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus(),solicitud.getTipoSolicitud(),request.getTipo().name());
+					this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus(),solicitud.getTipoSolicitud(),request.getTipo().name(),grupo);
 				}else{
 					throw new BusinessException("El tipoSolicitud es inválido: " + solicitud.getTipoSolicitud());
 				}
@@ -288,7 +288,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 				solicitud.setEstadoAprobacion(ScopeUtils.convertListToString(estadoAprobacionList));
 				solicitud.setRechazo(ScopeUtils.convertListToString(estadoRechazoList));
 
-				this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus(),solicitud.getTipoSolicitud(),request.getTipo().name());
+				this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus(),solicitud.getTipoSolicitud(),request.getTipo().name(),grupo);
 
 				// Valida si el campo estadoAprobacion ya tiene los mismos elementos que flujoAprobacion
 //				List<Integer> flujoAprobacionList = ScopeUtils.convertStringToList(solicitud.getFlujoAprobacion());
@@ -321,13 +321,13 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 		return response;
 	}
 
-	private void guardarComentarios(LayoutsModel solicitud, String comentarios,String descEstatusFase,String tipoSolicitud,String perfilValidacion){
+	private void guardarComentarios(LayoutsModel solicitud, String comentarios,String descEstatusFase,String tipoSolicitud,String perfilValidacion,String grupo){
 		ScHistorialComentario scHistorialComentario = new ScHistorialComentario();
 		scHistorialComentario.setIdLayout(solicitud);
 		scHistorialComentario.setComentario(descEstatusFase + " - " + comentarios);
-		scHistorialComentario.setFechaComentario(ScopeUtils.obtenerFechaActualMx());
+				scHistorialComentario.setFechaComentario(ScopeUtils.obtenerFechaActualMx());
 		scHistorialComentario.setUsuario(this.getUserId());
-		scHistorialComentario.setTipoSolicitud(tipoSolicitud);
+		scHistorialComentario.setTipoSolicitud(grupo.equals("MX-SCOPE-ADMIN") ? perfilValidacion+"("+grupo+")" : perfilValidacion);
 		scHistorialComentario.setPerfilValidacion(perfilValidacion);
 		historialComentarioRepository.save(scHistorialComentario);
 	}
