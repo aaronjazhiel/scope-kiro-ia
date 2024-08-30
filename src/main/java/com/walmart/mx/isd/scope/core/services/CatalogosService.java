@@ -12,7 +12,7 @@ public interface CatalogosService {
 	
 	public List<ScCatalogosModel> guardarCatalogo(List<ScCatalogosModel> scCatalogosModels);
 	public ScCatalogosModel guardarCatalogo(ScCatalogosModel scCatalogosModels);
-	public List<ScCatalogosModel> findByIdPrototipo(Long idPrototipo);
+	public List<ScCatalogosModel> findByIdPrototipo(Long idPrototipo,Integer estatus);
 	public List<ScCatalogosModel> findOrderCatalogs(Long idLayout);
 	public List<ScCatalogosModel> findOrderCatalogsPlataformas(Long idLayout);
 	public List<ScCatalogosModel> findOrderCatalogsGuiasMecanicas(Long idLayout);

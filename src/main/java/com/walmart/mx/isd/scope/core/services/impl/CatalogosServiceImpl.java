@@ -42,8 +42,8 @@ public class CatalogosServiceImpl implements CatalogosService{
 	}
 
 	@Override
-	public List<ScCatalogosModel> findByIdPrototipo(Long idPrototipo) {
-		return catalogosRepository.findByIdPrototipo(idPrototipo);
+	public List<ScCatalogosModel> findByIdPrototipo(Long idPrototipo,Integer estatus) {
+		return catalogosRepository.findByIdPrototipo(idPrototipo,estatus);
 	}
 
 	@Transactional
