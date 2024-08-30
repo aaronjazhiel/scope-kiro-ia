@@ -22,8 +22,8 @@ public interface CatalogosRepository extends JpaRepository<ScCatalogosModel, Lon
 			+ "sc.OPCION, sc.MODELO_NUMERO_PARTE, sc.RESPONSABLE_TI, sc.PROVEEDOR, sc.DESCRIPCION, "
 			+ "sc.CANTIDAD_DISPOSITIVO, sc.ULTIMA_MODIFICACION, '0' ID_ORDER  ,sc.ESTATUS "
 			+ "FROM SC_CATALOGOS sc INNER JOIN SC_TIPOS T ON sc.ID_TIPO = T.ID_TIPO "
-			+ "WHERE sc.ID_PROTOTIPO=?1 and sc.ESTATUS NOT IN(?2)", nativeQuery = true)
-	public List<ScCatalogosModel> findByIdPrototipo(Long idPrototipo,Integer estatus);
+			+ "WHERE sc.ID_PROTOTIPO=?1 and sc.ESTATUS NOT IN(0,2)", nativeQuery = true)
+	public List<ScCatalogosModel> findByIdPrototipo(Long idPrototipo);
 // query que trae una lista de layouts de la tabla catalogos	
 	@Query(value = "SELECT sc.ID_CATALOGO, sc.ID_PROTOTIPO, sc.EQUIPO, T.NOMBRE AS TIPO, sc.UBICACION, sc.IMAGEN_CONFIGURACION, "
 			+ "sc.OPCION, sc.MODELO_NUMERO_PARTE, sc.RESPONSABLE_TI, sc.PROVEEDOR, sc.DESCRIPCION, "

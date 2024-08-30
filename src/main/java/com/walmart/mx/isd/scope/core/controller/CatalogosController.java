@@ -61,13 +61,11 @@ public class CatalogosController {
 	@Autowired
 	private JwtUtil jwtUtil;
 
-	private  Integer desactivadoEstatus=2;
-
 	// Peticion que trae un prototipo por medio de su id
 	@GetMapping(path = "/obtener/catalogo/{idPrototipo}", produces = MediaType.APPLICATION_JSON_VALUE)
 	public  ResponseEntity<List<ScCatalogosModel>> getCatalogo(@PathVariable("idPrototipo") long idPrototipo) {
 		log.info("MS para buscar el catalogo correspondientes al idPrototipo: "+idPrototipo);
-		return ResponseEntity.ok().body(catalogosService.findByIdPrototipo(idPrototipo,desactivadoEstatus));
+		return ResponseEntity.ok().body(catalogosService.findByIdPrototipo(idPrototipo));
 	}
 	// Peticion que guarda la orden de los catalogos solicitados al momento de crear la peticion
 	@PostMapping(path = "/guardar/orden/catalogo", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
