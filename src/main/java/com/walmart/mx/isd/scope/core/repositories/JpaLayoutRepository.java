@@ -2,8 +2,10 @@ package com.walmart.mx.isd.scope.core.repositories;
 
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 // clase encargada de interactuar con la tabla Layout de nuestra base de datos
@@ -53,6 +55,11 @@ public interface JpaLayoutRepository extends JpaRepository<LayoutsModel, Integer
 			"ON solc.ID_ESTATUS = se.ID_ESTATUS " + //
 			"WHERE solc.ID_ESTATUS = 0", nativeQuery = true)
 	public List<LayoutsModel> LayoutsEstatusAprobaciones();
+
+	@Modifying
+	@Transactional
+	@Query(value = "UPDATE  SC_LAYOUTS SET ID_ESTATUS = 0 ,RECHAZO=null WHERE  ID_LAYOUTS=?1 ", nativeQuery = true)
+	public void estatusPendienteAprobacion(long idLayout);
 
 
 

@@ -101,7 +101,7 @@ public class CatalogosController {
 
 		LayoutsModel layout = layoutInterfaceService.getLayout(Integer.valueOf(idLayout.toString()));
 
-		if (grupo.contains("APROBADOR")||grupo.equals("MX-SCOPE-ADMIN")&&layout.getRechazo().isEmpty()) {
+		if (grupo.contains("APROBADOR")||grupo.equals("MX-SCOPE-ADMIN")&&layout.getRechazo()==null) {
 			if (grupo.contains("PROTOTIPOS")||grupo.equals("MX-SCOPE-ADMIN")) {
 				catalogosModels = catalogosService.findOrderCatalogs(idLayout);
 			}else if (grupo.contains("PLATAFORMAS")) {

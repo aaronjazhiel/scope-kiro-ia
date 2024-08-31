@@ -7,6 +7,7 @@ import com.walmart.mx.isd.scope.core.model.OrdersLayoutsCatalogsModel;
 import com.walmart.mx.isd.scope.core.model.ScCatalogosModel;
 import com.walmart.mx.isd.scope.core.model.SolicitudProjection;
 import com.walmart.mx.isd.scope.core.repositories.CatalogosRepository;
+import com.walmart.mx.isd.scope.core.repositories.JpaLayoutRepository;
 import com.walmart.mx.isd.scope.core.repositories.OrdersLayoutsCatalogsRepository;
 import com.walmart.mx.isd.scope.core.repositories.SolicitudesRepository;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
@@ -26,12 +27,17 @@ public class CatalogosServiceImpl implements CatalogosService{
 	private final	 OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository;
 	private  final 	EstatusService estatusService;
 	private  final SolicitudesRepository solicitudesRepository;
+	private final JpaLayoutRepository jpaLayoutRepository;
 
-	public CatalogosServiceImpl(CatalogosRepository catalogosRepository, OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository, EstatusService estatusService, SolicitudesRepository solicitudesRepository) {
+
+	public CatalogosServiceImpl(CatalogosRepository catalogosRepository, OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository, EstatusService estatusService, SolicitudesRepository solicitudesRepository, JpaLayoutRepository jpaLayoutRepository) {
 		this.catalogosRepository = catalogosRepository;
 		this.ordersLayoutsCatalogsRepository = ordersLayoutsCatalogsRepository;
 		this.estatusService = estatusService;
 		this.solicitudesRepository = solicitudesRepository;
+
+
+		this.jpaLayoutRepository = jpaLayoutRepository;
 	}
 
 	@Transactional
@@ -96,6 +102,9 @@ public class CatalogosServiceImpl implements CatalogosService{
 
 					if (ordersLayouts == null) {
 						ordersLayouts = new OrdersLayoutsCatalogsModel();
+					}else{
+						log.info("elt.getIdLayouts():{}",elt.getIdLayouts());
+						jpaLayoutRepository.estatusPendienteAprobacion(elt.getIdLayouts());
 					}
 
 					ordersLayouts.setIdLayouts(elt.getIdLayouts());
