@@ -99,7 +99,9 @@ public class CatalogosController {
 		List<Long> listRechazo = new ArrayList<Long>();
 		orderFullDTO.setIdLayout(idLayout);
 
-		if (grupo.contains("APROBADOR")||grupo.equals("MX-SCOPE-ADMIN")) {
+		LayoutsModel layout = layoutInterfaceService.getLayout(Integer.valueOf(idLayout.toString()));
+
+		if (grupo.contains("APROBADOR")||grupo.equals("MX-SCOPE-ADMIN")&&layout.getRechazo().isEmpty()) {
 			if (grupo.contains("PROTOTIPOS")||grupo.equals("MX-SCOPE-ADMIN")) {
 				catalogosModels = catalogosService.findOrderCatalogs(idLayout);
 			}else if (grupo.contains("PLATAFORMAS")) {
@@ -110,14 +112,25 @@ public class CatalogosController {
 				catalogosModels = catalogosService.findOrderCatalogsTelecomunicaciones(idLayout);
 			}
 
+		}else{
+			// datos rechazados
+			catalogosModels = catalogosService.findOrderCatalogs(idLayout);
+			listRechazo = Stream.of(layout.getRechazo().split(","))
+					.map(Long::parseLong).collect(Collectors.toList());
+//Peticion que trae todos los Layouts con estatus aprobado del operador Plataformas
+			List<String> rechazos = new ArrayList<String>();
+			for (Long rechazo : listRechazo) {
+				rechazos.add(estatusService.findByIdEstatus(Math.toIntExact(rechazo)).get().getDescEstatus());
+			}
+			orderFullDTO.setRechazos(rechazos);
 		}
 
 
 		List<ScHistorialComentario> comentarios = historialComentarioService
 				.findByOrderWithComments(idLayout);
-		LayoutsModel layout = layoutInterfaceService.getLayout(Integer.valueOf(idLayout.toString()));
 
 
+/*
 		if (layout.getRechazo() == null || layout.getRechazo().isEmpty()) {
 			if (grupo.contains("APROBADOR")||grupo.equals("MX-SCOPE-ADMIN")) {
 				if (grupo.contains("PROTOTIPOS")||grupo.equals("MX-SCOPE-ADMIN")) {
@@ -142,9 +155,10 @@ public class CatalogosController {
 					rechazos.add(estatusService.findByIdEstatus(3).get().getDescEstatus());
 					if (!grupo.contains("APROBADOR")) {
 						catalogosModels.addAll(catalogosService.findOrderCatalogsPlataformas(idLayout));
+
 					}
 				}
-//Peticion que trae todos los Layouts con estatus aprobado del aprobador de Guias
+				//Peticion que trae todos los Layouts con estatus aprobado del aprobador de Guias
 				if (rechazo.equals(4L)) {
 					rechazos.add(estatusService.findByIdEstatus(4).get().getDescEstatus());
 					if (!grupo.contains("APROBADOR")) {
@@ -155,6 +169,7 @@ public class CatalogosController {
 				if (rechazo.equals(5L)) {
 					rechazos.add(estatusService.findByIdEstatus(5).get().getDescEstatus());
 					if (!grupo.contains("APROBADOR")) {
+						catalogosModels = catalogosService.findOrderCatalogs(idLayout);
 						catalogosModels.addAll(catalogosService.findOrderCatalogsGuiasMecanicas(idLayout));
 					}
 				}
@@ -163,6 +178,8 @@ public class CatalogosController {
 			orderFullDTO.setRechazos(rechazos);
 
 		}
+
+ */
 
 
 		if (layout.getEstadoAprobacion() == null|| layout.getEstadoAprobacion().isEmpty()) {
@@ -240,6 +257,7 @@ public class CatalogosController {
 		scHistorialComentario.setUsuario(orderDTO.getUsuario());
 		scHistorialComentario.setFechaComentario(ScopeUtils.obtenerFechaActualMx());
 		scHistorialComentario.setPerfilValidacion(orderDTO.getGrupo());
+		//scHistorialComentario.setTipoSolicitud(grupo.equals("MX-SCOPE-ADMIN") ? perfilValidacion+"("+grupo+")" : perfilValidacion);
 		scHistorialComentario.setTipoSolicitud("SCOPE");
 
 		historialComentarioService.guardarComentario(scHistorialComentario);
