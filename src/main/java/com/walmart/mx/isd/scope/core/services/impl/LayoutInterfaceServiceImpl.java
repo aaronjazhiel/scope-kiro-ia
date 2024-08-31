@@ -325,7 +325,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 		ScHistorialComentario scHistorialComentario = new ScHistorialComentario();
 		scHistorialComentario.setIdLayout(solicitud);
 		scHistorialComentario.setComentario(descEstatusFase + " - " + comentarios);
-				scHistorialComentario.setFechaComentario(ScopeUtils.obtenerFechaActualMx());
+		scHistorialComentario.setFechaComentario(ScopeUtils.obtenerFechaActualMx());
 		scHistorialComentario.setUsuario(this.getUserId());
 		scHistorialComentario.setTipoSolicitud(tipoSolicitud);
 		scHistorialComentario.setPerfilValidacion(grupo.equals("MX-SCOPE-ADMIN") ? perfilValidacion+"("+grupo+")" : perfilValidacion);
