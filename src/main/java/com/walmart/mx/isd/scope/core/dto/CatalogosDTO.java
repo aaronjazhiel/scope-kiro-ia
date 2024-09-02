@@ -23,6 +23,7 @@ public @Data class CatalogosDTO {
 	private String descripcion;
 	private Long cantidadDispositivo;
 	private Date ultimaModificacion;
+	private Integer estatus;
 
 
 	public CatalogosDTO (ScCatalogosModel scCatalogosModel){
@@ -40,5 +41,6 @@ public @Data class CatalogosDTO {
 		this.descripcion = scCatalogosModel.getDescripcion();
 		this.cantidadDispositivo = scCatalogosModel.getCantidadDispositivo();
 		this.ultimaModificacion = scCatalogosModel.getUltimaModificacion();
+		this.estatus= Integer.valueOf(scCatalogosModel.getEstatus());
 	}
 }

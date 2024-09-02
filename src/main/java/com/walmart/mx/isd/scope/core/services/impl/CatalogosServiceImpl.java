@@ -1,34 +1,57 @@
 package com.walmart.mx.isd.scope.core.services.impl;
 
-import java.util.List;
-
-
-import org.springframework.beans.factory.annotation.Autowired;
+import com.walmart.mx.isd.scope.core.dto.Order;
+import com.walmart.mx.isd.scope.core.dto.OrdersLayoutsDTO;
+import com.walmart.mx.isd.scope.core.exception.BusinessException;
+import com.walmart.mx.isd.scope.core.model.OrdersLayoutsCatalogsModel;
+import com.walmart.mx.isd.scope.core.model.ScCatalogosModel;
+import com.walmart.mx.isd.scope.core.model.SolicitudProjection;
+import com.walmart.mx.isd.scope.core.repositories.CatalogosRepository;
+import com.walmart.mx.isd.scope.core.repositories.JpaLayoutRepository;
+import com.walmart.mx.isd.scope.core.repositories.OrdersLayoutsCatalogsRepository;
+import com.walmart.mx.isd.scope.core.repositories.SolicitudesRepository;
+import com.walmart.mx.isd.scope.core.response.GenericResponse;
+import com.walmart.mx.isd.scope.core.services.CatalogosService;
+import com.walmart.mx.isd.scope.core.services.EstatusService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.walmart.mx.isd.scope.core.model.ScCatalogosModel;
-import com.walmart.mx.isd.scope.core.repositories.CatalogosRepository;
-import com.walmart.mx.isd.scope.core.services.CatalogosService;
+import java.util.List;
 
 @Service
+@Slf4j
 public class CatalogosServiceImpl implements CatalogosService{
-	
-	@Autowired
-	CatalogosRepository catalogosRepository;
-	
+
+	private  final	CatalogosRepository catalogosRepository;
+	private final	 OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository;
+	private  final 	EstatusService estatusService;
+	private  final SolicitudesRepository solicitudesRepository;
+	private final JpaLayoutRepository jpaLayoutRepository;
+
+
+	public CatalogosServiceImpl(CatalogosRepository catalogosRepository, OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository, EstatusService estatusService, SolicitudesRepository solicitudesRepository, JpaLayoutRepository jpaLayoutRepository) {
+		this.catalogosRepository = catalogosRepository;
+		this.ordersLayoutsCatalogsRepository = ordersLayoutsCatalogsRepository;
+		this.estatusService = estatusService;
+		this.solicitudesRepository = solicitudesRepository;
+
+
+		this.jpaLayoutRepository = jpaLayoutRepository;
+	}
+
 	@Transactional
 	@Override
 	public List<ScCatalogosModel> guardarCatalogo(List<ScCatalogosModel> scCatalogosModels) {
 		return catalogosRepository.saveAll(scCatalogosModels);
-		
+
 	}
 
 	@Override
 	public List<ScCatalogosModel> findByIdPrototipo(Long idPrototipo) {
 		return catalogosRepository.findByIdPrototipo(idPrototipo);
 	}
-	
+
 	@Transactional
 	@Override
 	public ScCatalogosModel guardarCatalogo(ScCatalogosModel scCatalogosModels) {
@@ -54,5 +77,59 @@ public class CatalogosServiceImpl implements CatalogosService{
 	public List<ScCatalogosModel> findOrderCatalogsTelecomunicaciones(Long idLayout) {
 		return catalogosRepository.findOrderCatalogsTelecomunaciones(idLayout);
 	}
-	
+
+	@Override
+	public GenericResponse<Boolean> saveOrderCatalogs(OrdersLayoutsDTO ordersLayoutsDTO) {
+		GenericResponse<Boolean> responseService = new GenericResponse<>();
+		OrdersLayoutsCatalogsModel ordersLayouts;
+		try{
+			if (ordersLayoutsDTO.getOrders() != null) {
+				Integer totalEquipo;
+
+				SolicitudProjection valor = solicitudesRepository.findByIdLayouts(ordersLayoutsDTO.getOrders().get(0).getIdLayouts());
+				totalEquipo= Integer.valueOf(valor.getTotalEquipos());
+				String rechazo = valor.getRechazo();
+
+				if ((rechazo==null || rechazo.isEmpty())&&totalEquipo>0){
+					log.error("Este scope ya cuenta con equipos registrados previamente id :{}",ordersLayoutsDTO.getOrders().get(0).getIdLayouts());
+					throw  new BusinessException("Este scope ya cuenta con equipos registrados previamente "+ordersLayoutsDTO.getOrders().get(0).getIdLayouts());
+				}
+
+				//validar Que todos los valores de cantidades dean mayores a 1
+				ordersLayoutsCatalogsRepository.updateDesactivacionByIdLayout(ordersLayoutsDTO.getOrders().get(0).getIdLayouts(),1);
+				for (Order elt : ordersLayoutsDTO.getOrders()) {
+					ordersLayouts = ordersLayoutsCatalogsRepository.findByIdLayoutsAndIdCatalogo(elt.getIdLayouts(), elt.getIdCatalogo());
+
+					if (ordersLayouts == null) {
+						ordersLayouts = new OrdersLayoutsCatalogsModel();
+					}else{
+						log.info("elt.getIdLayouts():{}",elt.getIdLayouts());
+						jpaLayoutRepository.estatusPendienteAprobacion(elt.getIdLayouts());
+					}
+
+					ordersLayouts.setIdLayouts(elt.getIdLayouts());
+					ordersLayouts.setIdCatalogo(elt.getIdCatalogo());
+					ordersLayouts.setIdEstatus(estatusService.findByIdEstatus(0).get());
+					ordersLayouts.setCantidadDispositivos(elt.getCantidadDispositivos());
+					ordersLayouts.setEstatus(0);
+					ordersLayoutsCatalogsRepository.save(ordersLayouts);
+				}
+				responseService.setCode(0);
+				responseService.setMessage("OK");
+				responseService.setResult(true);
+
+			} else {
+				log.error("no se puede crear la solicitud Falta de informacion");
+				responseService.setCode(-1);
+				responseService.setMessage("no se puede crear la solicitud Falta de informacion");
+				responseService.setResult(false);
+			}
+		}catch (Exception e){
+			log.error(e.getMessage());
+			responseService.setCode(-1);
+			responseService.setMessage(e.getMessage());
+		}
+		return  responseService;
+	};
 }
+

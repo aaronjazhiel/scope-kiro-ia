@@ -8,8 +8,8 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface NegocioRepository extends JpaRepository<NegocioModel, Integer>{
-    Page findAllByEstatus(Integer estatus, Pageable pageable);
+    Page findAllByEstatusNot(Integer estatus, Pageable pageable);
     NegocioModel findByIdNegocio(Integer id);
 
-    Page<NegocioModel> findAllByDescNegocio(String nombreNegocio,Pageable page);
+    Page<NegocioModel> findAllByDescNegocioAndEstatusNot(String nombreNegocio,Integer estatus,Pageable page);
 }

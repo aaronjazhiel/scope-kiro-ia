@@ -21,7 +21,7 @@ public interface SolicitudesRepository extends JpaRepository<LayoutsModel, Integ
 			"			   LAY.DESC_ESTATUS descEstatus, " +
 			"			   FORMAT(LAY.ULTIMA_MODIFICACION, '"+dateFormat+"') ultimaModificacion, " +
 			"              LAY.COMENTARIOS comentarios, LAY.FLUJO_APROBACION flujoAprobacion, LAY.ESTADO_APROBACION estadoAprobacion, " +
-			"			   LAY.RECHAZO rechazo, LAY.TIPO_SOLICITUD tipoSolicitud, LAY.ID_FORMATO idFormato, LAY.DESC_FORMATO descFormato, LAY.TOTAL_EQUIPOS totalEquipos ";
+			"			   LAY.RECHAZO rechazo, LAY.TIPO_SOLICITUD tipoSolicitud, LAY.ID_FORMATO idFormato, LAY.DESC_FORMATO descFormato, LAY.TOTAL_EQUIPOS totalEquipos, LAY.PROPIETARIO ";
 
 	String baseFrom = "FROM SC_SOLICITUDES_VW LAY ";
 
@@ -37,7 +37,7 @@ public interface SolicitudesRepository extends JpaRepository<LayoutsModel, Integ
 
 	String idEstatusCondition = "AND (:idEstatus IS NULL OR LAY.ID_ESTATUS = :idEstatus) ";
 
-	String fileNameCondition = "AND (:descSolicitud IS NULL OR (LAY.LAYOUT_CAD like %:descSolicitud% OR LAY.LAYOUT_PDF like %:descSolicitud%)) ";
+	String fileNameCondition = "AND (:descSolicitud IS NULL OR ( LAY.ID_LAYOUTS like %:descSolicitud% OR LAY.LAYOUT_CAD like %:descSolicitud% OR LAY.LAYOUT_PDF like %:descSolicitud%)) ";
 
 	@Query(value = baseProjection + baseFrom + baseConditions + negocioCondition + formatoNegocioCondition + tipoSolicitudCondition + idEstatusCondition + fileNameCondition,
 		   countQuery = baseCount + baseFrom + baseConditions + negocioCondition + formatoNegocioCondition + tipoSolicitudCondition + idEstatusCondition + fileNameCondition, nativeQuery = true)
@@ -48,5 +48,11 @@ public interface SolicitudesRepository extends JpaRepository<LayoutsModel, Integ
 											  		Integer idEstatus,
 													 String descSolicitud,
 											  	   Pageable pageable);
+
+
+	String condicionId = "WHERE LAY.ID_LAYOUTS= :idLayaouts  ";
+
+	@Query(value = baseProjection + baseFrom  +condicionId, nativeQuery = true)
+	SolicitudProjection findByIdLayouts(Long idLayaouts);
 
 }

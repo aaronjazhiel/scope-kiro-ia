@@ -55,6 +55,9 @@ public class ScCatalogosModel {
 	@Column(name = "DESCRIPCION") 
 	private String descripcion;
 
+	@Column(name = "ESTATUS")
+	private String estatus;
+
 	@Column(name = "CANTIDAD_DISPOSITIVO")
 	private long cantidadDispositivo;
 	
