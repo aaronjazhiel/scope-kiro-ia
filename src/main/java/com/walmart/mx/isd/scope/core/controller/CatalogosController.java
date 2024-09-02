@@ -114,15 +114,17 @@ public class CatalogosController {
 		}else{
 			// datos rechazados
 			catalogosModels = catalogosService.findOrderCatalogs(idLayout);
-
-			listRechazo = Stream.of(layout.getRechazo().split(","))
-					.map(Long::parseLong).collect(Collectors.toList());
-//Peticion que trae todos los Layouts con estatus aprobado del operador Plataformas
-			List<String> rechazos = new ArrayList<String>();
-			for (Long rechazo : listRechazo) {
-				rechazos.add(estatusService.findByIdEstatus(Math.toIntExact(rechazo)).get().getDescEstatus());
+			if (layout.getRechazo()!=null){
+				listRechazo = Stream.of(layout.getRechazo().split(","))
+						.map(Long::parseLong).collect(Collectors.toList());
+				//Peticion que trae todos los Layouts con estatus aprobado del operador Plataformas
+				List<String> rechazos = new ArrayList<String>();
+				for (Long rechazo : listRechazo) {
+					rechazos.add(estatusService.findByIdEstatus(Math.toIntExact(rechazo)).get().getDescEstatus());
+				}
+				orderFullDTO.setRechazos(rechazos);
 			}
-			orderFullDTO.setRechazos(rechazos);
+
 		}
 
 
