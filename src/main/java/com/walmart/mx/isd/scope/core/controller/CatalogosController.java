@@ -100,8 +100,7 @@ public class CatalogosController {
 		orderFullDTO.setIdLayout(idLayout);
 
 		LayoutsModel layout = layoutInterfaceService.getLayout(Integer.valueOf(idLayout.toString()));
-
-		if (grupo.contains("APROBADOR")||grupo.equals("MX-SCOPE-ADMIN")&&layout.getRechazo()==null||layout.getRechazo().isEmpty()) {
+		if (grupo.contains("APROBADOR")||grupo.equals("MX-SCOPE-ADMIN")&&layout.getRechazo()==null) {
 			if (grupo.contains("PROTOTIPOS")||grupo.equals("MX-SCOPE-ADMIN")) {
 				catalogosModels = catalogosService.findOrderCatalogs(idLayout);
 			}else if (grupo.contains("PLATAFORMAS")) {
@@ -115,6 +114,7 @@ public class CatalogosController {
 		}else{
 			// datos rechazados
 			catalogosModels = catalogosService.findOrderCatalogs(idLayout);
+
 			listRechazo = Stream.of(layout.getRechazo().split(","))
 					.map(Long::parseLong).collect(Collectors.toList());
 //Peticion que trae todos los Layouts con estatus aprobado del operador Plataformas
