@@ -1,5 +1,6 @@
 package com.walmart.mx.isd.scope.core.services;
 
+import com.walmart.mx.isd.scope.core.dto.AdministradorCatalogoEnum;
 import com.walmart.mx.isd.scope.core.dto.Catalog;
 import com.walmart.mx.isd.scope.core.dto.CatalogoRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
@@ -17,6 +18,7 @@ import com.walmart.mx.isd.scope.core.response.CatalogResponse;
 import com.walmart.mx.isd.scope.core.response.FormatoNegocioResponse;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
 import com.walmart.mx.isd.scope.core.response.PrototipoResponse;
+import com.walmart.mx.isd.scope.core.response.ResponseFileAdmin;
 import com.walmart.mx.isd.scope.core.utils.ScopeUtils;
 import com.walmart.mx.isd.scope.core.utils.Utileria;
 import lombok.extern.slf4j.Slf4j;
@@ -25,9 +27,9 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -40,6 +42,7 @@ public class AdministracionCatalogoService {
     private final NegocioRepository negocioRepository;
     private final CatalogosAdministracionRepository catalogosAdministracionRepository;
     private final FormatosNegocioRepository formatosNegocioRepository;
+    private  Integer desactivadoEstatus=2;
 
     public AdministracionCatalogoService(TiposRepository tiposRepository, PrototipoRepository prototipoRepository, Utileria utileria, NegocioRepository negocioRepository, CatalogosAdministracionRepository catalogosAdministracionRepository, FormatosNegocioRepository formatosNegocioRepository) {
         this.tiposRepository = tiposRepository;
@@ -54,9 +57,8 @@ public class AdministracionCatalogoService {
         GenericResponse response = new GenericResponse();
         try{
             pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"id");
-            //crear utileria para simplificar codigo
             Pageable page = utileria.getPage(pageParams);
-            Page<Tipos> responseBd = tiposRepository.findAllByEstatus(1,page);
+            Page<Tipos> responseBd = tiposRepository.findAllByEstatusNot(desactivadoEstatus,page);
             response.setCode(0);
             response.setMessage("OK");
             response.setResult(responseBd);
@@ -66,45 +68,25 @@ public class AdministracionCatalogoService {
         }
         return response;
     }
-    public GenericResponse<Integer> mergeTipoEquipos(CatalogoRequest request) {
-        log.info("mergeTipoEquipos::REQUEST::{}", request);
-        GenericResponse<Integer> response = new GenericResponse<>();
 
-        try{
-            Tipos tipoEquipo;
-            tipoEquipo = tiposRepository.findById(request.getId());
-            if(tipoEquipo==null){
-                tipoEquipo = new Tipos();
-            }
-            tipoEquipo.setNombre(request.getNombre());
-            tipoEquipo.setEstatus(1);
-            tipoEquipo=tiposRepository.save(tipoEquipo);
-
-            response.setCode(0);
-            response.setMessage("OK");
-            response.setResult(tipoEquipo.getId());
-        }catch (Exception e){
-            response.setCode(-1);
-            response.setMessage(e.getMessage());
-            log.error("mergeTipoEquipos::Exception::{}",e.getMessage());
-        }
-
-        return response;
-    }
     public GenericResponse<Page<PrototipoResponse>> getPrototipoList(PageParams pageParams) {
         GenericResponse response = new GenericResponse();
         try{
+
             PageImpl<PrototipoResponse> valor=null;
             pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idPrototipo");
             //crear utileria para simplificar codigo
             Pageable page = utileria.getPage(pageParams);
             Page<PrototipoModelo> responseBd;
 
-            if(pageParams.getDescFormato()!=null&&!pageParams.getDescFormato().isEmpty()){
-                responseBd = prototipoRepository.findBySecondaryEntityAttribute(pageParams.getDescFormato(),page);
-
+            if(pageParams.getIdPrototipo()!=null){
+                responseBd = prototipoRepository.findByIdPrototipoAndEstatusNot(Long.valueOf(pageParams.getIdPrototipo()),desactivadoEstatus,page);
+            }else if(pageParams.getDescFormato()!=null&&!pageParams.getDescFormato().isEmpty()){
+                responseBd = prototipoRepository.findBySecondaryEntityAttribute(pageParams.getDescFormato(),desactivadoEstatus,page);
+            }else if(pageParams.getDescPrototipo()!=null&&!pageParams.getDescPrototipo().isEmpty()) {
+                responseBd = prototipoRepository.findByDescPrototipoAndEstatusNot(pageParams.getDescPrototipo(), desactivadoEstatus,page);
             }else{
-                responseBd = prototipoRepository.findAllByEstatus(1,page);
+                responseBd = prototipoRepository.findAllByEstatusNot(desactivadoEstatus,page);
             }
 
 
@@ -115,6 +97,7 @@ public class AdministracionCatalogoService {
                         prototipoResponse.setIdFormato(elt.getIdFormato());
                         prototipoResponse.setDescFormato(elt.getFormatoNegocioModel().getDescFormato());
                         prototipoResponse.setDescPrototipo(elt.getDescPrototipo());
+                        prototipoResponse.setEstatus(elt.getEstatus());
                         return prototipoResponse;
 
                     })
@@ -140,9 +123,9 @@ public class AdministracionCatalogoService {
             //crear utileria para simplificar codigo
             Pageable page = utileria.getPage(pageParams);
             if(pageParams.getDescNegocio()!=null&&!pageParams.getDescNegocio().isEmpty()){
-                responseBd = negocioRepository.findAllByDescNegocio(pageParams.getDescNegocio(),page);
+                responseBd = negocioRepository.findAllByDescNegocioAndEstatusNot(pageParams.getDescNegocio(),desactivadoEstatus,page);
             }else{
-                 responseBd = negocioRepository.findAllByEstatus(1,page);
+                responseBd = negocioRepository.findAllByEstatusNot(desactivadoEstatus,page);
             }
 
             response.setCode(0);
@@ -164,15 +147,15 @@ public class AdministracionCatalogoService {
             pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idCatalogo");
             Pageable page = utileria.getPage(pageParams);
 
-            if(pageParams.getDescPrototipo()!=null&&!pageParams.getDescPrototipo().isEmpty()&&pageParams.getTipo()!=null){
-                responseBd = catalogosAdministracionRepository.findBySecondaryAll(pageParams.getDescPrototipo(),pageParams.getTipo(), page);
 
+            if(pageParams.getDescPrototipo()!=null&&!pageParams.getDescPrototipo().isEmpty()&&pageParams.getTipo()!=null){
+                responseBd = catalogosAdministracionRepository.findBySecondaryAll(pageParams.getDescPrototipo(),pageParams.getTipo(), desactivadoEstatus,page);
             }else if (pageParams.getDescPrototipo()!=null&&!pageParams.getDescPrototipo().isEmpty()){
-                responseBd = catalogosAdministracionRepository.findBySecondaryEntityAttribute(pageParams.getDescPrototipo(), page);
+                responseBd = catalogosAdministracionRepository.findBySecondaryEntityAttribute(pageParams.getDescPrototipo(),desactivadoEstatus, page);
             }else if(pageParams.getTipo()!=null) {
-                responseBd = catalogosAdministracionRepository.findBySecondaryTipo(pageParams.getTipo(), page);
+                responseBd = catalogosAdministracionRepository.findBySecondaryTipo(pageParams.getTipo(), desactivadoEstatus,page);
             }else{
-                 responseBd = catalogosAdministracionRepository.findAllByEstatus(1, page);
+                responseBd = catalogosAdministracionRepository.findAllByEstatusNot(desactivadoEstatus, page);
             }
 
             productosModificados = responseBd.getContent().stream()
@@ -229,13 +212,13 @@ public class AdministracionCatalogoService {
         try{
             Page<FormatoNegocioModel> responseBd;
             PageImpl<FormatoNegocioResponse> valor=null;
-            pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"IdFormato");
+            pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idFormato");
             Pageable page = utileria.getPage(pageParams);
 
             if(pageParams.getDescNegocio()!=null&&!pageParams.getDescNegocio().isEmpty()){
-                responseBd=  formatosNegocioRepository.findByNombreNecio(pageParams.getDescNegocio(),page);
+                responseBd=  formatosNegocioRepository.findByNombreNecio(pageParams.getDescNegocio(),desactivadoEstatus,page);
             }else{
-                responseBd = formatosNegocioRepository.findAllByEstatus(1,page);
+                responseBd = formatosNegocioRepository.findAllByEstatusNot(desactivadoEstatus,page);
             }
 
             List<FormatoNegocioResponse> productosModificados = responseBd.getContent().stream()
@@ -245,6 +228,7 @@ public class AdministracionCatalogoService {
                         formatoNegocioResponse.setIdNegocio(elt.getIdNegocio());
                         formatoNegocioResponse.setDescFormato(elt.getDescFormato());
                         formatoNegocioResponse.setDescNegocio(elt.getNegocioModel().getDescNegocio());
+                        formatoNegocioResponse.setEstatus(elt.getEstatus());
                         return formatoNegocioResponse;
 
                     })
@@ -261,6 +245,125 @@ public class AdministracionCatalogoService {
         }
         return response;
     }
+
+
+    public GenericResponse<Boolean> updateStatusTipoEquipo(Long id) {
+        log.info("updateStatusEquipo::REQUEST::{}", id);
+        GenericResponse<Boolean> response = new GenericResponse<>();
+        try{
+            Tipos tipoEquipo;
+            tipoEquipo = tiposRepository.findById(Math.toIntExact(id));
+            if(tipoEquipo==null){
+                throw new Exception("no existe el id "+id);
+            }
+            Integer status = tipoEquipo.getEstatus().equals(1) ? 0 : 1;
+            tipoEquipo.setEstatus(status);
+            tiposRepository.save(tipoEquipo);
+
+            response.setCode(0);
+            response.setMessage("OK");
+            response.setResult(true);
+        }catch (Exception e){
+            response.setCode(-1);
+            response.setMessage(e.getMessage());
+            log.error("updateStatusEquipo::Exception::{}",e.getMessage());
+        }
+
+        return response;
+    }
+    public GenericResponse<Boolean> updateStatusPrototipos(Long id) {
+        log.info("updateStatusPrototipos::REQUEST::{}", id);
+        GenericResponse<Boolean> response = new GenericResponse<>();
+        try{
+            PrototipoModelo prototipoModelo = prototipoRepository.findByIdPrototipo(id);
+            if(prototipoModelo==null){
+                throw new Exception("no existe el id "+id);
+            }
+            Integer status = prototipoModelo.getEstatus().equals(1) ? 0 : 1;
+            prototipoModelo.setEstatus(status);
+            prototipoRepository.save(prototipoModelo);
+
+            response.setCode(0);
+            response.setMessage("OK");
+            response.setResult(true);
+        }catch (Exception e){
+            response.setCode(-1);
+            response.setMessage(e.getMessage());
+            log.error("eliminarTipoEquipo::Exception::{}",e.getMessage());
+        }
+
+        return response;
+    }
+    public GenericResponse<Boolean> updateStatusNegocios(Long id) {
+        log.info("updateStatusNegocios::REQUEST::{}", id);
+        GenericResponse<Boolean> response = new GenericResponse<>();
+        try{
+            NegocioModel negocios = negocioRepository.findByIdNegocio(Math.toIntExact(id));
+            if(negocios==null){
+                throw new Exception("no existe el id "+id);
+            }
+            Integer status = negocios.getEstatus().equals(1) ? 0 : 1;
+            negocios.setEstatus(status);
+            negocioRepository.save(negocios);
+
+            response.setCode(0);
+            response.setMessage("OK");
+            response.setResult(true);
+        }catch (Exception e){
+            response.setCode(-1);
+            response.setMessage(e.getMessage());
+            log.error("updateStatusNegocios::Exception::{}",e.getMessage());
+        }
+
+        return response;
+    }
+    public GenericResponse<Boolean> updateStatusformatoNegocio(Long id) {
+        log.info("updateStatusformatoNegocio::REQUEST::{}", id);
+        GenericResponse<Boolean> response = new GenericResponse<>();
+        try{
+            FormatoNegocioModel fomatoNegocio = formatosNegocioRepository.findByIdFormato(Math.toIntExact(id));
+            if(fomatoNegocio==null){
+                throw new Exception("no existe el id "+id);
+            }
+            Integer status = fomatoNegocio.getEstatus().equals(1) ? 0 : 1;
+            fomatoNegocio.setEstatus(status);
+            formatosNegocioRepository.save(fomatoNegocio);
+
+            response.setCode(0);
+            response.setMessage("OK");
+            response.setResult(true);
+        }catch (Exception e){
+            response.setCode(-1);
+            response.setMessage(e.getMessage());
+            log.error("updateStatusformatoNegocio::Exception::{}",e.getMessage());
+        }
+
+        return response;
+    }
+    public GenericResponse<Boolean> updateStatusEquipos(Long id) {
+        log.info("updateStatusCatalgos::REQUEST::{}", id);
+        GenericResponse<Boolean> response = new GenericResponse<>();
+        try{
+            ScCatalogosAdministracionModel catalogo = catalogosAdministracionRepository.findByIdCatalogo(id);
+            if(catalogo==null){
+                throw new Exception("no existe el id "+id);
+            }
+            Integer status = catalogo.getEstatus().equals(1) ? 0 : 1;
+            catalogo.setEstatus(status);
+            catalogosAdministracionRepository.save(catalogo);
+
+            response.setCode(0);
+            response.setMessage("OK");
+            response.setResult(true);
+        }catch (Exception e){
+            response.setCode(-1);
+            response.setMessage(e.getMessage());
+            log.error("updateStatusCatalgos::Exception::{}",e.getMessage());
+        }
+
+        return response;
+    }
+
     public GenericResponse<Boolean> desactivarEquipo(Long id) {
         log.info("eliminarTipoEquipo::REQUEST::{}", id);
         GenericResponse<Boolean> response = new GenericResponse<>();
@@ -271,7 +374,7 @@ public class AdministracionCatalogoService {
                 throw new Exception("no existe el id "+id);
             }
 
-            tipoEquipo.setEstatus(0);
+            tipoEquipo.setEstatus(2);
             tiposRepository.save(tipoEquipo);
 
             response.setCode(0);
@@ -293,7 +396,7 @@ public class AdministracionCatalogoService {
             if(prototipoModelo==null){
                 throw new Exception("no existe el id "+id);
             }
-            prototipoModelo.setEstatus(0);
+            prototipoModelo.setEstatus(2);
             prototipoRepository.save(prototipoModelo);
 
             response.setCode(0);
@@ -315,7 +418,7 @@ public class AdministracionCatalogoService {
             if(negocios==null){
                 throw new Exception("no existe el id "+id);
             }
-            negocios.setEstatus(0);
+            negocios.setEstatus(2);
             negocioRepository.save(negocios);
 
             response.setCode(0);
@@ -337,7 +440,7 @@ public class AdministracionCatalogoService {
             if(fomatoNegocio==null){
                 throw new Exception("no existe el id "+id);
             }
-            fomatoNegocio.setEstatus(0);
+            fomatoNegocio.setEstatus(2);
             formatosNegocioRepository.save(fomatoNegocio);
 
             response.setCode(0);
@@ -359,7 +462,7 @@ public class AdministracionCatalogoService {
             if(catalogo==null){
                 throw new Exception("no existe el id "+id);
             }
-            catalogo.setEstatus(0);
+            catalogo.setEstatus(2);
             catalogosAdministracionRepository.save(catalogo);
 
             response.setCode(0);
@@ -369,6 +472,32 @@ public class AdministracionCatalogoService {
             response.setCode(-1);
             response.setMessage(e.getMessage());
             log.error("desactivarCatalgos::Exception::{}",e.getMessage());
+        }
+
+        return response;
+    }
+
+    public GenericResponse<Integer> mergeTipoEquipos(CatalogoRequest request) {
+        log.info("mergeTipoEquipos::REQUEST::{}", request);
+        GenericResponse<Integer> response = new GenericResponse<>();
+
+        try{
+            Tipos tipoEquipo;
+            tipoEquipo = tiposRepository.findById(request.getId());
+            if(tipoEquipo==null){
+                tipoEquipo = new Tipos();
+            }
+            tipoEquipo.setNombre(request.getNombre());
+            tipoEquipo.setEstatus(1);
+            tipoEquipo=tiposRepository.save(tipoEquipo);
+
+            response.setCode(0);
+            response.setMessage("OK");
+            response.setResult(tipoEquipo.getId());
+        }catch (Exception e){
+            response.setCode(-1);
+            response.setMessage(e.getMessage());
+            log.error("mergeTipoEquipos::Exception::{}",e.getMessage());
         }
 
         return response;
@@ -387,9 +516,6 @@ public class AdministracionCatalogoService {
             }else{
                 negocios = new NegocioModel();
             }
-
-
-
 
             negocios.setDescNegocio(request.getDescNegocio());
             negocios.setEstatus(1);
@@ -545,6 +671,34 @@ public class AdministracionCatalogoService {
         }
 
         return response;
+    }
+
+    public GenericResponse<ResponseFileAdmin> exportTableToExcel(AdministradorCatalogoEnum tableName) throws IOException {
+        GenericResponse<ResponseFileAdmin> responseService = new GenericResponse<ResponseFileAdmin>();
+        List<?> models;
+
+        switch (tableName.name()) {
+            case "TIPO_EQUIPO":
+                models = tiposRepository.findAll();  //OK
+                break;
+            case "PROTOTIPO":
+                models = prototipoRepository.findAll();
+                break;
+            case "NEGOCIO":
+                models = negocioRepository.findAll();  //OK
+                break;
+            case "EQUIPO":
+                models = catalogosAdministracionRepository.findAll();
+                break;
+            case "FORMATO_NEGOCIO":
+                models = formatosNegocioRepository.findAll();
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown table: " + tableName);
+        }
+        ResponseFileAdmin repsonseExe = utileria.generateExcel(models);
+        responseService.setResult(repsonseExe);
+        return responseService;
     }
 }
 

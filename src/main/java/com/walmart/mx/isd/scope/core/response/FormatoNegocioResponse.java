@@ -12,5 +12,6 @@ public class FormatoNegocioResponse {
     private  String descNegocio;
     private Integer idFormato;
     private  String descFormato;
+    private  Integer estatus;
 
 }

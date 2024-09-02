@@ -54,5 +54,12 @@ public class ScHistorialComentario implements Serializable{
 	
 	@Column(name = "USUARIO")
 	private String usuario;
-	
+
+
+	@Column(name = "TIPO_SOLICITUD")
+	private String tipoSolicitud;
+
+	@Column(name = "PERFIL_VALIDACION")
+	private String perfilValidacion;
+
 }

@@ -20,7 +20,7 @@ public interface HistorialComentarioRepository extends JpaRepository<ScHistorial
 	
 //query que trar el comentario del leyout solicitado	
 	@Query(value ="SELECT SHC.ID_HISTORIAL,shc.ID_LAYOUTS, shc.FECHA_COMENTARIO ,shc.COMENTARIOS, "
-	+ "shc.USUARIO "
+	+ "shc.USUARIO, shc.PERFIL_VALIDACION,shc.TIPO_SOLICITUD "
 	+ "FROM SC_HISTORIAL_COMENTARIO shc  "
 	+ "INNER JOIN SC_LAYOUTS solc ON solc.ID_LAYOUTS = shc.ID_LAYOUTS  "
 	+ "WHERE solc.ID_LAYOUTS  = ?1", nativeQuery = true)
