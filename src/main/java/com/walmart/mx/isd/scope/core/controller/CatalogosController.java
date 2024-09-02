@@ -114,7 +114,7 @@ public class CatalogosController {
 		}else{
 			// datos rechazados
 			catalogosModels = catalogosService.findOrderCatalogs(idLayout);
-			if (layout.getRechazo()!=null){
+			if (layout.getRechazo()!=null&&!layout.getRechazo().isEmpty()){
 				listRechazo = Stream.of(layout.getRechazo().split(","))
 						.map(Long::parseLong).collect(Collectors.toList());
 				//Peticion que trae todos los Layouts con estatus aprobado del operador Plataformas
