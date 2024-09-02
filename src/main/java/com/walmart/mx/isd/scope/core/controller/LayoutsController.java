@@ -54,6 +54,7 @@ public class LayoutsController {
 	Utileria utileria;
 
 
+
 	@GetMapping(path = "/solicitudes", produces = MediaType.APPLICATION_JSON_VALUE)
 	public GenericResponse<Page<SolicitudProjection>> getSolicitudes(@RequestParam("grupo") String grupo,
 																	 @RequestParam(name = "idFormato", required = false) Integer idFormato,
