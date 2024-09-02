@@ -58,7 +58,7 @@ public interface JpaLayoutRepository extends JpaRepository<LayoutsModel, Integer
 
 	@Modifying
 	@Transactional
-	@Query(value = "UPDATE  SC_LAYOUTS SET ID_ESTATUS = 0 ,RECHAZO = null   WHERE  ID_LAYOUTS=?1 ", nativeQuery = true)
+	@Query(value = "UPDATE  SC_LAYOUTS SET ID_ESTATUS = 1 ,RECHAZO = null   WHERE  ID_LAYOUTS=?1 ", nativeQuery = true)
 	public void estatusPendienteAprobacion(long idLayout);
 
 
