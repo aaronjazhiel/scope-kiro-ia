@@ -17,7 +17,7 @@ import java.util.Date;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class ViewscEquiposPadreModel {
+public class ViewscEquiposPrincipalModel {
  @Id
  @Column(name = "ID_CATALOGO")
  private Integer idCatalogo;
@@ -65,8 +65,8 @@ public class ViewscEquiposPadreModel {
  @Column(name = "ESTATUS")
  private Integer estatus;
 
- @Column(name = "ID_PADRE")
- private Integer idPadre;
+ @Column(name = "ID_PRINCIPAL")
+ private Integer idPrincipal;
 
 
 }

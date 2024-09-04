@@ -5,7 +5,8 @@ import java.util.List;
 import com.walmart.mx.isd.scope.core.dto.OrdersLayoutsDTO;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.model.ScCatalogosModel;
-import com.walmart.mx.isd.scope.core.model.ViewscEquiposPadreModel;
+import com.walmart.mx.isd.scope.core.model.ViewscEquiposPrincipalModel;
+import com.walmart.mx.isd.scope.core.model.ViewscEquiposSecundarioModel;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
 import org.springframework.data.domain.Page;
 
@@ -22,5 +23,7 @@ public interface CatalogosService {
 	public List<ScCatalogosModel> findOrderCatalogsTelecomunicaciones(Long idLayout);
 	GenericResponse<Boolean> saveOrderCatalogs(OrdersLayoutsDTO ordersLayoutsDTO);
 
-	public GenericResponse<Page<ViewscEquiposPadreModel>> getCatalogoPadre(String equipo, Integer idPrototipo, PageParams pageParams);
+	public GenericResponse<Page<ViewscEquiposPrincipalModel>> getCatalogoPrincipal(String equipo, Integer idPrototipo, PageParams pageParams);
+
+	GenericResponse<Page<ViewscEquiposSecundarioModel>> getCatalogoSecundario(Integer idCatalogo, Integer idPrototipo, PageParams pageParams);
 }

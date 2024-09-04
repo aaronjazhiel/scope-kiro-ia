@@ -12,7 +12,8 @@ import com.walmart.mx.isd.scope.core.model.LayoutsModel;
 import com.walmart.mx.isd.scope.core.model.OrdersLayoutsCatalogsModel;
 import com.walmart.mx.isd.scope.core.model.ScCatalogosModel;
 import com.walmart.mx.isd.scope.core.model.ScHistorialComentario;
-import com.walmart.mx.isd.scope.core.model.ViewscEquiposPadreModel;
+import com.walmart.mx.isd.scope.core.model.ViewscEquiposPrincipalModel;
+import com.walmart.mx.isd.scope.core.model.ViewscEquiposSecundarioModel;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
 import com.walmart.mx.isd.scope.core.services.CatalogosService;
 import com.walmart.mx.isd.scope.core.services.EstatusService;
@@ -276,25 +277,25 @@ public class CatalogosController {
 
 
 	@GetMapping(path = "/obtener/catalogo/principal", produces = MediaType.APPLICATION_JSON_VALUE)
-	public GenericResponse<Page<ViewscEquiposPadreModel>> getCatalogoPadre(@RequestParam(name = "descCatalogo",required = false) String descCatalogo,
-														  @RequestParam(name = "idPrototipo",required = false) Integer idPrototipo,
-														  @ParameterObject PageParams pageParams) throws BusinessException {
+	public GenericResponse<Page<ViewscEquiposPrincipalModel>> getCatalogoPadre(@RequestParam(name = "descCatalogo",required = false) String descCatalogo,
+																			   @RequestParam(name = "idPrototipo",required = false) Integer idPrototipo,
+																			   @ParameterObject PageParams pageParams) throws BusinessException {
 
-		GenericResponse<Page<ViewscEquiposPadreModel>> responseService= catalogosService.getCatalogoPadre(descCatalogo,idPrototipo,pageParams);
+		GenericResponse<Page<ViewscEquiposPrincipalModel>> responseService= catalogosService.getCatalogoPrincipal(descCatalogo,idPrototipo,pageParams);
 		return responseService;
 	}
 
-/*
+
 	@GetMapping(path = "/obtener/catalogo/secundario", produces = MediaType.APPLICATION_JSON_VALUE)
-	public GenericResponse<Page<ViewscEquiposPadreModel>> getCatalogo(@RequestParam(name = "idPrototipo",required = false) String idPrototipo,
-																		   @RequestParam(name = "equipo",required = false) Integer idPrototipo,
-																		   @ParameterObject PageParams pageParams) throws BusinessException {
+	public GenericResponse<Page<ViewscEquiposSecundarioModel>> getCatalogo(@RequestParam(name = "idPrototipo",required = false) Integer idPrototipo,
+																		  @RequestParam(name = "idCatalogo",required = false) Integer idCatalogo,
+																		  @ParameterObject PageParams pageParams)  {
 
-		GenericResponse<Page<ViewscEquiposPadreModel>> responseService= catalogosService.getCatalogoPadre(descCatalogo,idPrototipo,pageParams);
+		GenericResponse<Page<ViewscEquiposSecundarioModel>> responseService= catalogosService.getCatalogoSecundario(idCatalogo,idPrototipo,pageParams);
 		return responseService;
 	}
 
- */
+
 
 
 }
