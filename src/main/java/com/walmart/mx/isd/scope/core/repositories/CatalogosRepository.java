@@ -17,6 +17,7 @@ public interface CatalogosRepository extends JpaRepository<ScCatalogosModel, Lon
 
 
 
+
 // query que trae una lista de prototipos de la tabla catalogos
 	@Query(value = "SELECT sc.ID_CATALOGO, sc.ID_PROTOTIPO, sc.EQUIPO, T.NOMBRE AS TIPO, sc.UBICACION, sc.IMAGEN_CONFIGURACION, "
 			+ "sc.OPCION, sc.MODELO_NUMERO_PARTE, sc.RESPONSABLE_TI, sc.PROVEEDOR, sc.DESCRIPCION, "

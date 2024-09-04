@@ -1,6 +1,7 @@
 package com.walmart.mx.isd.scope.core.controller;
 
 import com.walmart.mx.isd.scope.core.dto.CatalogosDTO;
+import com.walmart.mx.isd.scope.core.dto.DependenciasRequest;
 import com.walmart.mx.isd.scope.core.dto.HistorialComentariosDTO;
 import com.walmart.mx.isd.scope.core.dto.OrderDTO;
 import com.walmart.mx.isd.scope.core.dto.OrderFullDTO;
@@ -296,6 +297,9 @@ public class CatalogosController {
 	}
 
 
-
-
+	@PostMapping(path = "/modificar/catalogo/principal", produces = MediaType.APPLICATION_JSON_VALUE)
+	public GenericResponse<Boolean> modificardependencias(@RequestBody DependenciasRequest request)  {
+		 GenericResponse<Boolean> responseService= catalogosService.modificarDependencias(request);
+		return responseService;
+	}
 }

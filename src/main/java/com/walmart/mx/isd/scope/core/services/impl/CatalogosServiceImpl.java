@@ -1,14 +1,18 @@
 package com.walmart.mx.isd.scope.core.services.impl;
 
+import com.walmart.mx.isd.scope.core.dto.DependenciasRequest;
 import com.walmart.mx.isd.scope.core.dto.Order;
 import com.walmart.mx.isd.scope.core.dto.OrdersLayoutsDTO;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
+import com.walmart.mx.isd.scope.core.dto.ProcesoRequest;
 import com.walmart.mx.isd.scope.core.exception.BusinessException;
 import com.walmart.mx.isd.scope.core.model.OrdersLayoutsCatalogsModel;
+import com.walmart.mx.isd.scope.core.model.ScCatalogosAdministracionModel;
 import com.walmart.mx.isd.scope.core.model.ScCatalogosModel;
 import com.walmart.mx.isd.scope.core.model.SolicitudProjection;
 import com.walmart.mx.isd.scope.core.model.ViewscEquiposPrincipalModel;
 import com.walmart.mx.isd.scope.core.model.ViewscEquiposSecundarioModel;
+import com.walmart.mx.isd.scope.core.repositories.CatalogosAdministracionRepository;
 import com.walmart.mx.isd.scope.core.repositories.CatalogosRepository;
 import com.walmart.mx.isd.scope.core.repositories.JpaLayoutRepository;
 import com.walmart.mx.isd.scope.core.repositories.OrdersLayoutsCatalogsRepository;
@@ -31,6 +35,7 @@ import java.util.List;
 @Slf4j
 public class CatalogosServiceImpl implements CatalogosService{
 
+	private  final CatalogosAdministracionRepository catalogosAdministracionRepository;
 	private  final	CatalogosRepository catalogosRepository;
 	private final	 OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository;
 	private  final 	EstatusService estatusService;
@@ -41,7 +46,8 @@ public class CatalogosServiceImpl implements CatalogosService{
 	private  final Utileria utileria;
 
 
-	public CatalogosServiceImpl(CatalogosRepository catalogosRepository, OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository, EstatusService estatusService, SolicitudesRepository solicitudesRepository, JpaLayoutRepository jpaLayoutRepository, ViewScEquiposPrincipalRepository viewScEquiposPrincipalRepository, ViewScEquiposSecundarioRepository viewScEquiposSecundarioRepository, Utileria utileria) {
+	public CatalogosServiceImpl(CatalogosAdministracionRepository catalogosAdministracionRepository, CatalogosRepository catalogosRepository, OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository, EstatusService estatusService, SolicitudesRepository solicitudesRepository, JpaLayoutRepository jpaLayoutRepository, ViewScEquiposPrincipalRepository viewScEquiposPrincipalRepository, ViewScEquiposSecundarioRepository viewScEquiposSecundarioRepository, Utileria utileria) {
+		this.catalogosAdministracionRepository = catalogosAdministracionRepository;
 		this.catalogosRepository = catalogosRepository;
 		this.ordersLayoutsCatalogsRepository = ordersLayoutsCatalogsRepository;
 		this.estatusService = estatusService;
@@ -190,6 +196,45 @@ public class CatalogosServiceImpl implements CatalogosService{
 
 		}
 		return responseService;
+	}
+
+	@Override
+	public GenericResponse<Boolean> modificarDependencias(DependenciasRequest request) {
+		GenericResponse<Boolean> response = new GenericResponse<Boolean>();
+		try{
+			ScCatalogosAdministracionModel responseBd = catalogosAdministracionRepository.findByIdCatalogo(Long.valueOf(request.getIdPrincipal()));
+			if (responseBd==null){
+				throw new BusinessException("No exite el id Principal proporcionado");
+			}
+			ScCatalogosAdministracionModel responseBdSecundario = catalogosAdministracionRepository.findByIdCatalogo(Long.valueOf(request.getIdSecundario()));
+
+			if (responseBdSecundario==null){
+				throw new BusinessException("No exise el id Secundario proporcionado");
+			}
+			if (request.getProcesoRequest().equals(ProcesoRequest.ACTIVAR)){
+				responseBdSecundario.setIdPrincipal(request.getIdPrincipal());
+				catalogosAdministracionRepository.save(responseBdSecundario);
+
+			}else if (request.getProcesoRequest().equals(ProcesoRequest.DESACTIVAR)){
+				ScCatalogosAdministracionModel validacion =catalogosAdministracionRepository.findByIdCatalogoAndIdPrincipal(request.getIdSecundario(), request.getIdPrincipal());
+				if(validacion==null){
+					throw new BusinessException("No exise la relacion   a eliminar");
+				}
+				validacion.setIdPrincipal(null);
+				catalogosAdministracionRepository.save(validacion);
+			}else{
+				throw new BusinessException("opcion no valida:{}"+request.getProcesoRequest().name());
+
+			}
+			response.setCode(0);
+			response.setMessage("OK");
+			response.setResult(true);
+		}catch (Exception e){
+			response.setCode(-1);
+			response.setMessage(e.getMessage());
+
+		}
+		return response;
 	}
 }
 
