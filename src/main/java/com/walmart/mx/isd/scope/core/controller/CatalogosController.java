@@ -275,7 +275,7 @@ public class CatalogosController {
 	}
 
 
-	@GetMapping(path = "/obtener/catalogo/padre", produces = MediaType.APPLICATION_JSON_VALUE)
+	@GetMapping(path = "/obtener/catalogo/principal", produces = MediaType.APPLICATION_JSON_VALUE)
 	public GenericResponse<Page<ViewscEquiposPadreModel>> getCatalogoPadre(@RequestParam(name = "descCatalogo",required = false) String descCatalogo,
 														  @RequestParam(name = "idPrototipo",required = false) Integer idPrototipo,
 														  @ParameterObject PageParams pageParams) throws BusinessException {
@@ -283,4 +283,18 @@ public class CatalogosController {
 		GenericResponse<Page<ViewscEquiposPadreModel>> responseService= catalogosService.getCatalogoPadre(descCatalogo,idPrototipo,pageParams);
 		return responseService;
 	}
+
+/*
+	@GetMapping(path = "/obtener/catalogo/secundario", produces = MediaType.APPLICATION_JSON_VALUE)
+	public GenericResponse<Page<ViewscEquiposPadreModel>> getCatalogo(@RequestParam(name = "idPrototipo",required = false) String idPrototipo,
+																		   @RequestParam(name = "equipo",required = false) Integer idPrototipo,
+																		   @ParameterObject PageParams pageParams) throws BusinessException {
+
+		GenericResponse<Page<ViewscEquiposPadreModel>> responseService= catalogosService.getCatalogoPadre(descCatalogo,idPrototipo,pageParams);
+		return responseService;
+	}
+
+ */
+
+
 }

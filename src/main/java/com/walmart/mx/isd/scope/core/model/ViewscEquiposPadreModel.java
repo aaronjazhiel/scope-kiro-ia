@@ -13,7 +13,7 @@ import java.util.Date;
 
 
 @Entity
-@Table(name = "SC_EQUIPOS_PADRE_VW")
+@Table(name = "SC_EQUIPOS_PRINCIPAL_VW")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
