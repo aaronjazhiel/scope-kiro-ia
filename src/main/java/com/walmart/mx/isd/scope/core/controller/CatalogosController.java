@@ -275,7 +275,7 @@ public class CatalogosController {
 	}
 
 
-	@GetMapping(path = "/obtener/catalogo", produces = MediaType.APPLICATION_JSON_VALUE)
+	@GetMapping(path = "/obtener/catalogo/padre", produces = MediaType.APPLICATION_JSON_VALUE)
 	public GenericResponse<Page<ViewscEquiposPadreModel>> getCatalogoPadre(@RequestParam(name = "descCatalogo",required = false) String descCatalogo,
 														  @RequestParam(name = "idPrototipo",required = false) Integer idPrototipo,
 														  @ParameterObject PageParams pageParams) throws BusinessException {
