@@ -16,7 +16,7 @@ import java.util.List;
 @Repository
 public interface ViewScEquiposPadreRepository extends JpaRepository<ViewscEquiposPadreModel, Long> {
 
-	@Query("SELECT p FROM ViewscEquiposPadreModel p  WHERE p.idPrototipo = :idPrototipo AND (:descCatalogo IS NULL OR ( CONCAT(p.idCatalogo+'')  like %:descCatalogo% OR p.equipo like %:descCatalogo% )) ")
+	@Query("SELECT p FROM ViewscEquiposPadreModel p  WHERE p.estatus=1 AND p.idPrototipo = :idPrototipo AND (:descCatalogo IS NULL OR ( CONCAT(p.idCatalogo+'')  like %:descCatalogo% OR p.equipo like %:descCatalogo% )) ")
 	Page<ViewscEquiposPadreModel> findAllByIdCatalogoLikeOrEquipoAndIdPrototipo(String descCatalogo, Integer idPrototipo, Pageable pageable);
 
 }
