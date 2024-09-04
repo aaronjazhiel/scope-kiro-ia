@@ -5,11 +5,14 @@ import com.walmart.mx.isd.scope.core.dto.HistorialComentariosDTO;
 import com.walmart.mx.isd.scope.core.dto.OrderDTO;
 import com.walmart.mx.isd.scope.core.dto.OrderFullDTO;
 import com.walmart.mx.isd.scope.core.dto.OrdersLayoutsDTO;
+import com.walmart.mx.isd.scope.core.dto.PageParams;
+import com.walmart.mx.isd.scope.core.exception.BusinessException;
 import com.walmart.mx.isd.scope.core.model.EstatusModel;
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
 import com.walmart.mx.isd.scope.core.model.OrdersLayoutsCatalogsModel;
 import com.walmart.mx.isd.scope.core.model.ScCatalogosModel;
 import com.walmart.mx.isd.scope.core.model.ScHistorialComentario;
+import com.walmart.mx.isd.scope.core.model.ViewscEquiposPadreModel;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
 import com.walmart.mx.isd.scope.core.services.CatalogosService;
 import com.walmart.mx.isd.scope.core.services.EstatusService;
@@ -19,7 +22,9 @@ import com.walmart.mx.isd.scope.core.services.historialComentarioService;
 import com.walmart.mx.isd.scope.core.utils.JwtUtil;
 import com.walmart.mx.isd.scope.core.utils.ScopeUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.springdoc.api.annotations.ParameterObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -269,4 +274,13 @@ public class CatalogosController {
 		return ResponseEntity.ok().body(HttpStatus.ACCEPTED);
 	}
 
+
+	@GetMapping(path = "/obtener/catalogo", produces = MediaType.APPLICATION_JSON_VALUE)
+	public GenericResponse<Page<ViewscEquiposPadreModel>> getCatalogoPadre(@RequestParam(name = "descCatalogo",required = false) String descCatalogo,
+														  @RequestParam(name = "idPrototipo",required = false) Integer idPrototipo,
+														  @ParameterObject PageParams pageParams) throws BusinessException {
+
+		GenericResponse<Page<ViewscEquiposPadreModel>> responseService= catalogosService.getCatalogoPadre(descCatalogo,idPrototipo,pageParams);
+		return responseService;
+	}
 }

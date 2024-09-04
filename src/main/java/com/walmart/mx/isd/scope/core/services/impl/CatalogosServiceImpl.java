@@ -2,18 +2,24 @@ package com.walmart.mx.isd.scope.core.services.impl;
 
 import com.walmart.mx.isd.scope.core.dto.Order;
 import com.walmart.mx.isd.scope.core.dto.OrdersLayoutsDTO;
+import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.exception.BusinessException;
 import com.walmart.mx.isd.scope.core.model.OrdersLayoutsCatalogsModel;
 import com.walmart.mx.isd.scope.core.model.ScCatalogosModel;
 import com.walmart.mx.isd.scope.core.model.SolicitudProjection;
+import com.walmart.mx.isd.scope.core.model.ViewscEquiposPadreModel;
 import com.walmart.mx.isd.scope.core.repositories.CatalogosRepository;
 import com.walmart.mx.isd.scope.core.repositories.JpaLayoutRepository;
 import com.walmart.mx.isd.scope.core.repositories.OrdersLayoutsCatalogsRepository;
 import com.walmart.mx.isd.scope.core.repositories.SolicitudesRepository;
+import com.walmart.mx.isd.scope.core.repositories.ViewScEquiposPadreRepository;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
 import com.walmart.mx.isd.scope.core.services.CatalogosService;
 import com.walmart.mx.isd.scope.core.services.EstatusService;
+import com.walmart.mx.isd.scope.core.utils.Utileria;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,9 +34,11 @@ public class CatalogosServiceImpl implements CatalogosService{
 	private  final 	EstatusService estatusService;
 	private  final SolicitudesRepository solicitudesRepository;
 	private final JpaLayoutRepository jpaLayoutRepository;
+	private  final  ViewScEquiposPadreRepository viewScEquiposPadreRepository;
+	private  final Utileria utileria;
 
 
-	public CatalogosServiceImpl(CatalogosRepository catalogosRepository, OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository, EstatusService estatusService, SolicitudesRepository solicitudesRepository, JpaLayoutRepository jpaLayoutRepository) {
+	public CatalogosServiceImpl(CatalogosRepository catalogosRepository, OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository, EstatusService estatusService, SolicitudesRepository solicitudesRepository, JpaLayoutRepository jpaLayoutRepository, ViewScEquiposPadreRepository viewScEquiposPadreRepository, Utileria utileria) {
 		this.catalogosRepository = catalogosRepository;
 		this.ordersLayoutsCatalogsRepository = ordersLayoutsCatalogsRepository;
 		this.estatusService = estatusService;
@@ -38,6 +46,8 @@ public class CatalogosServiceImpl implements CatalogosService{
 
 
 		this.jpaLayoutRepository = jpaLayoutRepository;
+		this.viewScEquiposPadreRepository = viewScEquiposPadreRepository;
+		this.utileria = utileria;
 	}
 
 	@Transactional
@@ -130,6 +140,28 @@ public class CatalogosServiceImpl implements CatalogosService{
 			responseService.setMessage(e.getMessage());
 		}
 		return  responseService;
-	};
+	}
+
+	@Override
+	public GenericResponse<Page<ViewscEquiposPadreModel>> getCatalogoPadre(String descCatalogo, Integer idPrototipo, PageParams pageParams) {
+		GenericResponse<Page<ViewscEquiposPadreModel>> responseService =new GenericResponse<Page<ViewscEquiposPadreModel>>();
+		try{
+			if (idPrototipo ==null){
+				throw  new BusinessException("idPrototipo es obligatorio");
+			}
+			pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idCatalogo");
+			Pageable page = utileria.getPage(pageParams);
+			Page<ViewscEquiposPadreModel> response =
+					viewScEquiposPadreRepository.findAllByIdCatalogoLikeOrEquipoAndIdPrototipo(descCatalogo,idPrototipo, page);
+			responseService.setCode(0);
+			responseService.setMessage("OK");
+			responseService.setResult(response);
+
+		}catch (Exception e){
+			responseService.setCode(-1);
+			responseService.setMessage(e.getMessage());
+		}
+		return responseService;
+	}
 }
 
