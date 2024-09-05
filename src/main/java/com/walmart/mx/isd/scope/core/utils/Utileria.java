@@ -7,6 +7,7 @@ import com.walmart.mx.isd.scope.core.model.FormatoNegocioModel;
 import com.walmart.mx.isd.scope.core.model.GrupoModel;
 import com.walmart.mx.isd.scope.core.model.NegocioModel;
 import com.walmart.mx.isd.scope.core.model.PrototipoModelo;
+import com.walmart.mx.isd.scope.core.model.ScCatalogosAdministracionModel;
 import com.walmart.mx.isd.scope.core.repositories.EstatusRepository;
 import com.walmart.mx.isd.scope.core.repositories.FormatosNegocioRepository;
 import com.walmart.mx.isd.scope.core.repositories.GrupoRepository;
@@ -15,9 +16,11 @@ import com.walmart.mx.isd.scope.core.repositories.PrototipoRepository;
 import com.walmart.mx.isd.scope.core.response.ResponseFileAdmin;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.formula.functions.T;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.CreationHelper;
 import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
@@ -40,13 +43,19 @@ import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.time.LocalDate;
+import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -109,7 +118,6 @@ public class Utileria {
         } else {
             log.warn("CATALOGO VACIO: [{}]", CatalogType.NEGOCIOS);
         }
-
 
 
     }
@@ -274,7 +282,7 @@ public class Utileria {
     }
 
     public <T> ResponseFileAdmin generateExcel(List<T> models) throws IOException {
-        ResponseFileAdmin response= new ResponseFileAdmin();
+        ResponseFileAdmin response = new ResponseFileAdmin();
         if (models == null || models.isEmpty()) {
             throw new IllegalArgumentException("No data available.");
         }
@@ -282,7 +290,7 @@ public class Utileria {
         try (Workbook workbook = new XSSFWorkbook()) {
             Class<?> clazz = models.get(0).getClass();
             Field[] fields = clazz.getDeclaredFields();
-            String nombre="Catalogo de " + clazz.getSimpleName();
+            String nombre = "Catalogo de " + clazz.getSimpleName();
 
             List<Field> filteredFields = new ArrayList<>();
             for (Field field : fields) {
@@ -295,7 +303,7 @@ public class Utileria {
             CellStyle titleStyle = workbook.createCellStyle();
             Font titleFont = workbook.createFont();
             titleFont.setBold(true);
-            titleFont.setFontHeightInPoints((short) 14);
+//            titleFont.setFontHeightInPoints((short) 14);
             titleStyle.setFont(titleFont);
             titleStyle.setAlignment(HorizontalAlignment.CENTER);
 
@@ -328,15 +336,6 @@ public class Utileria {
                 cell.setCellStyle(headerStyle);
             }
 
-            // Crear estilos alternos para las filas
-            CellStyle shadedStyle = workbook.createCellStyle();
-            shadedStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
-            shadedStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-            shadedStyle.setBorderBottom(BorderStyle.THIN);
-            shadedStyle.setBorderTop(BorderStyle.THIN);
-            shadedStyle.setBorderLeft(BorderStyle.THIN);
-            shadedStyle.setBorderRight(BorderStyle.THIN);
-
             CellStyle unshadedStyle = workbook.createCellStyle();
             unshadedStyle.setBorderBottom(BorderStyle.THIN);
             unshadedStyle.setBorderTop(BorderStyle.THIN);
@@ -358,6 +357,7 @@ public class Utileria {
                 }
             }
 
+
             // Ajuste de ancho de columnas
             for (int i = 0; i < filteredFields.size(); i++) {
                 sheet.autoSizeColumn(i);
@@ -373,51 +373,101 @@ public class Utileria {
         }
     }
 
-    public ResponseEntity<InputStreamResource> generateScope() throws IOException {
+    public  <T> byte[]  generateScope(List<ScCatalogosAdministracionModel> models) throws IOException {
+
         Workbook workbook = new XSSFWorkbook();
-        Sheet sheet = workbook.createSheet("ScopeSistema");
-
-        // Crear estilos para encabezados
-        CellStyle headerStyle = workbook.createCellStyle();
-        headerStyle.setFillForegroundColor(IndexedColors.LIGHT_BLUE.getIndex());
-        headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-        headerStyle.setAlignment(HorizontalAlignment.CENTER);
-        headerStyle.setVerticalAlignment(VerticalAlignment.CENTER);
-        headerStyle.setBorderBottom(BorderStyle.THIN);
-        headerStyle.setBorderTop(BorderStyle.THIN);
-        headerStyle.setBorderRight(BorderStyle.THIN);
-        headerStyle.setBorderLeft(BorderStyle.THIN);
-
-        Font headerFont = workbook.createFont();
-        headerFont.setBold(true);
-        headerStyle.setFont(headerFont);
-
-        // Encabezado
-        Row headerRow = sheet.createRow(0);
+        Class<?> clazz = models.get(0).getClass();
+        Field[] fields = clazz.getDeclaredFields();
+        // Crear una hoja
+        Sheet sheet = workbook.createSheet("SISTEMA SCOPE ");
+        Row headerRow = sheet.createRow(3);
         String[] headers = {"PLATAFORMA", "TIPO", "UBICACIÓN", "IMAGEN / CONFIGURACIÓN", "OPCIÓN", "MODELO / NÚMERO DE PARTE", "RESPONSABLE TI", "PROVEEDOR", "DESCRIPCIÓN", "CANTIDAD DE DISPOSITIVOS", "FECHA DE MODIFICACION"};
+
+        CellStyle blueStyle = createHeaderStyle(workbook, IndexedColors.ROYAL_BLUE.index);
+        CellStyle grayStyle = createHeaderStyle(workbook, IndexedColors.GREY_50_PERCENT.getIndex());
+
         for (int i = 0; i < headers.length; i++) {
             Cell cell = headerRow.createCell(i);
             cell.setCellValue(headers[i]);
-            cell.setCellStyle(headerStyle);
+            if(i==0||i==1||i==4||i==6||i==7 ){
+                cell.setCellStyle(blueStyle);
+            }else{
+                cell.setCellStyle(grayStyle);
+            }
         }
 
-        // Ajustar ancho de columnas
+
+        // Crear la fila 3 (índice 2 ya que las filas comienzan en 0)
+        Row rowFecha = sheet.createRow(2); // Fila 3
+        Cell cell = rowFecha.createCell(0);
+        cell.setCellValue(this.fechaModificacion());
+
+        // Establecer el estilo de la celda con formato de fecha (día mes año)
+        CellStyle dateCellStyle = workbook.createCellStyle();
+        CreationHelper createHelper = workbook.getCreationHelper();
+        dateCellStyle.setDataFormat(createHelper.createDataFormat().getFormat("dd/MM/yyyy"));
+
+
+        // Rellenar las filas con los datos de la lista
+        int rowNum = 4;
+        for (ScCatalogosAdministracionModel persona : models) {
+            Row row = sheet.createRow(rowNum++);
+            row.createCell(0).setCellValue(persona.getEquipo());
+            row.createCell(1).setCellValue(persona.getTipo());
+            row.createCell(2).setCellValue(persona.getUbicacion());
+            row.createCell(3).setCellValue(persona.getImagenConfiguracion());
+            row.createCell(4).setCellValue(persona.getOpcion());
+            row.createCell(5).setCellValue(persona.getModeloNumeroParte());
+            row.createCell(6).setCellValue(persona.getResponsableIt());
+            row.createCell(7).setCellValue(persona.getProveedor());
+            row.createCell(8).setCellValue(persona.getDescripcion());
+            row.createCell(9).setCellValue(persona.getCantidadDispositivo());
+            Cell dateCell = row.createCell(10);
+            dateCell.setCellValue(persona.getUltimaModificacion());
+            dateCell.setCellStyle(dateCellStyle);
+
+        }
+
+        // Ajustar las columnas al tamaño del contenido
         for (int i = 0; i < headers.length; i++) {
             sheet.autoSizeColumn(i);
         }
 
-        // Aquí puedes agregar más filas y celdas según necesites.
-
-        // Guardar el archivo en un ByteArrayOutputStream
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        workbook.write(out);
+        // Escribir el archivo Excel en un ByteArrayOutputStream
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        workbook.write(outputStream);
         workbook.close();
+        return outputStream.toByteArray();
+    }
 
-        // Crear la respuesta como un archivo descargable
-        InputStreamResource resource = new InputStreamResource(new ByteArrayInputStream(out.toByteArray()));
-        return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=archivo.xlsx")
-                .contentType(MediaType.parseMediaType("application/vnd.ms-excel"))
-                .body(resource);
+
+
+    private static CellStyle createHeaderStyle(Workbook workbook, short backgroundColor) {
+        CellStyle style = workbook.createCellStyle();
+        style.setFillForegroundColor(backgroundColor);
+        style.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+        // Crear la fuente con color blanco
+        Font font = workbook.createFont();
+        font.setColor(IndexedColors.WHITE.getIndex());
+        style.setFont(font);
+
+        return style;
+    }
+
+    public String fechaModificacion(){
+        LocalDate currentDate = LocalDate.now();
+        String month = currentDate.getMonth().getDisplayName(TextStyle.FULL, new Locale("es", "ES"));
+        int year = currentDate.getYear();
+
+        // Texto con la fecha de modificación
+        String fechaModificacion = "Fecha Modificación: " + capitalize(month) + ", " + year;
+            return  fechaModificacion;
+    }
+    private static String capitalize(String str) {
+        if (str == null || str.isEmpty()) {
+            return str;
+        }
+        return str.substring(0, 1).toUpperCase() + str.substring(1).toLowerCase();
     }
 }
