@@ -165,6 +165,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 			Pageable page = utileria.getPage(pageParams);
 			Page<ViewscEquiposPrincipalModel> response =
 					viewScEquiposPrincipalRepository.findAllByIdCatalogoLikeOrEquipoAndIdPrototipo(descCatalogo,idPrototipo, page);
+			viewScEquiposPrincipalRepository.flush();
 
 			responseService.setCode(0);
 			responseService.setMessage("OK");
