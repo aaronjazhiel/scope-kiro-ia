@@ -16,11 +16,14 @@ import com.walmart.mx.isd.scope.core.repositories.PrototipoRepository;
 import com.walmart.mx.isd.scope.core.response.ResponseFileAdmin;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.compress.utils.IOUtils;
 import org.apache.poi.ss.formula.functions.T;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.ClientAnchor;
 import org.apache.poi.ss.usermodel.CreationHelper;
+import org.apache.poi.ss.usermodel.Drawing;
 import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
@@ -43,6 +46,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -380,6 +384,30 @@ public class Utileria {
         Field[] fields = clazz.getDeclaredFields();
         // Crear una hoja
         Sheet sheet = workbook.createSheet("SISTEMA SCOPE ");
+
+
+        FileInputStream imageStream = new FileInputStream("resources/imagenes/walmartGlobalTech.jpg");
+        byte[] bytes = IOUtils.toByteArray(imageStream);
+        int pictureIdx = workbook.addPicture(bytes, Workbook.PICTURE_TYPE_PNG);
+        imageStream.close();
+
+        // Crear el objeto de dibujo
+        Drawing<?> drawing = sheet.createDrawingPatriarch();
+        CreationHelper helper = workbook.getCreationHelper();
+
+        // Definir el ancla para las imágenes en las filas 1 a 3 de la columna C
+        for (int rowNum = 0; rowNum < 3; rowNum++) {
+            // Ancla para cada imagen
+            ClientAnchor anchor = helper.createClientAnchor();
+            anchor.setCol1(2); // Columna C (0-based index)
+            anchor.setRow1(rowNum); // Filas 1 a 3 (0-based index)
+            // Insertar la imagen
+            drawing.createPicture(anchor, pictureIdx);
+        }
+
+
+
+
         Row headerRow = sheet.createRow(3);
         String[] headers = {"PLATAFORMA", "TIPO", "UBICACIÓN", "IMAGEN / CONFIGURACIÓN", "OPCIÓN", "MODELO / NÚMERO DE PARTE", "RESPONSABLE TI", "PROVEEDOR", "DESCRIPCIÓN", "CANTIDAD DE DISPOSITIVOS", "FECHA DE MODIFICACION"};
 
