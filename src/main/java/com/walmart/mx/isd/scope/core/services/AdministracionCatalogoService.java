@@ -364,7 +364,6 @@ public class AdministracionCatalogoService {
 
         return response;
     }
-    @Transactional
     public GenericResponse<Boolean> desactivarEquipo(Long id) {
         log.info("eliminarTipoEquipo::REQUEST::{}", id);
         GenericResponse<Boolean> response = new GenericResponse<>();
@@ -389,7 +388,6 @@ public class AdministracionCatalogoService {
 
         return response;
     }
-    @Transactional
     public GenericResponse<Boolean> desactivarPrototipos(Long id) {
         log.info("eliminarTipoEquipo::REQUEST::{}", id);
         GenericResponse<Boolean> response = new GenericResponse<>();
@@ -412,7 +410,6 @@ public class AdministracionCatalogoService {
 
         return response;
     }
-    @Transactional
     public GenericResponse<Boolean> desactivarNegocios(Long id) {
         log.info("desactivarNegocios::REQUEST::{}", id);
         GenericResponse<Boolean> response = new GenericResponse<>();
@@ -435,7 +432,6 @@ public class AdministracionCatalogoService {
 
         return response;
     }
-    @Transactional
     public GenericResponse<Boolean> desactivarformatoNegocio(Long id) {
         log.info("desactivarformatoNegocio::REQUEST::{}", id);
         GenericResponse<Boolean> response = new GenericResponse<>();
@@ -458,7 +454,6 @@ public class AdministracionCatalogoService {
 
         return response;
     }
-    @Transactional
     public GenericResponse<Boolean> desactivarCatalgos(Long id) {
         log.info("desactivarCatalgos::REQUEST::{}", id);
         GenericResponse<Boolean> response = new GenericResponse<>();
