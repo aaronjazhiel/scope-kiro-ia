@@ -204,7 +204,6 @@ public class CatalogosServiceImpl implements CatalogosService{
 	}
 
 	@Override
-	@Transactional(isolation = Isolation.READ_COMMITTED)
 	public GenericResponse<Boolean> modificarDependencias(DependenciasRequest request) {
 		GenericResponse<Boolean> response = new GenericResponse<Boolean>();
 		try{
