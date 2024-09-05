@@ -204,7 +204,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 	}
 
 	@Override
-	@Transactional
+	@Transactional(isolation = Isolation.READ_COMMITTED)
 	public GenericResponse<Boolean> modificarDependencias(DependenciasRequest request) {
 		GenericResponse<Boolean> response = new GenericResponse<Boolean>();
 		try{
@@ -231,7 +231,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 				catalogosAdministracionRepository.save(validacion);
 				catalogosAdministracionRepository.flush();
 			}else{
-				throw new BusinessException("opcion no valida:{}"+request.getProcesoRequest().name());
+				throw new BusinessException("opcion no vatalida:{}"+request.getProcesoRequest().name());
 
 			}
 			response.setCode(0);
