@@ -26,6 +26,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -363,7 +364,7 @@ public class AdministracionCatalogoService {
 
         return response;
     }
-
+    @Transactional
     public GenericResponse<Boolean> desactivarEquipo(Long id) {
         log.info("eliminarTipoEquipo::REQUEST::{}", id);
         GenericResponse<Boolean> response = new GenericResponse<>();
@@ -388,6 +389,7 @@ public class AdministracionCatalogoService {
 
         return response;
     }
+    @Transactional
     public GenericResponse<Boolean> desactivarPrototipos(Long id) {
         log.info("eliminarTipoEquipo::REQUEST::{}", id);
         GenericResponse<Boolean> response = new GenericResponse<>();
@@ -410,6 +412,7 @@ public class AdministracionCatalogoService {
 
         return response;
     }
+    @Transactional
     public GenericResponse<Boolean> desactivarNegocios(Long id) {
         log.info("desactivarNegocios::REQUEST::{}", id);
         GenericResponse<Boolean> response = new GenericResponse<>();
@@ -432,6 +435,7 @@ public class AdministracionCatalogoService {
 
         return response;
     }
+    @Transactional
     public GenericResponse<Boolean> desactivarformatoNegocio(Long id) {
         log.info("desactivarformatoNegocio::REQUEST::{}", id);
         GenericResponse<Boolean> response = new GenericResponse<>();
@@ -454,6 +458,7 @@ public class AdministracionCatalogoService {
 
         return response;
     }
+    @Transactional
     public GenericResponse<Boolean> desactivarCatalgos(Long id) {
         log.info("desactivarCatalgos::REQUEST::{}", id);
         GenericResponse<Boolean> response = new GenericResponse<>();
