@@ -27,6 +27,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -133,6 +134,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 					ordersLayouts.setCantidadDispositivos(elt.getCantidadDispositivos());
 					ordersLayouts.setEstatus(0);
 					ordersLayoutsCatalogsRepository.save(ordersLayouts);
+
 				}
 				responseService.setCode(0);
 				responseService.setMessage("OK");
@@ -163,6 +165,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 			Pageable page = utileria.getPage(pageParams);
 			Page<ViewscEquiposPrincipalModel> response =
 					viewScEquiposPrincipalRepository.findAllByIdCatalogoLikeOrEquipoAndIdPrototipo(descCatalogo,idPrototipo, page);
+
 			responseService.setCode(0);
 			responseService.setMessage("OK");
 			responseService.setResult(response);
@@ -215,6 +218,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 			if (request.getProcesoRequest().equals(ProcesoRequest.ACTIVAR)){
 				responseBdSecundario.setIdPrincipal(request.getIdPrincipal());
 				catalogosAdministracionRepository.save(responseBdSecundario);
+				catalogosAdministracionRepository.flush();
 
 			}else if (request.getProcesoRequest().equals(ProcesoRequest.DESACTIVAR)){
 				ScCatalogosAdministracionModel validacion =catalogosAdministracionRepository.findByIdCatalogoAndIdPrincipal(request.getIdSecundario(), request.getIdPrincipal());
@@ -223,6 +227,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 				}
 				validacion.setIdPrincipal(null);
 				catalogosAdministracionRepository.save(validacion);
+				catalogosAdministracionRepository.flush();
 			}else{
 				throw new BusinessException("opcion no valida:{}"+request.getProcesoRequest().name());
 
