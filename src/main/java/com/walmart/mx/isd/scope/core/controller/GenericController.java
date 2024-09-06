@@ -5,6 +5,8 @@ import com.walmart.mx.isd.scope.core.model.ViewTipoPrototipoModel;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
 import com.walmart.mx.isd.scope.core.response.ResponseFileAdmin;
 import com.walmart.mx.isd.scope.core.services.GenericoService;
+import com.walmart.mx.isd.scope.core.services.impl.GenericoServiceImp;
+import com.walmart.mx.isd.scope.core.utils.Utileria;
 import lombok.extern.slf4j.Slf4j;
 import org.springdoc.api.annotations.ParameterObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,8 +19,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+
+import static org.apache.commons.io.IOUtils.toByteArray;
 
 @RestController
 @RequestMapping("/api")
@@ -26,6 +33,8 @@ import java.io.IOException;
 public class GenericController {
 	@Autowired
 	GenericoService genericoService;
+	@Autowired
+	Utileria utileria;
 
 	@GetMapping(path = "/obtener/tipos", produces = MediaType.APPLICATION_JSON_VALUE)
 	public  ResponseEntity<Page<ViewTipoPrototipoModel>> prototipos(@RequestParam(name = "idPrototipo", required = true)Integer idPrototipo, @ParameterObject PageParams pageParams) {
@@ -46,5 +55,16 @@ public class GenericController {
 
 		// Devolver el archivo Excel
 		return new ResponseEntity<>(excelFile, headers, HttpStatus.OK);
+	}
+	@GetMapping("/export/excel")
+	public ResponseEntity<byte[]> downloadExcel() throws IOException {
+
+		ByteArrayInputStream stream = utileria.generateExcelWithScanSerif();
+		byte[] bytes = toByteArray(stream);
+
+		return ResponseEntity.ok()
+				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=archivo_con_scanserif.xlsx")
+				.contentType(MediaType.APPLICATION_OCTET_STREAM)
+				.body(bytes);
 	}
 }

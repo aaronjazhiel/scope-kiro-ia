@@ -692,6 +692,7 @@ public class AdministracionCatalogoService {
                 break;
             case "FORMATO_NEGOCIO":
                 models = formatosNegocioRepository.findAll();
+
                 break;
             default:
                 throw new IllegalArgumentException("Unknown table: " + tableName);

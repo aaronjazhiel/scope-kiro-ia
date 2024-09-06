@@ -290,6 +290,8 @@ public class Utileria {
 
     public <T> ResponseFileAdmin generateExcel(List<T> models) throws IOException {
 
+
+
         GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
         String[] fontNames = ge.getAvailableFontFamilyNames();
         log.info(":fontNames{}",fontNames);
@@ -533,5 +535,36 @@ public class Utileria {
             return str;
         }
         return str.substring(0, 1).toUpperCase() + str.substring(1).toLowerCase();
+    }
+
+    public ByteArrayInputStream generateExcelWithScanSerif() throws IOException {
+        try (Workbook workbook = new XSSFWorkbook();
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+
+            // Crear una hoja
+            Sheet sheet = workbook.createSheet("Hoja 1");
+
+            // Crear una fila y una celda
+            Row row = sheet.createRow(0);
+            Cell cell = row.createCell(0);
+            cell.setCellValue("Texto con fuente ScanSerif");
+
+            // Configurar la fuente ScanSerif
+            Font font = workbook.createFont();
+            font.setFontName("ScanSerif");
+            font.setFontHeightInPoints((short) 12);  // Tamaño de la fuente
+
+            // Aplicar la fuente a un estilo de celda
+            CellStyle style = workbook.createCellStyle();
+            style.setFont(font);
+
+            // Asignar el estilo a la celda
+            cell.setCellStyle(style);
+
+            // Escribir el archivo Excel al output stream
+            workbook.write(out);
+
+            return new ByteArrayInputStream(out.toByteArray());
+        }
     }
 }

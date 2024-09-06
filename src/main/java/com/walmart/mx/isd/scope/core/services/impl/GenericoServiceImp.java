@@ -17,6 +17,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.List;
 
@@ -28,31 +29,31 @@ public class GenericoServiceImp implements GenericoService {
     @Autowired
     ViewTiposPrototiposRepository viewTiposPrototiposRepository;
 
-    private  final  Utileria utileria;
-    private  final CatalogosAdministracionRepository catalogosAdministracionRepository;
+    private final Utileria utileria;
+    private final CatalogosAdministracionRepository catalogosAdministracionRepository;
 
     public GenericoServiceImp(Utileria utileria, CatalogosAdministracionRepository catalogosAdministracionRepository) {
         this.utileria = utileria;
         this.catalogosAdministracionRepository = catalogosAdministracionRepository;
     }
 
-    public Page<ViewTipoPrototipoModel> getTipos(Integer idPrototipo,PageParams pageParams) {
+    public Page<ViewTipoPrototipoModel> getTipos(Integer idPrototipo, PageParams pageParams) {
 
-        Integer pageNumber = (pageParams.getPageNumber()!=null)?pageParams.getPageNumber():0;
-        Integer pageSize = (pageParams.getPageSize()!=null)?pageParams.getPageSize():20;
-        Sort.Direction direction =Sort.Direction.DESC;
+        Integer pageNumber = (pageParams.getPageNumber() != null) ? pageParams.getPageNumber() : 0;
+        Integer pageSize = (pageParams.getPageSize() != null) ? pageParams.getPageSize() : 20;
+        Sort.Direction direction = Sort.Direction.DESC;
 
-        String sort ="idTipo";
+        String sort = "idTipo";
         TiposSortColumn sortColumn = TiposSortColumn.fromSortColumn(sort);
 
         Pageable page = PageRequest.of(pageNumber, pageSize, Sort.by(direction, sortColumn.getDbColumn()));
-        Page<ViewTipoPrototipoModel> responseBd = viewTiposPrototiposRepository.findByIdPrototipo(idPrototipo,page);
-        log.info("ResponseBd:{}",responseBd);
-        return responseBd ;
+        Page<ViewTipoPrototipoModel> responseBd = viewTiposPrototiposRepository.findByIdPrototipo(idPrototipo, page);
+        log.info("ResponseBd:{}", responseBd);
+        return responseBd;
     }
 
     @Override
-    public byte[]    exportScope(Integer idLayout)  {
+    public byte[] exportScope(Integer idLayout) {
         List<ScCatalogosAdministracionModel> model = catalogosAdministracionRepository.findAllByIdPrototipo(3L);
         byte[] response = new byte[0];
         try {
@@ -63,5 +64,4 @@ public class GenericoServiceImp implements GenericoService {
         return response;
 
     }
-
 }
