@@ -324,11 +324,17 @@ public class Utileria {
                 }
             }
             Sheet sheet = workbook.createSheet(nombre);
+
+
+
+            Font font = workbook.createFont();
+            font.setFontName("ScanSerif");
+            font.setFontHeightInPoints((short) 12);  // Tamaño de la fuente
+            font.setBold(true);  // Op
+
             CellStyle titleStyle = workbook.createCellStyle();
-            Font customFont = workbook.createFont();
-            customFont.setFontName("SansSerif");
-            customFont.setFontHeightInPoints((short) 14);
-            titleStyle.setFont(customFont);
+            titleStyle.setFont(font);
+
             titleStyle.setAlignment(HorizontalAlignment.CENTER);
 
             // Crear fila de título
@@ -341,7 +347,7 @@ public class Utileria {
 
             // Crear estilo para el encabezado
             CellStyle headerStyle = workbook.createCellStyle();
-            headerStyle.setFont(customFont);
+            headerStyle.setFont(font);
             headerStyle.setFillForegroundColor(IndexedColors.LIGHT_BLUE.getIndex());
             headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
             headerStyle.setBorderBottom(BorderStyle.THIN);
@@ -359,6 +365,7 @@ public class Utileria {
             }
 
             CellStyle unshadedStyle = workbook.createCellStyle();
+            unshadedStyle.setFont(font);
             unshadedStyle.setBorderBottom(BorderStyle.THIN);
             unshadedStyle.setBorderTop(BorderStyle.THIN);
             unshadedStyle.setBorderLeft(BorderStyle.THIN);
