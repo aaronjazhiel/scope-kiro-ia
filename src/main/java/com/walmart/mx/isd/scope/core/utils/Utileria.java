@@ -293,9 +293,8 @@ public class Utileria {
         if (models == null || models.isEmpty()) {
             throw new IllegalArgumentException("No data available.");
         }
-        String fontPath = "src/main/resources/Calibri.ttf";
 
-        try (Workbook workbook = new XSSFWorkbook() ;  InputStream fontStream = Utileria.class.getResourceAsStream(fontPath)){
+        try (Workbook workbook = new XSSFWorkbook()){
             Class<?> clazz = models.get(0).getClass();
             Field[] fields = clazz.getDeclaredFields();
             String nombre = "Catalogo de " + clazz.getSimpleName();
@@ -310,7 +309,7 @@ public class Utileria {
             Sheet sheet = workbook.createSheet(nombre);
             CellStyle titleStyle = workbook.createCellStyle();
             Font customFont = workbook.createFont();
-            customFont.setFontName("Calibri");
+            customFont.setFontName("Arial");
             customFont.setBold(true);
             customFont.setFontHeightInPoints((short) 14);
             titleStyle.setFont(customFont);
