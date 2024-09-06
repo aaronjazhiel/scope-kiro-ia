@@ -549,21 +549,17 @@ public class Utileria {
             }
 
 
-            // Crear fila de título
-            Row titleRow = sheet.createRow(0);
-            Cell titleCell = titleRow.createCell(0);
-            titleCell.setCellValue("Catalogo de " + clazz.getSimpleName());
-
-
             Font font = workbook.createFont();
             font.setFontName("ScanSerif");
             font.setFontHeightInPoints((short) 12);  // Tamaño de la fuente
 
             CellStyle titleStyle = workbook.createCellStyle();
             titleStyle.setFont(font);
-            titleStyle.setAlignment(HorizontalAlignment.CENTER);
 
-
+            // Crear fila de título
+            Row titleRow = sheet.createRow(0);
+            Cell titleCell = titleRow.createCell(0);
+            titleCell.setCellValue("Catalogo de " + clazz.getSimpleName());
             titleCell.setCellStyle(titleStyle);
 
             sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, filteredFields.size() - 1));
@@ -591,12 +587,14 @@ public class Utileria {
                 }
             }
 
-
+/*
             // Ajuste de ancho de columnas
             for (int i = 0; i < filteredFields.size(); i++) {
                 sheet.autoSizeColumn(i);
             }
 
+
+ */
          ;
 
 
