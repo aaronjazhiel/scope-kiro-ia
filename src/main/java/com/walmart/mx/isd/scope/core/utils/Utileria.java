@@ -562,6 +562,27 @@ public class Utileria {
             titleCell.setCellValue("Catalogo de " + clazz.getSimpleName());
             titleCell.setCellStyle(titleStyle);
 
+
+            //Crear estilo para el encabezado
+            CellStyle headerStyle = workbook.createCellStyle();
+            headerStyle.setFont(font);
+            headerStyle.setFillForegroundColor(IndexedColors.LIGHT_BLUE.getIndex());
+            headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+            headerStyle.setBorderBottom(BorderStyle.THIN);
+            headerStyle.setBorderTop(BorderStyle.THIN);
+            headerStyle.setBorderLeft(BorderStyle.THIN);
+            headerStyle.setBorderRight(BorderStyle.THIN);
+
+            // Crear fila de encabezado
+
+            CellStyle unshadedStyle = workbook.createCellStyle();
+            unshadedStyle.setFont(font);
+            unshadedStyle.setBorderBottom(BorderStyle.THIN);
+            unshadedStyle.setBorderTop(BorderStyle.THIN);
+            unshadedStyle.setBorderLeft(BorderStyle.THIN);
+            unshadedStyle.setBorderRight(BorderStyle.THIN);
+
+
             sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, filteredFields.size() - 1));
 
             Row headerRow = sheet.createRow(1);
@@ -587,39 +608,7 @@ public class Utileria {
                 }
             }
 
-
-            sheet.setColumnWidth(0, 200);
-
-
-
-         ;
-
-
-
-/*
-            // Crear estilo para el encabezado
-            CellStyle headerStyle = workbook.createCellStyle();
-            headerStyle.setFont(font);
-            headerStyle.setFillForegroundColor(IndexedColors.LIGHT_BLUE.getIndex());
-            headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-            headerStyle.setBorderBottom(BorderStyle.THIN);
-            headerStyle.setBorderTop(BorderStyle.THIN);
-            headerStyle.setBorderLeft(BorderStyle.THIN);
-            headerStyle.setBorderRight(BorderStyle.THIN);
-
-            // Crear fila de encabezado
-
-            CellStyle unshadedStyle = workbook.createCellStyle();
-            unshadedStyle.setFont(font);
-            unshadedStyle.setBorderBottom(BorderStyle.THIN);
-            unshadedStyle.setBorderTop(BorderStyle.THIN);
-            unshadedStyle.setBorderLeft(BorderStyle.THIN);
-            unshadedStyle.setBorderRight(BorderStyle.THIN);
-
-
-
-
- */
+            sheet.setColumnWidth(0, 4000);
             workbook.write(out);
 
             return new ByteArrayInputStream(out.toByteArray());
