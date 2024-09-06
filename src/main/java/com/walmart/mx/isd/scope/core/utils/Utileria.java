@@ -293,7 +293,7 @@ public class Utileria {
         if (models == null || models.isEmpty()) {
             throw new IllegalArgumentException("No data available.");
         }
-        String fontPath = "resources/Calibri.ttf";
+        String fontPath = "src/main/resources/Calibri.ttf";
 
         try (Workbook workbook = new XSSFWorkbook() ;  InputStream fontStream = Utileria.class.getResourceAsStream(fontPath)){
             Class<?> clazz = models.get(0).getClass();
@@ -417,6 +417,8 @@ public class Utileria {
 
         // Insertar la imagen
         drawing.createPicture(anchor, pictureIdx);
+
+
 
 
 
