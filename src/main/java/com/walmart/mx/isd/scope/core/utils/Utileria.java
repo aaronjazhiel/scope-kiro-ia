@@ -380,8 +380,6 @@ public class Utileria {
         // Crear una hoja
         Sheet sheet = workbook.createSheet("SISTEMA SCOPE ");
 
-
-
         FileInputStream imageStream = new FileInputStream("resources/walmartGlobalTech.jpg");
 
         byte[] bytes = IOUtils.toByteArray(imageStream);
@@ -461,11 +459,7 @@ public class Utileria {
             dateCell.setCellStyle(dateCellStyle);
 
         }
-
-        // Ajustar las columnas al tamaño del contenido
-        for (int i = 0; i < headers.length; i++) {
-            sheet.autoSizeColumn(i);
-        }
+        sheet.setColumnWidth(0, 5000);
 
         // Escribir el archivo Excel en un ByteArrayOutputStream
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -473,8 +467,6 @@ public class Utileria {
         workbook.close();
         return outputStream.toByteArray();
     }
-
-
 
     private static CellStyle createHeaderStyle(Workbook workbook, short backgroundColor) {
         CellStyle style = workbook.createCellStyle();
@@ -503,92 +495,6 @@ public class Utileria {
             return str;
         }
         return str.substring(0, 1).toUpperCase() + str.substring(1).toLowerCase();
-    }
-
-
-    public <T> ByteArrayInputStream generateExcelWithScanSerif(List<T> models) throws IOException {
-        if (models == null || models.isEmpty()) {
-            throw new IllegalArgumentException("No data available.");
-        }
-        try (Workbook workbook = new XSSFWorkbook();ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            Class<?> clazz = models.get(0).getClass();
-            Field[] fields = clazz.getDeclaredFields();
-            String nombre = "Catalogo de " + clazz.getSimpleName();
-            Sheet sheet = workbook.createSheet(nombre);
-
-            List<Field> filteredFields = new ArrayList<>();
-            for (Field field : fields) {
-                // Excluir campos que no son primitivos ni String (esto excluye asociaciones)
-                if (field.getType().isPrimitive() || field.getType().equals(String.class)) {
-                    filteredFields.add(field);
-                }
-            }
-
-
-            Font font = workbook.createFont();
-            font.setFontName("ScanSerif");
-            font.setFontHeightInPoints((short) 12);  // Tamaño de la fuente
-
-            CellStyle titleStyle = workbook.createCellStyle();
-            titleStyle.setFont(font);
-
-            // Crear fila de título
-            Row titleRow = sheet.createRow(0);
-            Cell titleCell = titleRow.createCell(0);
-            titleCell.setCellValue("Catalogo de " + clazz.getSimpleName());
-            titleCell.setCellStyle(titleStyle);
-
-
-            //Crear estilo para el encabezado
-            CellStyle headerStyle = workbook.createCellStyle();
-            headerStyle.setFont(font);
-            headerStyle.setFillForegroundColor(IndexedColors.LIGHT_BLUE.getIndex());
-            headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-            headerStyle.setBorderBottom(BorderStyle.THIN);
-            headerStyle.setBorderTop(BorderStyle.THIN);
-            headerStyle.setBorderLeft(BorderStyle.THIN);
-            headerStyle.setBorderRight(BorderStyle.THIN);
-
-            // Crear fila de encabezado
-
-            CellStyle unshadedStyle = workbook.createCellStyle();
-            unshadedStyle.setFont(font);
-            unshadedStyle.setBorderBottom(BorderStyle.THIN);
-            unshadedStyle.setBorderTop(BorderStyle.THIN);
-            unshadedStyle.setBorderLeft(BorderStyle.THIN);
-            unshadedStyle.setBorderRight(BorderStyle.THIN);
-
-
-            sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, filteredFields.size() - 1));
-
-            Row headerRow = sheet.createRow(1);
-            for (int i = 0; i < filteredFields.size(); i++) {
-                filteredFields.get(i).setAccessible(true);
-                Cell cell = headerRow.createCell(i);
-                cell.setCellValue(filteredFields.get(i).getName());
-                cell.setCellStyle(titleStyle);
-            }
-
-            int rowIndex = 2; // Comienza en la tercera fila porque ya se crearon la de título y encabezado
-            for (T model : models) {
-                Row dataRow = sheet.createRow(rowIndex++);
-                for (int i = 0; i < filteredFields.size(); i++) {
-                    Cell cell = dataRow.createCell(i);
-                    try {
-                        Object value = filteredFields.get(i).get(model);
-                        cell.setCellValue(value != null ? value.toString() : "null");
-                        cell.setCellStyle(titleStyle);
-                    } catch (IllegalAccessException e) {
-                        e.printStackTrace();
-                    }
-                }
-            }
-
-            sheet.setColumnWidth(0, 4000);
-            workbook.write(out);
-
-            return new ByteArrayInputStream(out.toByteArray());
-        }
     }
 
 }
