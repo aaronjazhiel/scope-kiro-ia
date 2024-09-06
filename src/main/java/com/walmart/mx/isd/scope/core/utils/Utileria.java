@@ -538,6 +538,7 @@ public class Utileria {
             Class<?> clazz = models.get(0).getClass();
             Field[] fields = clazz.getDeclaredFields();
             String nombre = "Catalogo de " + clazz.getSimpleName();
+            Sheet sheet = workbook.createSheet(nombre);
 
             List<Field> filteredFields = new ArrayList<>();
             for (Field field : fields) {
@@ -546,12 +547,24 @@ public class Utileria {
                     filteredFields.add(field);
                 }
             }
-            Sheet sheet = workbook.createSheet(nombre);
+
 
             // Crear fila de título
             Row titleRow = sheet.createRow(0);
             Cell titleCell = titleRow.createCell(0);
             titleCell.setCellValue("Catalogo de " + clazz.getSimpleName());
+
+
+            Font font = workbook.createFont();
+            font.setFontName("ScanSerif");
+            font.setFontHeightInPoints((short) 12);  // Tamaño de la fuente
+
+            CellStyle titleStyle = workbook.createCellStyle();
+            titleStyle.setFont(font);
+            titleStyle.setAlignment(HorizontalAlignment.CENTER);
+
+
+            titleCell.setCellStyle(titleStyle);
 
             sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, filteredFields.size() - 1));
 
@@ -560,6 +573,7 @@ public class Utileria {
                 filteredFields.get(i).setAccessible(true);
                 Cell cell = headerRow.createCell(i);
                 cell.setCellValue(filteredFields.get(i).getName());
+                cell.setCellStyle(titleStyle);
             }
 
             int rowIndex = 2; // Comienza en la tercera fila porque ya se crearon la de título y encabezado
@@ -570,6 +584,7 @@ public class Utileria {
                     try {
                         Object value = filteredFields.get(i).get(model);
                         cell.setCellValue(value != null ? value.toString() : "null");
+                        cell.setCellStyle(titleStyle);
                     } catch (IllegalAccessException e) {
                         e.printStackTrace();
                     }
@@ -582,17 +597,7 @@ public class Utileria {
                 sheet.autoSizeColumn(i);
             }
 
-
-
-            Font font = workbook.createFont();
-            font.setFontName("ScanSerif");
-            font.setFontHeightInPoints((short) 12);  // Tamaño de la fuente
-            font.setBold(true);  // Op
-
-            CellStyle titleStyle = workbook.createCellStyle();
-            titleStyle.setFont(font);
-            titleStyle.setAlignment(HorizontalAlignment.CENTER);
-            titleCell.setCellStyle(titleStyle);
+         ;
 
 
 
