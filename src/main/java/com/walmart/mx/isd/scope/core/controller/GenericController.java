@@ -56,15 +56,5 @@ public class GenericController {
 		// Devolver el archivo Excel
 		return new ResponseEntity<>(excelFile, headers, HttpStatus.OK);
 	}
-	@GetMapping("/export/excel")
-	public ResponseEntity<byte[]> downloadExcel() throws IOException {
 
-		ByteArrayInputStream stream = utileria.generateExcelWithScanSerif();
-		byte[] bytes = toByteArray(stream);
-
-		return ResponseEntity.ok()
-				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=archivo_con_scanserif.xlsx")
-				.contentType(MediaType.APPLICATION_OCTET_STREAM)
-				.body(bytes);
-	}
 }

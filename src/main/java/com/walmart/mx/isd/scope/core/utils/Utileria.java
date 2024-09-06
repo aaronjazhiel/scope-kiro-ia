@@ -18,7 +18,6 @@ import com.walmart.mx.isd.scope.core.response.ResponseFileAdmin;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.compress.utils.IOUtils;
-import org.apache.poi.ss.formula.functions.T;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
@@ -31,34 +30,25 @@ import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.IndexedColors;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.InputStreamResource;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.awt.*;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.time.LocalDate;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -287,7 +277,7 @@ public class Utileria {
 
         return response;
     }
-
+/*
     public <T> ResponseFileAdmin generateExcel(List<T> models) throws IOException {
 
 
@@ -398,11 +388,13 @@ public class Utileria {
             try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
                 workbook.write(out);
                 response.setNombre(nombre);
-                response.setFile(out.toByteArray());
+                response.setFile(out);
                 return response;
             }
         }
     }
+
+ */
 
     public  <T> byte[]  generateScope(List<ScCatalogosAdministracionModel> models) throws IOException, BusinessException {
 
@@ -537,34 +529,101 @@ public class Utileria {
         return str.substring(0, 1).toUpperCase() + str.substring(1).toLowerCase();
     }
 
-    public ByteArrayInputStream generateExcelWithScanSerif() throws IOException {
-        try (Workbook workbook = new XSSFWorkbook();
-             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
 
-            // Crear una hoja
-            Sheet sheet = workbook.createSheet("Hoja 1");
+    public <T> ByteArrayInputStream generateExcelWithScanSerif(List<T> models) throws IOException {
+        if (models == null || models.isEmpty()) {
+            throw new IllegalArgumentException("No data available.");
+        }
+        try (Workbook workbook = new XSSFWorkbook();ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            Class<?> clazz = models.get(0).getClass();
+            Field[] fields = clazz.getDeclaredFields();
+            String nombre = "Catalogo de " + clazz.getSimpleName();
 
-            // Crear una fila y una celda
-            Row row = sheet.createRow(0);
-            Cell cell = row.createCell(0);
-            cell.setCellValue("Texto con fuente ScanSerif");
+            List<Field> filteredFields = new ArrayList<>();
+            for (Field field : fields) {
+                // Excluir campos que no son primitivos ni String (esto excluye asociaciones)
+                if (field.getType().isPrimitive() || field.getType().equals(String.class)) {
+                    filteredFields.add(field);
+                }
+            }
+            Sheet sheet = workbook.createSheet(nombre);
 
-            // Configurar la fuente ScanSerif
+            // Crear fila de título
+            Row titleRow = sheet.createRow(0);
+            Cell titleCell = titleRow.createCell(0);
+            titleCell.setCellValue("Catalogo de " + clazz.getSimpleName());
+
+            sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, filteredFields.size() - 1));
+
+            Row headerRow = sheet.createRow(1);
+            for (int i = 0; i < filteredFields.size(); i++) {
+                filteredFields.get(i).setAccessible(true);
+                Cell cell = headerRow.createCell(i);
+                cell.setCellValue(filteredFields.get(i).getName());
+            }
+
+            int rowIndex = 2; // Comienza en la tercera fila porque ya se crearon la de título y encabezado
+            for (T model : models) {
+                Row dataRow = sheet.createRow(rowIndex++);
+                for (int i = 0; i < filteredFields.size(); i++) {
+                    Cell cell = dataRow.createCell(i);
+                    try {
+                        Object value = filteredFields.get(i).get(model);
+                        cell.setCellValue(value != null ? value.toString() : "null");
+                    } catch (IllegalAccessException e) {
+                        e.printStackTrace();
+                    }
+                }
+            }
+
+
+            // Ajuste de ancho de columnas
+            for (int i = 0; i < filteredFields.size(); i++) {
+                sheet.autoSizeColumn(i);
+            }
+
+
+
             Font font = workbook.createFont();
             font.setFontName("ScanSerif");
             font.setFontHeightInPoints((short) 12);  // Tamaño de la fuente
+            font.setBold(true);  // Op
 
-            // Aplicar la fuente a un estilo de celda
-            CellStyle style = workbook.createCellStyle();
-            style.setFont(font);
+            CellStyle titleStyle = workbook.createCellStyle();
+            titleStyle.setFont(font);
+            titleStyle.setAlignment(HorizontalAlignment.CENTER);
+            titleCell.setCellStyle(titleStyle);
 
-            // Asignar el estilo a la celda
-            cell.setCellStyle(style);
 
-            // Escribir el archivo Excel al output stream
+
+/*
+            // Crear estilo para el encabezado
+            CellStyle headerStyle = workbook.createCellStyle();
+            headerStyle.setFont(font);
+            headerStyle.setFillForegroundColor(IndexedColors.LIGHT_BLUE.getIndex());
+            headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+            headerStyle.setBorderBottom(BorderStyle.THIN);
+            headerStyle.setBorderTop(BorderStyle.THIN);
+            headerStyle.setBorderLeft(BorderStyle.THIN);
+            headerStyle.setBorderRight(BorderStyle.THIN);
+
+            // Crear fila de encabezado
+
+            CellStyle unshadedStyle = workbook.createCellStyle();
+            unshadedStyle.setFont(font);
+            unshadedStyle.setBorderBottom(BorderStyle.THIN);
+            unshadedStyle.setBorderTop(BorderStyle.THIN);
+            unshadedStyle.setBorderLeft(BorderStyle.THIN);
+            unshadedStyle.setBorderRight(BorderStyle.THIN);
+
+
+
+
+ */
             workbook.write(out);
 
             return new ByteArrayInputStream(out.toByteArray());
         }
     }
+
 }

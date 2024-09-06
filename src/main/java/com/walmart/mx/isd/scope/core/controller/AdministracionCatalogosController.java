@@ -18,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,8 +30,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.List;
+
+import static org.apache.commons.io.IOUtils.toByteArray;
 
 @RestController
 @RequestMapping("/api/administracion")
@@ -221,8 +225,15 @@ public class AdministracionCatalogosController {
 	@GetMapping("/export")
 	public ResponseEntity<byte[]> exportToExcel(@RequestParam AdministradorCatalogoEnum table) throws IOException {
 		GenericResponse<ResponseFileAdmin> excelData = administracionCatalogoService.exportTableToExcel(table);
-		HttpHeaders headers = new HttpHeaders();
+
+		ByteArrayInputStream stream = excelData.getResult().getFile();
+		byte[] bytes = toByteArray(stream);
+
+				HttpHeaders headers = new HttpHeaders();
 		headers.add("Content-Disposition", "attachment; filename=" + excelData.getResult().getNombre() + ".xlsx");
-		return new ResponseEntity<>(excelData.getResult().getFile(), headers, HttpStatus.OK);
+		return ResponseEntity.ok()
+				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=archivo_con_scanserif.xlsx")
+				.contentType(MediaType.APPLICATION_OCTET_STREAM)
+				.body(bytes);
 	}
 }

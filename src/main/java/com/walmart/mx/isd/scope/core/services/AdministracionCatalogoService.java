@@ -28,6 +28,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
@@ -675,6 +676,7 @@ public class AdministracionCatalogoService {
 
     public GenericResponse<ResponseFileAdmin> exportTableToExcel(AdministradorCatalogoEnum tableName) throws IOException {
         GenericResponse<ResponseFileAdmin> responseService = new GenericResponse<ResponseFileAdmin>();
+        ResponseFileAdmin responseFileAdmin = new ResponseFileAdmin();
         List<?> models;
 
         switch (tableName.name()) {
@@ -697,8 +699,11 @@ public class AdministracionCatalogoService {
             default:
                 throw new IllegalArgumentException("Unknown table: " + tableName);
         }
-        ResponseFileAdmin repsonseExe = utileria.generateExcel(models);
-        responseService.setResult(repsonseExe);
+        ByteArrayInputStream repsonseExe = utileria.generateExcelWithScanSerif(models);
+
+        responseFileAdmin.setFile(repsonseExe);
+        responseService.setResult(responseFileAdmin);
+
         return responseService;
     }
 }
