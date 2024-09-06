@@ -699,10 +699,8 @@ public class AdministracionCatalogoService {
             default:
                 throw new IllegalArgumentException("Unknown table: " + tableName);
         }
-        ByteArrayInputStream repsonseExe = utileria.generateExcelWithScanSerif(models);
-
-        responseFileAdmin.setFile(repsonseExe);
-        responseService.setResult(responseFileAdmin);
+        ResponseFileAdmin repsonseExe = utileria.generateExcel(models);
+        responseService.setResult(repsonseExe);
 
         return responseService;
     }

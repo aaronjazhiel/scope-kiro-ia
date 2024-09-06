@@ -11,6 +11,6 @@ import java.io.ByteArrayInputStream;
 @AllArgsConstructor
 public class ResponseFileAdmin {
     String nombre;
-    ByteArrayInputStream file;
+    byte[] file;
 
 }

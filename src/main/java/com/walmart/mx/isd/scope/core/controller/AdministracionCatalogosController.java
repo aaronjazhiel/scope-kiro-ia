@@ -225,15 +225,8 @@ public class AdministracionCatalogosController {
 	@GetMapping("/export")
 	public ResponseEntity<byte[]> exportToExcel(@RequestParam AdministradorCatalogoEnum table) throws IOException {
 		GenericResponse<ResponseFileAdmin> excelData = administracionCatalogoService.exportTableToExcel(table);
-
-		ByteArrayInputStream stream = excelData.getResult().getFile();
-		byte[] bytes = toByteArray(stream);
-
-				HttpHeaders headers = new HttpHeaders();
+		HttpHeaders headers = new HttpHeaders();
 		headers.add("Content-Disposition", "attachment; filename=" + excelData.getResult().getNombre() + ".xlsx");
-		return ResponseEntity.ok()
-				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=archivo_con_scanserif.xlsx")
-				.contentType(MediaType.APPLICATION_OCTET_STREAM)
-				.body(bytes);
+		return new ResponseEntity<>(excelData.getResult().getFile(), headers, HttpStatus.OK);
 	}
 }

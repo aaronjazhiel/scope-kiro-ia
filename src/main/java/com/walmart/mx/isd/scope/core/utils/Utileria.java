@@ -277,33 +277,23 @@ public class Utileria {
 
         return response;
     }
-/*
+
     public <T> ResponseFileAdmin generateExcel(List<T> models) throws IOException {
-
-
-
-        GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
-        String[] fontNames = ge.getAvailableFontFamilyNames();
-        log.info(":fontNames{}",fontNames);
-
-        if(fontNames==null){
-            log.info(":no tiene fontName:{}");
-        }else{
-            for (String fontName : fontNames) {
-                log.info(":fontName:{}",fontName);
-                System.out.println(fontName);
-            }
-        }
-
-
-
-
         ResponseFileAdmin response = new ResponseFileAdmin();
         if (models == null || models.isEmpty()) {
             throw new IllegalArgumentException("No data available.");
         }
 
         try (Workbook workbook = new XSSFWorkbook()){
+
+            Font font = workbook.createFont();
+            font.setFontName("ScanSerif");
+            font.setFontHeightInPoints((short) 12);  // Tamaño de la fuente
+
+            CellStyle titleStyle = workbook.createCellStyle();
+            titleStyle.setFont(font);
+
+
             Class<?> clazz = models.get(0).getClass();
             Field[] fields = clazz.getDeclaredFields();
             String nombre = "Catalogo de " + clazz.getSimpleName();
@@ -316,17 +306,6 @@ public class Utileria {
                 }
             }
             Sheet sheet = workbook.createSheet(nombre);
-
-
-
-            Font font = workbook.createFont();
-            font.setFontName("ScanSerif");
-            font.setFontHeightInPoints((short) 12);  // Tamaño de la fuente
-            font.setBold(true);  // Op
-
-            CellStyle titleStyle = workbook.createCellStyle();
-            titleStyle.setFont(font);
-
             titleStyle.setAlignment(HorizontalAlignment.CENTER);
 
             // Crear fila de título
@@ -334,6 +313,7 @@ public class Utileria {
             Cell titleCell = titleRow.createCell(0);
             titleCell.setCellValue("Catalogo de " + clazz.getSimpleName());
             titleCell.setCellStyle(titleStyle);
+
 
             sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, filteredFields.size() - 1));
 
@@ -378,23 +358,19 @@ public class Utileria {
                 }
             }
 
-
-            // Ajuste de ancho de columnas
-            for (int i = 0; i < filteredFields.size(); i++) {
-                sheet.autoSizeColumn(i);
-            }
+            sheet.setColumnWidth(0, 4000);
 
             // Escribir en un ByteArrayOutputStream para devolver como byte[]
             try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
                 workbook.write(out);
                 response.setNombre(nombre);
-                response.setFile(out);
+                response.setFile(out.toByteArray());
                 return response;
             }
         }
     }
 
- */
+
 
     public  <T> byte[]  generateScope(List<ScCatalogosAdministracionModel> models) throws IOException, BusinessException {
 
