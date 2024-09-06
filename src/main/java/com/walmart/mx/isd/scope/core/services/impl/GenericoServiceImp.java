@@ -2,6 +2,7 @@ package com.walmart.mx.isd.scope.core.services.impl;
 
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.dto.TiposSortColumn;
+import com.walmart.mx.isd.scope.core.exception.BusinessException;
 import com.walmart.mx.isd.scope.core.model.ScCatalogosAdministracionModel;
 import com.walmart.mx.isd.scope.core.model.ViewTipoPrototipoModel;
 import com.walmart.mx.isd.scope.core.repositories.CatalogosAdministracionRepository;
@@ -56,7 +57,7 @@ public class GenericoServiceImp implements GenericoService {
         byte[] response = new byte[0];
         try {
             response = utileria.generateScope(model);
-        } catch (IOException e) {
+        } catch (IOException | BusinessException e) {
             e.printStackTrace();
         }
         return response;

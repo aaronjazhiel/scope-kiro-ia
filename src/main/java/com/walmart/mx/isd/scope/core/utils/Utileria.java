@@ -2,6 +2,7 @@ package com.walmart.mx.isd.scope.core.utils;
 
 import com.walmart.mx.isd.scope.core.dto.CatalogType;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
+import com.walmart.mx.isd.scope.core.exception.BusinessException;
 import com.walmart.mx.isd.scope.core.model.EstatusModel;
 import com.walmart.mx.isd.scope.core.model.FormatoNegocioModel;
 import com.walmart.mx.isd.scope.core.model.GrupoModel;
@@ -49,6 +50,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.time.LocalDate;
@@ -286,12 +288,14 @@ public class Utileria {
     }
 
     public <T> ResponseFileAdmin generateExcel(List<T> models) throws IOException {
+
         ResponseFileAdmin response = new ResponseFileAdmin();
         if (models == null || models.isEmpty()) {
             throw new IllegalArgumentException("No data available.");
         }
+        String fontPath = "resources//Calibri.ttf";
 
-        try (Workbook workbook = new XSSFWorkbook()) {
+        try (Workbook workbook = new XSSFWorkbook() ;  InputStream fontStream = Utileria.class.getResourceAsStream(fontPath)){
             Class<?> clazz = models.get(0).getClass();
             Field[] fields = clazz.getDeclaredFields();
             String nombre = "Catalogo de " + clazz.getSimpleName();
@@ -305,10 +309,11 @@ public class Utileria {
             }
             Sheet sheet = workbook.createSheet(nombre);
             CellStyle titleStyle = workbook.createCellStyle();
-            Font titleFont = workbook.createFont();
-            titleFont.setBold(true);
-//            titleFont.setFontHeightInPoints((short) 14);
-            titleStyle.setFont(titleFont);
+            Font customFont = workbook.createFont();
+            customFont.setFontName("Calibri");
+            customFont.setBold(true);
+            customFont.setFontHeightInPoints((short) 14);
+            titleStyle.setFont(customFont);
             titleStyle.setAlignment(HorizontalAlignment.CENTER);
 
             // Crear fila de título
@@ -321,9 +326,7 @@ public class Utileria {
 
             // Crear estilo para el encabezado
             CellStyle headerStyle = workbook.createCellStyle();
-            Font headerFont = workbook.createFont();
-            headerFont.setBold(true);
-            headerStyle.setFont(headerFont);
+            headerStyle.setFont(customFont);
             headerStyle.setFillForegroundColor(IndexedColors.LIGHT_BLUE.getIndex());
             headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
             headerStyle.setBorderBottom(BorderStyle.THIN);
@@ -377,7 +380,7 @@ public class Utileria {
         }
     }
 
-    public  <T> byte[]  generateScope(List<ScCatalogosAdministracionModel> models) throws IOException {
+    public  <T> byte[]  generateScope(List<ScCatalogosAdministracionModel> models) throws IOException, BusinessException {
 
         Workbook workbook = new XSSFWorkbook();
         Class<?> clazz = models.get(0).getClass();
@@ -386,7 +389,9 @@ public class Utileria {
         Sheet sheet = workbook.createSheet("SISTEMA SCOPE ");
 
 
-        FileInputStream imageStream = new FileInputStream("resources/imagenes/walmartGlobalTech.jpg");
+
+        FileInputStream imageStream = new FileInputStream("resources/walmartGlobalTech.jpg");
+
         byte[] bytes = IOUtils.toByteArray(imageStream);
         int pictureIdx = workbook.addPicture(bytes, Workbook.PICTURE_TYPE_PNG);
         imageStream.close();
@@ -396,15 +401,22 @@ public class Utileria {
         CreationHelper helper = workbook.getCreationHelper();
 
         // Definir el ancla para las imágenes en las filas 1 a 3 de la columna C
-        for (int rowNum = 0; rowNum < 3; rowNum++) {
-            // Ancla para cada imagen
-            ClientAnchor anchor = helper.createClientAnchor();
-            anchor.setCol1(2); // Columna C (0-based index)
-            anchor.setRow1(rowNum); // Filas 1 a 3 (0-based index)
-            // Insertar la imagen
-            drawing.createPicture(anchor, pictureIdx);
-        }
 
+        // Ancla para cada imagen
+        ClientAnchor anchor = helper.createClientAnchor();
+        anchor.setCol1(2); // Columna C (0-based index)
+        anchor.setRow1(3); // Filas 1 a 3 (0-based index)
+        double widthInPoints = 5 * 28.35; // Ancho en puntos
+        double heightInPoints = 3 * 28.35; // Alto en puntos
+
+        // Establecer el tamaño de la imagen
+        anchor.setDx1(0);
+        anchor.setDy1(0);
+        anchor.setDx2((int) widthInPoints);
+        anchor.setDy2((int) heightInPoints);
+
+        // Insertar la imagen
+        drawing.createPicture(anchor, pictureIdx);
 
 
 
@@ -490,7 +502,7 @@ public class Utileria {
 
         // Texto con la fecha de modificación
         String fechaModificacion = "Fecha Modificación: " + capitalize(month) + ", " + year;
-            return  fechaModificacion;
+        return  fechaModificacion;
     }
     private static String capitalize(String str) {
         if (str == null || str.isEmpty()) {
