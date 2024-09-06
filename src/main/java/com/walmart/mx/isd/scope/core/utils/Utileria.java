@@ -587,14 +587,14 @@ public class Utileria {
                 }
             }
 
-/*
+
             // Ajuste de ancho de columnas
             for (int i = 0; i < filteredFields.size(); i++) {
                 sheet.autoSizeColumn(i);
             }
 
 
- */
+
          ;
 
 
