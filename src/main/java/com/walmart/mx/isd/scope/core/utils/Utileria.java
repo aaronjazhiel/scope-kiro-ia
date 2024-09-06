@@ -527,25 +527,26 @@ public class Utileria {
     }
 
     private InputStream obtenerImagenes(Integer tipo) throws FileNotFoundException {
+        ClassLoader classLoader = Utileria.class.getClassLoader();
 
         InputStream logoGlobal= null;
         InputStream logoPrincipal= null;
 
         switch (tipo) {
             case 1:  //  walmart
-                logoGlobal = getClass().getResourceAsStream("/resources/walmartGlobalTech.jpg"); //ñpgp globalTech
-                logoPrincipal= getClass().getResourceAsStream("/resources/walmart.jpg"); //ñpgp globalTech
+                logoGlobal = getClass().getResourceAsStream("walmartGlobalTech.jpg"); //ñpgp globalTech
+                logoPrincipal= getClass().getResourceAsStream("walmart.jpg"); //ñpgp globalTech
+
             case 2:
-                logoGlobal = getClass().getResourceAsStream("/resources/walmartGlobalTech.jpg"); //ñpgp globalTech
-                logoPrincipal= getClass().getResourceAsStream("/resources/sams.jpg"); //ñpgp globalTech
+                logoGlobal = getClass().getResourceAsStream("walmartGlobalTech.jpg"); //ñpgp globalTech
+                logoPrincipal= getClass().getResourceAsStream("sams.jpg"); //ñpgp globalTech
             case 3:
-                logoGlobal = getClass().getResourceAsStream("/resources/walmartGlobalTech.jpg"); //ñpgp globalTech
-                logoPrincipal= getClass().getResourceAsStream("/resources/BodeGaAurrera.jpg"); //ñpgp globalTech
+                logoGlobal = getClass().getResourceAsStream("walmartGlobalTech.jpg"); //ñpgp globalTech
+                logoPrincipal= getClass().getResourceAsStream("BodeGaAurrera.jpg"); //ñpgp globalTech
             case 4:
                 //logoGlobal = new FileInputStream("C:\\Users\\vn577nh\\Documents\\Proyecto\\MX-ISD-SCOPE-Core\\src\\main\\resources\\walmartGlobalTech.jpg");
-                logoGlobal = getClass().getResourceAsStream("resources/walmartGlobalTech.jpg"); //ñpgp globalTech
+                logoGlobal = classLoader.getResourceAsStream("walmartGlobalTech.jpg"); //ñpgp globalTech
             default:
-                System.out.println("Día no válido");
                 break;
         }
         return logoGlobal;
