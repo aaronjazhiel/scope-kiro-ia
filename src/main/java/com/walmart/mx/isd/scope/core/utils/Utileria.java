@@ -292,12 +292,19 @@ public class Utileria {
 
         GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
         String[] fontNames = ge.getAvailableFontFamilyNames();
+        log.info(":fontNames{}");
+        log.info(":fontNames{}",fontNames);
 
-        System.out.println("Fuentes disponibles en Java:");
-        for (String fontName : fontNames) {
-            log.info(":fontName:{}",fontName);
-            System.out.println(fontName);
+        if(fontNames==null){
+            log.info(":no tiene fontName:{}");
+        }else{
+            for (String fontName : fontNames) {
+                log.info(":fontName:{}",fontName);
+                System.out.println(fontName);
+            }
         }
+
+
 
 
         ResponseFileAdmin response = new ResponseFileAdmin();
