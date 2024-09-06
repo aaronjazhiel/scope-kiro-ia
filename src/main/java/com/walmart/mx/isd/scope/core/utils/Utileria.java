@@ -292,7 +292,6 @@ public class Utileria {
 
         GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
         String[] fontNames = ge.getAvailableFontFamilyNames();
-        log.info(":fontNames{}");
         log.info(":fontNames{}",fontNames);
 
         if(fontNames==null){
@@ -327,8 +326,7 @@ public class Utileria {
             Sheet sheet = workbook.createSheet(nombre);
             CellStyle titleStyle = workbook.createCellStyle();
             Font customFont = workbook.createFont();
-            customFont.setFontName("Arial");
-            customFont.setBold(true);
+            customFont.setFontName("SansSerif");
             customFont.setFontHeightInPoints((short) 14);
             titleStyle.setFont(customFont);
             titleStyle.setAlignment(HorizontalAlignment.CENTER);
