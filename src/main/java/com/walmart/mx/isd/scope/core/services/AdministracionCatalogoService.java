@@ -678,6 +678,7 @@ public class AdministracionCatalogoService {
         GenericResponse<ResponseFileAdmin> responseService = new GenericResponse<ResponseFileAdmin>();
         ResponseFileAdmin responseFileAdmin = new ResponseFileAdmin();
         List<?> models;
+        String nombre;
 
         switch (tableName.name()) {
             case "TIPO_EQUIPO":
@@ -699,7 +700,8 @@ public class AdministracionCatalogoService {
             default:
                 throw new IllegalArgumentException("Unknown table: " + tableName);
         }
-        ResponseFileAdmin repsonseExe = utileria.generateExcel(models);
+        nombre=tableName.name();
+        ResponseFileAdmin repsonseExe = utileria.generateExcel(models,nombre);
         responseService.setResult(repsonseExe);
 
         return responseService;
