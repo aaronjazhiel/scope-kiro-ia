@@ -45,6 +45,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import java.awt.*;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;
@@ -288,6 +289,16 @@ public class Utileria {
     }
 
     public <T> ResponseFileAdmin generateExcel(List<T> models) throws IOException {
+
+        GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
+        String[] fontNames = ge.getAvailableFontFamilyNames();
+
+        System.out.println("Fuentes disponibles en Java:");
+        for (String fontName : fontNames) {
+            log.info(":fontName:{}",fontName);
+            System.out.println(fontName);
+        }
+
 
         ResponseFileAdmin response = new ResponseFileAdmin();
         if (models == null || models.isEmpty()) {
