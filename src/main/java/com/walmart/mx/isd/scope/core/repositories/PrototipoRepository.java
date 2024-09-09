@@ -23,5 +23,9 @@ public interface PrototipoRepository extends JpaRepository<PrototipoModelo, Long
 	Page<PrototipoModelo> findByIdPrototipoAndEstatusNot(Long id,Integer estatus,Pageable pageable);
 	Page<PrototipoModelo> findByDescPrototipoAndEstatusNot(String descPrototipo,Integer estatus,Pageable pageable);
 
+	@Query(value = "select DESC_NEGOCIO from SC_NEGOCIOS where ID_NEGOCIO =(select ID_NEGOCIO from  SC_FORMATOS_NEGOCIO where ID_FORMATO =(select ID_FORMATO from SC_PROTOTIPOS where ID_PROTOTIPO =:idPrototipo)) ", nativeQuery = true)
+	String findidNegocioByPrototipo(@Param("idPrototipo") Integer IdPrototipo);
+
+
 
 }
