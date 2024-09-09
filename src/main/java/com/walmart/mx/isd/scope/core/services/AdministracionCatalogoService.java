@@ -26,7 +26,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
@@ -363,7 +365,6 @@ public class AdministracionCatalogoService {
 
         return response;
     }
-
     public GenericResponse<Boolean> desactivarEquipo(Long id) {
         log.info("eliminarTipoEquipo::REQUEST::{}", id);
         GenericResponse<Boolean> response = new GenericResponse<>();
@@ -675,7 +676,9 @@ public class AdministracionCatalogoService {
 
     public GenericResponse<ResponseFileAdmin> exportTableToExcel(AdministradorCatalogoEnum tableName) throws IOException {
         GenericResponse<ResponseFileAdmin> responseService = new GenericResponse<ResponseFileAdmin>();
+        ResponseFileAdmin responseFileAdmin = new ResponseFileAdmin();
         List<?> models;
+        String nombre;
 
         switch (tableName.name()) {
             case "TIPO_EQUIPO":
@@ -692,12 +695,15 @@ public class AdministracionCatalogoService {
                 break;
             case "FORMATO_NEGOCIO":
                 models = formatosNegocioRepository.findAll();
+
                 break;
             default:
                 throw new IllegalArgumentException("Unknown table: " + tableName);
         }
-        ResponseFileAdmin repsonseExe = utileria.generateExcel(models);
+        nombre=tableName.name();
+        ResponseFileAdmin repsonseExe = utileria.generateExcel(models,nombre);
         responseService.setResult(repsonseExe);
+
         return responseService;
     }
 }

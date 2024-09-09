@@ -71,8 +71,9 @@ deploy:
       helm:
         values:
           env:
-            JAVA_OPTS: "-Dspring.profiles.active=dev \
-                        -Dspring.config.location=classpath:/application.properties,classpath:/application.yml"
+            JAVA_OPTS: "-Xms512m -Xmx1024m \
+                                 -Dspring.profiles.active=dev \
+                                 -Dspring.config.location=classpath:/application.properties,classpath:/application.yml"
           scaling:
             min: 1
             max: 2

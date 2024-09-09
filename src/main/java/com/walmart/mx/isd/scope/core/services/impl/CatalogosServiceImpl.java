@@ -1,20 +1,33 @@
 package com.walmart.mx.isd.scope.core.services.impl;
 
+import com.walmart.mx.isd.scope.core.dto.DependenciasRequest;
 import com.walmart.mx.isd.scope.core.dto.Order;
 import com.walmart.mx.isd.scope.core.dto.OrdersLayoutsDTO;
+import com.walmart.mx.isd.scope.core.dto.PageParams;
+import com.walmart.mx.isd.scope.core.dto.ProcesoRequest;
 import com.walmart.mx.isd.scope.core.exception.BusinessException;
 import com.walmart.mx.isd.scope.core.model.OrdersLayoutsCatalogsModel;
+import com.walmart.mx.isd.scope.core.model.ScCatalogosAdministracionModel;
 import com.walmart.mx.isd.scope.core.model.ScCatalogosModel;
 import com.walmart.mx.isd.scope.core.model.SolicitudProjection;
+import com.walmart.mx.isd.scope.core.model.ViewscEquiposPrincipalModel;
+import com.walmart.mx.isd.scope.core.model.ViewscEquiposSecundarioModel;
+import com.walmart.mx.isd.scope.core.repositories.CatalogosAdministracionRepository;
 import com.walmart.mx.isd.scope.core.repositories.CatalogosRepository;
 import com.walmart.mx.isd.scope.core.repositories.JpaLayoutRepository;
 import com.walmart.mx.isd.scope.core.repositories.OrdersLayoutsCatalogsRepository;
 import com.walmart.mx.isd.scope.core.repositories.SolicitudesRepository;
+import com.walmart.mx.isd.scope.core.repositories.ViewScEquiposPrincipalRepository;
+import com.walmart.mx.isd.scope.core.repositories.ViewScEquiposSecundarioRepository;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
 import com.walmart.mx.isd.scope.core.services.CatalogosService;
 import com.walmart.mx.isd.scope.core.services.EstatusService;
+import com.walmart.mx.isd.scope.core.utils.Utileria;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -23,14 +36,19 @@ import java.util.List;
 @Slf4j
 public class CatalogosServiceImpl implements CatalogosService{
 
+	private  final CatalogosAdministracionRepository catalogosAdministracionRepository;
 	private  final	CatalogosRepository catalogosRepository;
 	private final	 OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository;
 	private  final 	EstatusService estatusService;
 	private  final SolicitudesRepository solicitudesRepository;
 	private final JpaLayoutRepository jpaLayoutRepository;
+	private  final ViewScEquiposPrincipalRepository viewScEquiposPrincipalRepository;
+	private  final ViewScEquiposSecundarioRepository viewScEquiposSecundarioRepository;
+	private  final Utileria utileria;
 
 
-	public CatalogosServiceImpl(CatalogosRepository catalogosRepository, OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository, EstatusService estatusService, SolicitudesRepository solicitudesRepository, JpaLayoutRepository jpaLayoutRepository) {
+	public CatalogosServiceImpl(CatalogosAdministracionRepository catalogosAdministracionRepository, CatalogosRepository catalogosRepository, OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository, EstatusService estatusService, SolicitudesRepository solicitudesRepository, JpaLayoutRepository jpaLayoutRepository, ViewScEquiposPrincipalRepository viewScEquiposPrincipalRepository, ViewScEquiposSecundarioRepository viewScEquiposSecundarioRepository, Utileria utileria) {
+		this.catalogosAdministracionRepository = catalogosAdministracionRepository;
 		this.catalogosRepository = catalogosRepository;
 		this.ordersLayoutsCatalogsRepository = ordersLayoutsCatalogsRepository;
 		this.estatusService = estatusService;
@@ -38,6 +56,9 @@ public class CatalogosServiceImpl implements CatalogosService{
 
 
 		this.jpaLayoutRepository = jpaLayoutRepository;
+		this.viewScEquiposPrincipalRepository = viewScEquiposPrincipalRepository;
+		this.viewScEquiposSecundarioRepository = viewScEquiposSecundarioRepository;
+		this.utileria = utileria;
 	}
 
 	@Transactional
@@ -113,6 +134,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 					ordersLayouts.setCantidadDispositivos(elt.getCantidadDispositivos());
 					ordersLayouts.setEstatus(0);
 					ordersLayoutsCatalogsRepository.save(ordersLayouts);
+
 				}
 				responseService.setCode(0);
 				responseService.setMessage("OK");
@@ -130,6 +152,99 @@ public class CatalogosServiceImpl implements CatalogosService{
 			responseService.setMessage(e.getMessage());
 		}
 		return  responseService;
-	};
+	}
+
+	@Override
+	public GenericResponse<Page<ViewscEquiposPrincipalModel>> getCatalogoPrincipal(String descCatalogo, Integer idPrototipo, PageParams pageParams) {
+		GenericResponse<Page<ViewscEquiposPrincipalModel>> responseService =new GenericResponse<Page<ViewscEquiposPrincipalModel>>();
+		try{
+			if (idPrototipo ==null){
+				throw  new BusinessException("idPrototipo es obligatorio");
+			}
+			pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idCatalogo");
+			Pageable page = utileria.getPage(pageParams);
+			Page<ViewscEquiposPrincipalModel> response =
+					viewScEquiposPrincipalRepository.findAllByIdCatalogoLikeOrEquipoAndIdPrototipo(descCatalogo,idPrototipo, page);
+			viewScEquiposPrincipalRepository.flush();
+
+			responseService.setCode(0);
+			responseService.setMessage("OK");
+			responseService.setResult(response);
+
+		}catch (Exception e){
+			responseService.setCode(-1);
+			responseService.setMessage(e.getMessage());
+		}
+		return responseService;
+	}
+
+	@Override
+	public GenericResponse<Page<ViewscEquiposSecundarioModel>> getCatalogoSecundario(Integer idCatalogo, Integer idPrototipo, PageParams pageParams) {
+		GenericResponse<Page<ViewscEquiposSecundarioModel>> responseService =new GenericResponse<Page<ViewscEquiposSecundarioModel>>();
+		try{
+			if (idPrototipo ==null || idCatalogo ==null){
+				throw  new BusinessException("los ids no pueden ser null");
+			}
+			pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idCatalogo");
+			Pageable page = utileria.getPage(pageParams);
+
+			Page<ViewscEquiposSecundarioModel> response = viewScEquiposSecundarioRepository.findAllByCatalogSecundario(idCatalogo, idPrototipo,page);
+			viewScEquiposSecundarioRepository.flush();
+
+			responseService.setCode(0);
+			responseService.setMessage("OK");
+			responseService.setResult(response);
+
+		}catch (Exception e){
+			responseService.setCode(-1);
+			responseService.setMessage(e.getMessage());
+
+		}
+		return responseService;
+	}
+
+	@Override
+	public GenericResponse<Boolean> modificarDependencias(DependenciasRequest request) {
+		GenericResponse<Boolean> response = new GenericResponse<Boolean>();
+		try{
+			ScCatalogosAdministracionModel responseBd = catalogosAdministracionRepository.findByIdCatalogo(Long.valueOf(request.getIdPrincipal()));
+			if (responseBd==null){
+				throw new BusinessException("No exite el id Principal proporcionado");
+			}
+			ScCatalogosAdministracionModel responseBdSecundario = catalogosAdministracionRepository.findByIdCatalogo(Long.valueOf(request.getIdSecundario()));
+
+			if (responseBdSecundario==null){
+				throw new BusinessException("No exise el id Secundario proporcionado");
+			}
+			if (request.getProcesoRequest().equals(ProcesoRequest.ACTIVAR)){
+				responseBdSecundario.setIdPrincipal(request.getIdPrincipal());
+				catalogosAdministracionRepository.save(responseBdSecundario);
+				catalogosAdministracionRepository.flush();
+
+			}else if (request.getProcesoRequest().equals(ProcesoRequest.DESACTIVAR)){
+				ScCatalogosAdministracionModel validacion =catalogosAdministracionRepository.findByIdCatalogoAndIdPrincipal(request.getIdSecundario(), request.getIdPrincipal());
+				if(validacion==null){
+					throw new BusinessException("No exise la relacion   a eliminar");
+				}
+				validacion.setIdPrincipal(null);
+				catalogosAdministracionRepository.save(validacion);
+				catalogosAdministracionRepository.flush();
+			}else{
+				throw new BusinessException("opcion no vatalida:{}"+request.getProcesoRequest().name());
+
+			}
+			response.setCode(0);
+			response.setMessage("OK");
+			response.setResult(true);
+		}catch (Exception e){
+			response.setCode(-1);
+			response.setMessage(e.getMessage());
+
+		}
+		return response;
+	}
 }
+
+
+
 

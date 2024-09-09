@@ -2,11 +2,13 @@ package com.walmart.mx.isd.scope.core.utils;
 
 import com.walmart.mx.isd.scope.core.dto.CatalogType;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
+import com.walmart.mx.isd.scope.core.exception.BusinessException;
 import com.walmart.mx.isd.scope.core.model.EstatusModel;
 import com.walmart.mx.isd.scope.core.model.FormatoNegocioModel;
 import com.walmart.mx.isd.scope.core.model.GrupoModel;
 import com.walmart.mx.isd.scope.core.model.NegocioModel;
 import com.walmart.mx.isd.scope.core.model.PrototipoModelo;
+import com.walmart.mx.isd.scope.core.model.ScCatalogosAdministracionModel;
 import com.walmart.mx.isd.scope.core.repositories.EstatusRepository;
 import com.walmart.mx.isd.scope.core.repositories.FormatosNegocioRepository;
 import com.walmart.mx.isd.scope.core.repositories.GrupoRepository;
@@ -15,9 +17,13 @@ import com.walmart.mx.isd.scope.core.repositories.PrototipoRepository;
 import com.walmart.mx.isd.scope.core.response.ResponseFileAdmin;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.compress.utils.IOUtils;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.ClientAnchor;
+import org.apache.poi.ss.usermodel.CreationHelper;
+import org.apache.poi.ss.usermodel.Drawing;
 import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
@@ -26,6 +32,8 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.util.CellRangeAddress;
+import org.apache.poi.xssf.usermodel.DefaultIndexedColorMap;
+import org.apache.poi.xssf.usermodel.XSSFColor;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
@@ -34,13 +42,19 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.Field;
+import java.time.LocalDate;
+import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -103,7 +117,6 @@ public class Utileria {
         } else {
             log.warn("CATALOGO VACIO: [{}]", CatalogType.NEGOCIOS);
         }
-
 
 
     }
@@ -267,16 +280,16 @@ public class Utileria {
         return response;
     }
 
-    public <T> ResponseFileAdmin generateExcel(List<T> models) throws IOException {
-        ResponseFileAdmin response= new ResponseFileAdmin();
+    public <T> ResponseFileAdmin generateExcel(List<T> models,String nombre) throws IOException {
+        ResponseFileAdmin response = new ResponseFileAdmin();
         if (models == null || models.isEmpty()) {
             throw new IllegalArgumentException("No data available.");
         }
 
-        try (Workbook workbook = new XSSFWorkbook()) {
+        try (Workbook workbook = new XSSFWorkbook()){
             Class<?> clazz = models.get(0).getClass();
             Field[] fields = clazz.getDeclaredFields();
-            String nombre="Catalogo de " + clazz.getSimpleName();
+            nombre = "CATALOGO " + nombre;
 
             List<Field> filteredFields = new ArrayList<>();
             for (Field field : fields) {
@@ -285,59 +298,77 @@ public class Utileria {
                     filteredFields.add(field);
                 }
             }
+
             Sheet sheet = workbook.createSheet(nombre);
+            InputStream imagen = this.obtenerImagenes(4);
+
+            byte[] bytes = IOUtils.toByteArray(imagen);
+            int pictureIdx = workbook.addPicture(bytes, Workbook.PICTURE_TYPE_PNG);
+            imagen.close();
+
+            // Crear el objeto de dibujo
+            Drawing<?> drawing = sheet.createDrawingPatriarch();
+            CreationHelper helper = workbook.getCreationHelper();
+
+            // Ancla para cada imagen
+            ClientAnchor anchor = helper.createClientAnchor();
+            anchor.setCol1(2); // Columna C (0-based index)
+            anchor.setRow1(4); // Filas 1 a 3 (0-based index)
+            double widthInPoints = 8 * 28.35; // Ancho en puntos
+            double heightInPoints = 4 * 28.35; // Alto en puntos
+
+            // Establecer el tamaño de la imagen
+            anchor.setDx1(0);
+            anchor.setDy1(0);
+            anchor.setDx2((int) widthInPoints);
+            anchor.setDy2((int) heightInPoints);
+
+            // Insertar la imagen
+            drawing.createPicture(anchor, pictureIdx);
+            Font fontTitle = workbook.createFont();
+            fontTitle.setFontName("Calibri");
+            fontTitle.setFontHeightInPoints((short) 19); // Tamaño de fuente más grande
+            fontTitle.setBold(true); // Negrita
+            fontTitle.setColor(IndexedColors.BLUE_GREY.getIndex());
+
             CellStyle titleStyle = workbook.createCellStyle();
-            Font titleFont = workbook.createFont();
-            titleFont.setBold(true);
-            titleFont.setFontHeightInPoints((short) 14);
-            titleStyle.setFont(titleFont);
             titleStyle.setAlignment(HorizontalAlignment.CENTER);
+            titleStyle.setFont(fontTitle);
 
             // Crear fila de título
-            Row titleRow = sheet.createRow(0);
-            Cell titleCell = titleRow.createCell(0);
-            titleCell.setCellValue("Catalogo de " + clazz.getSimpleName());
+            Row titleRow = sheet.createRow(5);
+            titleRow.setHeightInPoints(30);
+            Cell titleCell = titleRow.createCell(5);
+            titleCell.setCellValue(nombre);
             titleCell.setCellStyle(titleStyle);
 
             sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, filteredFields.size() - 1));
 
-            // Crear estilo para el encabezado
-            CellStyle headerStyle = workbook.createCellStyle();
-            Font headerFont = workbook.createFont();
-            headerFont.setBold(true);
-            headerStyle.setFont(headerFont);
-            headerStyle.setFillForegroundColor(IndexedColors.LIGHT_BLUE.getIndex());
-            headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-            headerStyle.setBorderBottom(BorderStyle.THIN);
-            headerStyle.setBorderTop(BorderStyle.THIN);
-            headerStyle.setBorderLeft(BorderStyle.THIN);
-            headerStyle.setBorderRight(BorderStyle.THIN);
+            XSSFColor color = new XSSFColor(new java.awt.Color(0, 103, 160), new DefaultIndexedColorMap()); // Color RGB
+            CellStyle blueStyle = createHeaderStyle(workbook, color);
 
             // Crear fila de encabezado
-            Row headerRow = sheet.createRow(1);
+            Row headerRow = sheet.createRow(6);
             for (int i = 0; i < filteredFields.size(); i++) {
                 filteredFields.get(i).setAccessible(true);
                 Cell cell = headerRow.createCell(i);
-                cell.setCellValue(filteredFields.get(i).getName());
-                cell.setCellStyle(headerStyle);
+                cell.setCellValue(filteredFields.get(i).getName().toUpperCase());
+                cell.setCellStyle(blueStyle);
+                sheet.setColumnWidth(i, 20 * 256);
             }
 
-            // Crear estilos alternos para las filas
-            CellStyle shadedStyle = workbook.createCellStyle();
-            shadedStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
-            shadedStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-            shadedStyle.setBorderBottom(BorderStyle.THIN);
-            shadedStyle.setBorderTop(BorderStyle.THIN);
-            shadedStyle.setBorderLeft(BorderStyle.THIN);
-            shadedStyle.setBorderRight(BorderStyle.THIN);
-
             CellStyle unshadedStyle = workbook.createCellStyle();
+            Font FontDetalle = workbook.createFont();
+            FontDetalle.setFontName("Calibri");
+            FontDetalle.setBold(false);
+            FontDetalle.setFontHeightInPoints((short) 10);
+            unshadedStyle.setFont(FontDetalle);
             unshadedStyle.setBorderBottom(BorderStyle.THIN);
             unshadedStyle.setBorderTop(BorderStyle.THIN);
             unshadedStyle.setBorderLeft(BorderStyle.THIN);
             unshadedStyle.setBorderRight(BorderStyle.THIN);
 
-            int rowIndex = 2; // Comienza en la tercera fila porque ya se crearon la de título y encabezado
+            int rowIndex = 7; // Comienza en la tercera fila porque ya se crearon la de título y encabezado
             for (T model : models) {
                 Row dataRow = sheet.createRow(rowIndex++);
                 for (int i = 0; i < filteredFields.size(); i++) {
@@ -352,10 +383,6 @@ public class Utileria {
                 }
             }
 
-            // Ajuste de ancho de columnas
-            for (int i = 0; i < filteredFields.size(); i++) {
-                sheet.autoSizeColumn(i);
-            }
 
             // Escribir en un ByteArrayOutputStream para devolver como byte[]
             try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
@@ -366,4 +393,163 @@ public class Utileria {
             }
         }
     }
+
+
+
+    public  <T> byte[]  generateScope(List<ScCatalogosAdministracionModel> models) throws IOException, BusinessException {
+
+        Workbook workbook = new XSSFWorkbook();
+        Class<?> clazz = models.get(0).getClass();
+        Field[] fields = clazz.getDeclaredFields();
+        // Crear una hoja
+        Sheet sheet = workbook.createSheet("SISTEMA SCOPE ");
+
+        InputStream imagen = this.obtenerImagenes(1);
+
+
+        byte[] bytes = IOUtils.toByteArray(imagen);
+        int pictureIdx = workbook.addPicture(bytes, Workbook.PICTURE_TYPE_PNG);
+        imagen.close();
+
+        // Crear el objeto de dibujo
+        Drawing<?> drawing = sheet.createDrawingPatriarch();
+        CreationHelper helper = workbook.getCreationHelper();
+
+        // Definir el ancla para las imágenes en las filas 1 a 3 de la columna C
+
+        // Ancla para cada imagen
+        ClientAnchor anchor = helper.createClientAnchor();
+        anchor.setCol1(2); // Columna C (0-based index)
+        anchor.setRow1(3); // Filas 1 a 3 (0-based index)
+        double widthInPoints = 5 * 28.35; // Ancho en puntos
+        double heightInPoints = 3 * 28.35; // Alto en puntos
+
+        // Establecer el tamaño de la imagen
+        anchor.setDx1(0);
+        anchor.setDy1(0);
+        anchor.setDx2((int) widthInPoints);
+        anchor.setDy2((int) heightInPoints);
+
+        // Insertar la imagen
+        drawing.createPicture(anchor, pictureIdx);
+
+
+
+
+
+        Row headerRow = sheet.createRow(3);
+        String[] headers = {"PLATAFORMA", "TIPO", "UBICACIÓN", "IMAGEN / CONFIGURACIÓN", "OPCIÓN", "MODELO / NÚMERO DE PARTE", "RESPONSABLE TI", "PROVEEDOR", "DESCRIPCIÓN", "CANTIDAD DE DISPOSITIVOS", "FECHA DE MODIFICACION"};
+
+        CellStyle blueStyle = null;
+        CellStyle grayStyle =null;
+
+        for (int i = 0; i < headers.length; i++) {
+            Cell cell = headerRow.createCell(i);
+            cell.setCellValue(headers[i]);
+            if(i==0||i==1||i==4||i==6||i==7 ){
+                cell.setCellStyle(blueStyle);
+            }else{
+                cell.setCellStyle(grayStyle);
+            }
+        }
+
+
+        // Crear la fila 3 (índice 2 ya que las filas comienzan en 0)
+        Row rowFecha = sheet.createRow(2); // Fila 3
+        Cell cell = rowFecha.createCell(0);
+        cell.setCellValue(this.fechaModificacion());
+
+        // Establecer el estilo de la celda con formato de fecha (día mes año)
+        CellStyle dateCellStyle = workbook.createCellStyle();
+        CreationHelper createHelper = workbook.getCreationHelper();
+        dateCellStyle.setDataFormat(createHelper.createDataFormat().getFormat("dd/MM/yyyy"));
+
+
+        // Rellenar las filas con los datos de la lista
+        int rowNum = 4;
+        for (ScCatalogosAdministracionModel persona : models) {
+            Row row = sheet.createRow(rowNum++);
+            row.createCell(0).setCellValue(persona.getEquipo());
+            row.createCell(1).setCellValue(persona.getTipo());
+            row.createCell(2).setCellValue(persona.getUbicacion());
+            row.createCell(3).setCellValue(persona.getImagenConfiguracion());
+            row.createCell(4).setCellValue(persona.getOpcion());
+            row.createCell(5).setCellValue(persona.getModeloNumeroParte());
+            row.createCell(6).setCellValue(persona.getResponsableIt());
+            row.createCell(7).setCellValue(persona.getProveedor());
+            row.createCell(8).setCellValue(persona.getDescripcion());
+            row.createCell(9).setCellValue(persona.getCantidadDispositivo());
+            Cell dateCell = row.createCell(10);
+            dateCell.setCellValue(persona.getUltimaModificacion());
+            dateCell.setCellStyle(dateCellStyle);
+
+        }
+        sheet.setColumnWidth(0, 5000);
+
+        // Escribir el archivo Excel en un ByteArrayOutputStream
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        workbook.write(outputStream);
+        workbook.close();
+        return outputStream.toByteArray();
+    }
+
+    private static CellStyle createHeaderStyle(Workbook workbook, XSSFColor backgroundColor) {
+        CellStyle style = workbook.createCellStyle();
+        style.setFillForegroundColor(backgroundColor);
+        style.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+        style.setAlignment(HorizontalAlignment.CENTER);
+
+        // Crear la fuente con color blanco
+        Font font = workbook.createFont();
+        font.setColor(IndexedColors.WHITE.getIndex());
+        font.setFontHeightInPoints((short) 12);
+        font.setBold(false);
+        style.setFont(font);
+
+
+        return style;
+    }
+
+    public String fechaModificacion(){
+        LocalDate currentDate = LocalDate.now();
+        String month = currentDate.getMonth().getDisplayName(TextStyle.FULL, new Locale("es", "ES"));
+        int year = currentDate.getYear();
+
+        // Texto con la fecha de modificación
+        String fechaModificacion = "Fecha Modificación: " + capitalize(month) + ", " + year;
+        return  fechaModificacion;
+    }
+    private static String capitalize(String str) {
+        if (str == null || str.isEmpty()) {
+            return str;
+        }
+        return str.substring(0, 1).toUpperCase() + str.substring(1).toLowerCase();
+    }
+
+    private InputStream obtenerImagenes(Integer tipo) throws FileNotFoundException {
+        ClassLoader classLoader = Utileria.class.getClassLoader();
+
+        InputStream logoGlobal= null;
+        InputStream logoPrincipal= null;
+
+        switch (tipo) {
+            case 1:  //  walmart
+                logoGlobal = getClass().getResourceAsStream("walmartGlobalTech.jpg"); //ñpgp globalTech
+                logoPrincipal= getClass().getResourceAsStream("walmart.jpg"); //ñpgp globalTech
+
+            case 2:
+                logoGlobal = getClass().getResourceAsStream("walmartGlobalTech.jpg"); //ñpgp globalTech
+                logoPrincipal= getClass().getResourceAsStream("sams.jpg"); //ñpgp globalTech
+            case 3:
+                logoGlobal = getClass().getResourceAsStream("walmartGlobalTech.jpg"); //ñpgp globalTech
+                logoPrincipal= getClass().getResourceAsStream("BodeGaAurrera.jpg"); //ñpgp globalTech
+            case 4:
+                //logoGlobal = new FileInputStream("C:\\Users\\vn577nh\\Documents\\Proyecto\\MX-ISD-SCOPE-Core\\src\\main\\resources\\walmartGlobalTech.jpg");
+                logoGlobal = classLoader.getResourceAsStream("walmartGlobalTech.jpg"); //ñpgp globalTech
+            default:
+                break;
+        }
+        return logoGlobal;
+    }
+
 }
