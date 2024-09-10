@@ -402,10 +402,7 @@ public class Utileria {
     public  <T> byte[]  generateScope(ScopeRequest scopeRequest) throws IOException, BusinessException {
         Workbook workbook = new XSSFWorkbook();
         Sheet sheet = workbook.createSheet(" SISTEMA SCOPE ");
-
         TipoScopeRequest responseInfo = this.obtenerInfoSistema(scopeRequest.getIdFormato(),workbook,sheet);
-        CellStyle title =createHeaderStyle(workbook, responseInfo.getColor());
-
         Row TitleRow = sheet.createRow(0);
         TitleRow.setHeightInPoints(62); // Es
         Row AprobadorRow = sheet.createRow(1);
@@ -414,7 +411,7 @@ public class Utileria {
 
         for (int i = 0; i <= 10; i++) {
             Cell cell = TitleRow.createCell(i);
-            cell.setCellStyle(title);
+            cell.setCellStyle(AssignStyleDinamc(workbook,true,14,responseInfo.getColor(),true,IndexedColors.WHITE.getIndex(),false,false));
             if (i==6){
 
                 LocalDate currentDate = LocalDate.now();
@@ -423,95 +420,82 @@ public class Utileria {
                 cell.setCellValue("FORMATO SCOPE PARA LA TIENDA SCOPE SISTEMAS "+scopeRequest.getDescNegocio()+"  EMISION "+year );
                 Cell cellAprobador = AprobadorRow.createCell(i);
                 cellAprobador.setCellValue("Aprobador : "+scopeRequest.getUsuarioPropietario() );
+                cellAprobador.setCellStyle(AssignStyleDinamc(workbook,true,13,responseInfo.getColor(),false,IndexedColors.BLACK.getIndex(),false,false));
                 cellAprobador = AprobadorRow.createCell(i+3);
                 cellAprobador.setCellValue("Fecha : "+currentDate);
+                cellAprobador.setCellStyle(AssignStyleDinamc(workbook,true,13,responseInfo.getColor(),false,IndexedColors.BLACK.getIndex(),false,false));
                 Cell cellOperador = operadoRow.createCell(i);
                 cellOperador.setCellValue("Autorizado: : "+scopeRequest.getUsuarioPropietario() );
-
-                CellStyle style = workbook.createCellStyle();
-                style.setFillForegroundColor(responseInfo.getColor());
-                style.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-                style.setAlignment(HorizontalAlignment.CENTER); // Centrar horizontalmente
-                style.setVerticalAlignment(VerticalAlignment.CENTER); // C
-                // Crear la fuente con color blanco
-                Font font = workbook.createFont();
-                font.setColor(IndexedColors.WHITE.getIndex());
-                font.setFontHeightInPoints((short) 14);
-                font.setBold(true);
-                style.setFont(font);
-                cell.setCellStyle(style);
-
-
+                cellOperador.setCellStyle(AssignStyleDinamc(workbook,true,13,responseInfo.getColor(),false,IndexedColors.BLACK.getIndex(),false,false));
+                cell.setCellStyle(AssignStyleDinamc(workbook,true,14,responseInfo.getColor(),true,IndexedColors.WHITE.getIndex(),false,false));
             }
         }
         Row  headerRow = sheet.createRow(3);
-        headerRow.setHeightInPoints(57); // Es
+        headerRow.setHeightInPoints(60); // Es
         String[] headers = {"PLATAFORMA", "TIPO", "UBICACIÓN", "IMAGEN / CONFIGURACIÓN", "OPCIÓN", "MODELO / NÚMERO DE PARTE", "RESPONSABLE TI", "PROVEEDOR", "DESCRIPCIÓN", "CANTIDAD DE DISPOSITIVOS", "FECHA DE MODIFICACION"};
-        XSSFColor color = new XSSFColor(new Color(211, 200, 200), new DefaultIndexedColorMap()); // Color RGB
-
-        CellStyle styleHeader = workbook.createCellStyle();
-        styleHeader.setFillForegroundColor(color);
-        styleHeader.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-        styleHeader.setAlignment(HorizontalAlignment.CENTER); // Centrar horizontalmente
-        styleHeader.setVerticalAlignment(VerticalAlignment.CENTER); // C
-
-        Font font = workbook.createFont();
-        font.setColor(IndexedColors.BLACK1.getIndex());
-        font.setFontHeightInPoints((short) 11);
-        font.setBold(true);
-        styleHeader.setFont(font);
-
+        XSSFColor color = new XSSFColor(new Color(193, 188, 186), new DefaultIndexedColorMap()); // Color RGB
 
         for (int i = 0; i < headers.length; i++) {
             int columnWidth;
-            if(i==0){
-                 columnWidth =Math.min((headers[i].length()+15) * 256, 255 * 256);
-            }
             columnWidth =Math.min((headers[i].length()+6) * 256, 255 * 256);
+
+            if(i==0||i==1){
+                columnWidth =Math.min((headers[9].length()+6) * 256, 255 * 256);
+            }
             Cell cell = headerRow.createCell(i);
             cell.setCellValue(headers[i]);
             sheet.setColumnWidth(i, columnWidth);
-            cell.setCellStyle(styleHeader);
+            cell.setCellStyle(AssignStyleDinamc(workbook,true,11,color,true,IndexedColors.BLACK1.getIndex(),false,false));
         }
 
         sheet.setAutoFilter(CellRangeAddress.valueOf("A4:K4"));
-        CellStyle style = workbook.createCellStyle();
-        font = workbook.createFont();
-        font.setFontHeightInPoints((short) 10);
-        font.setBold(true);
-        style.setFont(font);
-
-
-        // Establecer el estilo de la celda con formato de fecha (día mes año)
-        CellStyle dateCellStyle = workbook.createCellStyle();
-        CreationHelper createHelper = workbook.getCreationHelper();
-        dateCellStyle.setDataFormat(createHelper.createDataFormat().getFormat("dd/MM/yyyy"));
-
-
 
         // Rellenar las filas con los datos de la lista
         int lastRowIndex = 0;
         int rowNum = 4;
+        CellStyle estiloCuepro= AssignStyleDinamc(workbook,false,11,color,false,IndexedColors.BLACK1.getIndex(),false,true);
+
         for (int i = 0, modelsSize = scopeRequest.getCatalogo().size(); i < modelsSize; i++) {
-            ScCatalogosAdministracionModel persona =  scopeRequest.getCatalogo().get(i);
+            ScCatalogosAdministracionModel persona = scopeRequest.getCatalogo().get(i);
             Row row = sheet.createRow(rowNum++);
-            row.createCell(0).setCellValue(persona.getEquipo());
-            int columnWidth = Math.min(persona.getEquipo().length() * 256, 255 * 256);
-            sheet.setColumnWidth(0, columnWidth);
-            row.createCell(1).setCellValue(persona.getTipo());
-            row.createCell(2).setCellValue(persona.getUbicacion());
-            row.createCell(3).setCellValue(persona.getImagenConfiguracion());
-            row.createCell(4).setCellValue(persona.getOpcion());
-            row.createCell(5).setCellValue(persona.getModeloNumeroParte());
-            row.createCell(6).setCellValue(persona.getResponsableIt());
-            row.createCell(7).setCellValue(persona.getProveedor());
-            row.createCell(8).setCellValue(persona.getDescripcion());
-            row.createCell(9).setCellValue(persona.getCantidadDispositivo());
+            Cell cel;
+            cel = row.createCell(0);
+            cel.setCellValue(persona.getEquipo());
+            cel.setCellStyle(estiloCuepro);
+            cel = row.createCell(1);
+            cel.setCellValue(persona.getTipo());
+            cel.setCellStyle(estiloCuepro);
+            cel = row.createCell(2);
+            cel.setCellValue(persona.getUbicacion());
+            cel.setCellStyle(estiloCuepro);
+            cel = row.createCell(3);
+            cel.setCellValue(persona.getImagenConfiguracion());
+            cel.setCellStyle(estiloCuepro);
+            cel = row.createCell(4);
+            cel.setCellValue(persona.getOpcion());
+            cel.setCellStyle(estiloCuepro);
+            cel = row.createCell(5);
+            cel.setCellValue(persona.getModeloNumeroParte());
+            cel.setCellStyle(estiloCuepro);
+            cel = row.createCell(6);
+            cel.setCellValue(persona.getResponsableIt());
+            cel.setCellStyle(estiloCuepro);
+            cel = row.createCell(7);
+            cel.setCellValue(persona.getProveedor());
+            cel.setCellStyle(estiloCuepro);
+            cel = row.createCell(8);
+            cel.setCellValue(persona.getDescripcion());
+            cel.setCellStyle(estiloCuepro);
+            cel = row.createCell(9);
+            cel.setCellValue(persona.getCantidadDispositivo());
+            cel.setCellStyle(estiloCuepro);
             Cell dateCell = row.createCell(10);
             dateCell.setCellValue(persona.getUltimaModificacion());
-            dateCell.setCellStyle(dateCellStyle);
+            dateCell.setCellStyle(stileDate(workbook,IndexedColors.BLACK1.getIndex(),false,11));
+
             lastRowIndex = i;  // Almacenar el índice de la última fila
             row.setHeightInPoints(34); // Es
+
         }
 
         Row titleFoot = sheet.createRow(lastRowIndex+6);
@@ -519,47 +503,65 @@ public class Utileria {
 
         for (int i = 0; i <= 10; i++) {
             Cell cellFoot = titleFoot.createCell(i);
-            cellFoot.setCellStyle(title);
+            cellFoot.setCellStyle(AssignStyleDinamc(workbook,true,14,responseInfo.getColor(),true,IndexedColors.WHITE.getIndex(),false,false));
         }
 
-
         Row comentTitle = sheet.createRow(lastRowIndex+8);
-        CellStyle styleComentario = workbook.createCellStyle();
-        Font FontComentario = workbook.createFont();
-        FontComentario.setFontHeightInPoints((short) 11);
-        FontComentario.setBold(true);
-        styleComentario.setFont(FontComentario);
-        comentTitle.createCell(0).setCellValue("Comentarios del aprobador");
+        Cell celComentario = comentTitle.createCell(5);
+        celComentario.setCellValue("Comentarios del aprobador");
+        celComentario.setCellStyle(AssignStyleDinamc(workbook,true,15,responseInfo.getColor(),false,IndexedColors.BLACK.getIndex(),true,false));
 
-        comentTitle.setRowStyle(styleComentario);
 
         rowNum=lastRowIndex+10;
         for (int i = 0, modelsSize = scopeRequest.getComentarios().size(); i < modelsSize; i++) {
             ScHistorialComentario persona =  scopeRequest.getComentarios().get(i);
             Row detalleComent = sheet.createRow(rowNum++);
+            Cell cell = detalleComent.createCell(2);
+            cell.setCellValue(persona.getUsuario());
+            cell.setCellStyle(AssignStyleDinamc(workbook,false,12,responseInfo.getColor(),false,IndexedColors.BLACK.getIndex(),false,false));
+            cell = detalleComent.createCell(4);
+            cell.setCellValue(persona.getComentario());
+            cell.setCellStyle(AssignStyleDinamc(workbook,false,12,responseInfo.getColor(),false,IndexedColors.BLACK.getIndex(),false,false));
+            cell = detalleComent.createCell(8);
+            cell.setCellValue(persona.getFechaComentario());
+            cell.setCellStyle(stileDate(workbook,IndexedColors.BLACK1.getIndex(),false,11));
 
-            detalleComent.createCell(0).setCellValue(persona.getUsuario());
-            detalleComent.createCell(4).setCellValue(persona.getComentario());
-            Cell dateCell = detalleComent.createCell(8);
-            dateCell.setCellValue(persona.getFechaComentario());
-            dateCell.setCellStyle(dateCellStyle);
         }
 
+        sheet.createFreezePane(1, 0); // Fija la primera columna
 
-        // Escribir el archivo Excel en un ByteArrayOutputStream
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         workbook.write(outputStream);
         workbook.close();
         return outputStream.toByteArray();
     }
 
+    private static CellStyle stileDate(Workbook workbook,short colorTexto, Boolean bold,Integer tamanio){
+        CellStyle style = workbook.createCellStyle();
+
+        CreationHelper createHelper = workbook.getCreationHelper();
+        style.setDataFormat(createHelper.createDataFormat().getFormat("dd/MM/yyyy"));
+        style.setBorderBottom(BorderStyle.THIN);
+        style.setBorderTop(BorderStyle.THIN);
+        style.setBorderLeft(BorderStyle.THIN);
+        style.setBorderRight(BorderStyle.THIN);
+        style.setAlignment(HorizontalAlignment.CENTER); // Centrar horizontalmente
+        style.setVerticalAlignment(VerticalAlignment.CENTER); // C
+
+        Font font = workbook.createFont();
+        font.setColor(colorTexto);
+        font.setFontHeightInPoints((short)+tamanio);
+        font.setBold(bold);
+        style.setFont(font);
+        return style;
+
+    }
     private static CellStyle createHeaderStyle(Workbook workbook, XSSFColor backgroundColor) {
         CellStyle style = workbook.createCellStyle();
         style.setFillForegroundColor(backgroundColor);
         style.setFillPattern(FillPatternType.SOLID_FOREGROUND);
         style.setAlignment(HorizontalAlignment.CENTER); // Centrar horizontalmente
         style.setVerticalAlignment(VerticalAlignment.CENTER); // C
-
 
         // Crear la fuente con color blanco
         Font font = workbook.createFont();
@@ -569,6 +571,35 @@ public class Utileria {
         style.setFont(font);
 
 
+        return style;
+    }
+    private static CellStyle AssignStyleDinamc(Workbook workbook, Boolean bold,Integer tamanio, XSSFColor backgroundColor,Boolean colorSombreado,short colorTexto,Boolean linea,Boolean bordes) {
+        CellStyle style = workbook.createCellStyle();
+
+        if(bordes.booleanValue()==true){
+            style.setBorderBottom(BorderStyle.THIN);
+            style.setBorderTop(BorderStyle.THIN);
+            style.setBorderLeft(BorderStyle.THIN);
+            style.setBorderRight(BorderStyle.THIN);
+        }
+        if (linea.booleanValue()==true){
+            style.setBorderBottom(BorderStyle.THICK); // Línea gruesa
+            style.setBottomBorderColor(IndexedColors.BLACK.getIndex());
+        }
+
+
+        if(colorSombreado.booleanValue()==true){
+            style.setFillForegroundColor(backgroundColor);
+            style.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+        }
+        style.setAlignment(HorizontalAlignment.CENTER); // Centrar horizontalmente
+        style.setVerticalAlignment(VerticalAlignment.CENTER); // C
+
+        Font font = workbook.createFont();
+        font.setColor(colorTexto);
+        font.setFontHeightInPoints((short)+tamanio);
+        font.setBold(bold);
+        style.setFont(font);
         return style;
     }
     public String fechaModificacion(){
@@ -585,7 +616,6 @@ public class Utileria {
         }
         return str.substring(0, 1).toUpperCase() + str.substring(1).toLowerCase();
     }
-
     private InputStream obtenerImagenes(Integer tipo) throws FileNotFoundException {
         ClassLoader classLoader = Utileria.class.getClassLoader();
 
@@ -598,8 +628,6 @@ public class Utileria {
         }
         return logoPrincipal;
     }
-
-
     private TipoScopeRequest obtenerInfoSistema(Integer idFormato,Workbook workbook,Sheet sheet) throws IOException {
         log.info("obtenerInfoSistema:  idFormato:{}",idFormato);
         TipoScopeRequest tipoScopeRequest = new TipoScopeRequest();
@@ -612,6 +640,9 @@ public class Utileria {
                 logoPrincipal ="imagenes/walmart.png";
                 break;
             case 1: //walmart expres
+                color = new XSSFColor(new Color(106, 191, 75), new DefaultIndexedColorMap()); // Color RGB
+                logoPrincipal ="imagenes/logoExpress.png";
+                break;
 
             case 2:
             case 3:
@@ -647,9 +678,6 @@ public class Utileria {
         tipoScopeRequest.setColor(color);
         return tipoScopeRequest;
     }
-
-
-
 
 
 }
