@@ -2,10 +2,7 @@ package com.walmart.mx.isd.scope.core.controller;
 
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.model.ViewTipoPrototipoModel;
-import com.walmart.mx.isd.scope.core.response.GenericResponse;
-import com.walmart.mx.isd.scope.core.response.ResponseFileAdmin;
 import com.walmart.mx.isd.scope.core.services.GenericoService;
-import com.walmart.mx.isd.scope.core.services.impl.GenericoServiceImp;
 import com.walmart.mx.isd.scope.core.utils.Utileria;
 import lombok.extern.slf4j.Slf4j;
 import org.springdoc.api.annotations.ParameterObject;
@@ -19,13 +16,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
-
-import static org.apache.commons.io.IOUtils.toByteArray;
 
 @RestController
 @RequestMapping("/api")

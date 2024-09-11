@@ -13,5 +13,5 @@ public class UserInfoRequest {
     String cuenta;
     String nombreUsuario;
     String correo;
-    List<String> grupos;
+    String grupos;
 }

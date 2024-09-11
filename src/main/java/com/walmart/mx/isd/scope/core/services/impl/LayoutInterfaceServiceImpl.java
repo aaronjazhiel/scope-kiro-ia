@@ -44,7 +44,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -93,15 +92,13 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 	private final HistorialComentarioRepository historialComentarioRepository;
 	private final OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository;
 	private final ExternalService externalService;
-	private final OAuth2AuthorizedClientService authorizedClientService;
 
-	public LayoutInterfaceServiceImpl(SolicitudesRepository solicitudesRepository, FormatosNegocioRepository formatosNegocioRepository, HistorialComentarioRepository historialComentarioRepository, OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository, ExternalService externalService, OAuth2AuthorizedClientService authorizedClientService){
+	public LayoutInterfaceServiceImpl(SolicitudesRepository solicitudesRepository, FormatosNegocioRepository formatosNegocioRepository, HistorialComentarioRepository historialComentarioRepository, OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository, ExternalService externalService){
 		this.solicitudesRepository = solicitudesRepository;
 		this.formatosNegocioRepository = formatosNegocioRepository;
 		this.historialComentarioRepository = historialComentarioRepository;
 		this.ordersLayoutsCatalogsRepository = ordersLayoutsCatalogsRepository;
 		this.externalService = externalService;
-		this.authorizedClientService = authorizedClientService;
 	}
 
 	@Override
@@ -188,7 +185,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 
 	@Override
 	@Transactional
-	public GenericResponse<Boolean> aprobarFaseSolicitud(AprobarFaseRequest request, String uuid) {
+	public GenericResponse<Boolean> aprobarFaseSolicitud(AprobarFaseRequest request, String uuid,String token) {
 		GenericResponse<Boolean> response = new GenericResponse<>();
 
 		try{
@@ -225,7 +222,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 					if(estatusModel.getDescEstatus().equalsIgnoreCase("Aprobado")){
 						solicitud.setTipoSolicitud("SCOPE");
 					}
-					this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus(),solicitud.getTipoSolicitud(),request.getTipo().name(),grupo);
+					this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus(),solicitud.getTipoSolicitud(),request.getTipo().name(),grupo,token);
 				}else if(solicitud.getTipoSolicitud().equals("SCOPE")){
 					// SEGUNDO MOMENTO
 					List<Integer> estadoAprobacionList = ScopeUtils.convertStringToList(solicitud.getEstadoAprobacion());
@@ -249,7 +246,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 					solicitud.setEstadoAprobacion(ScopeUtils.convertListToString(estadoAprobacionList));
 					solicitud.setRechazo(ScopeUtils.convertListToString(estadoRechazoList));
 
-					this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus(),solicitud.getTipoSolicitud(),request.getTipo().name(),grupo);
+					this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus(),solicitud.getTipoSolicitud(),request.getTipo().name(),grupo,token);
 				}else{
 					throw new BusinessException("El tipoSolicitud es inválido: " + solicitud.getTipoSolicitud());
 				}
@@ -288,7 +285,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 				solicitud.setEstadoAprobacion(ScopeUtils.convertListToString(estadoAprobacionList));
 				solicitud.setRechazo(ScopeUtils.convertListToString(estadoRechazoList));
 
-				this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus(),solicitud.getTipoSolicitud(),request.getTipo().name(),grupo);
+				this.guardarComentarios(solicitud, comentarios, estatusModel.getDescEstatus(),solicitud.getTipoSolicitud(),request.getTipo().name(),grupo,token);
 
 				// Valida si el campo estadoAprobacion ya tiene los mismos elementos que flujoAprobacion
 //				List<Integer> flujoAprobacionList = ScopeUtils.convertStringToList(solicitud.getFlujoAprobacion());
@@ -321,19 +318,19 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 		return response;
 	}
 
-	private void guardarComentarios(LayoutsModel solicitud, String comentarios,String descEstatusFase,String tipoSolicitud,String perfilValidacion,String grupo){
+	private void guardarComentarios(LayoutsModel solicitud, String comentarios,String descEstatusFase,String tipoSolicitud,String perfilValidacion,String grupo,String token){
 		ScHistorialComentario scHistorialComentario = new ScHistorialComentario();
 		scHistorialComentario.setIdLayout(solicitud);
 		scHistorialComentario.setComentario(descEstatusFase + " - " + comentarios);
 		scHistorialComentario.setFechaComentario(ScopeUtils.obtenerFechaActualMx());
-		scHistorialComentario.setUsuario(this.getUserId());
+		scHistorialComentario.setUsuario(this.getUserId(token));
 		scHistorialComentario.setTipoSolicitud(tipoSolicitud);
 		scHistorialComentario.setPerfilValidacion(grupo.equals("MX-SCOPE-ADMIN") ? perfilValidacion+"("+grupo+")" : perfilValidacion);
 		historialComentarioRepository.save(scHistorialComentario);
 	}
 
-	private String getUserId(){
-		UserInfoRequest userIfo = externalService.getUserInfo();
+	private String getUserId(String token){
+		UserInfoRequest userIfo = externalService.getUserInfo(token);
 		return  userIfo.getNombreUsuario();
 	}
 
@@ -486,8 +483,9 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 		return null;
 	}
 
+
 	@Override
-	public GenericResponse<Boolean> guardarArchvos(RequestLayout request,String uuid) {
+	public GenericResponse<Boolean> guardarArchvos(RequestLayout request,String uuid,String token) {
 		GenericResponse<Boolean> responseService =new GenericResponse<>();
 		try {
 			//validacion de nombre de archivo
@@ -495,7 +493,7 @@ public class LayoutInterfaceServiceImpl implements LayoutInterfaceService {
 					utileria.isValidFile(elt.getOriginalFilename())
 			);
 
-			UserInfoRequest userInfo = externalService.getUserInfo();
+			UserInfoRequest userInfo = externalService.getUserInfo(token);
 			LayoutsModel laymodel = null;
 
 			if (request.getIdLayouts() == null) {

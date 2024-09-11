@@ -38,6 +38,7 @@ import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.DefaultIndexedColorMap;
 import org.apache.poi.xssf.usermodel.XSSFColor;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.apache.xmlbeans.impl.xb.xsdschema.Public;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -213,7 +214,8 @@ public class Utileria {
 
     }
 
-    public List<String> getCatGrupo(List<String> groups) {
+    public String getCatGrupo(List<String> groups) {
+        String grupo ="";
         List<String> grupos = null;
         if (mapa.size() > 0) {
             grupos = new ArrayList<>();
@@ -228,9 +230,11 @@ public class Utileria {
         }
         grupos = grupos.stream().distinct().collect(Collectors.toList());
         GrupoModel valor = this.obtenerGrupoPrincipal(grupos);
-        grupos.clear();
-        grupos.add(valor.getDescGrupo());
-        return grupos;
+
+        if (valor!=null){
+            grupo=valor.getDescGrupo();
+        }
+        return grupo;
     }
 
     public GrupoModel obtenerGrupoPrincipal(List<String> nombresDeGrupos) {
@@ -679,5 +683,23 @@ public class Utileria {
         return tipoScopeRequest;
     }
 
+        public String getToken (String token){
+        if (token != null && token.startsWith("Bearer ")) {
+             token = token.substring(7); // Est
+        }
+        return  token;
+    }
 
+
+    public String getRol(String grupo) {
+        String rol;
+        if (grupo.contains("ADMIN")) {
+            rol = "administrador";
+        } else if (grupo.contains("APROBADOR")) {
+            rol = "aprobador";
+        } else {
+            rol = "operador";
+        }
+        return  rol;
+    }
 }
