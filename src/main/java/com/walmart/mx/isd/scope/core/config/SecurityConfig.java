@@ -51,6 +51,7 @@ public class SecurityConfig  extends  WebSecurityConfigurerAdapter{
 				.configurationSource(corsFilter()).and()
 				.authorizeHttpRequests(authorizeRequests ->
 						authorizeRequests
+								.antMatchers("/", "/health/**").permitAll()
 								.anyRequest().authenticated()               // Otras rutas requieren autenticación
 				)
 				.oauth2ResourceServer(oauth2 ->
