@@ -3,7 +3,6 @@ package com.walmart.mx.isd.scope.core.controller;
 import com.walmart.mx.isd.scope.core.dto.LayoutsRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.dto.UserInfoResponse;
-import com.walmart.mx.isd.scope.core.exception.BusinessException;
 import com.walmart.mx.isd.scope.core.model.GruposNegociosFormatosModel;
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
@@ -14,11 +13,13 @@ import com.walmart.mx.isd.scope.core.services.UsuariosService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthentication;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -101,8 +102,24 @@ public class LoginController   extends BaseController {
 
 
 	@GetMapping(path = "/userInfo", produces = MediaType.APPLICATION_JSON_VALUE)
-	public GenericResponse<UserInfoResponse> getUserInfo(@RequestHeader HttpHeaders headers)  {
-		GenericResponse<UserInfoResponse> response = usuariosService.getUserInfoSso(super.getBearerToken(headers));
+	public GenericResponse<UserInfoResponse> getUserInfo(Authentication authentication)  {
+		GenericResponse<UserInfoResponse> response = null;
+		authentication = SecurityContextHolder.getContext().getAuthentication();
+
+		if (authentication instanceof BearerTokenAuthentication) {
+			BearerTokenAuthentication bearerTokenAuth = (BearerTokenAuthentication) authentication;
+
+			// Obtener el token directamente desde BearerTokenAuthentication
+			String accessToken = bearerTokenAuth.getToken().getTokenValue();
+			response = usuariosService.getUserInfoSso(accessToken);
+
+		}else{
+			response.setCode(-1);
+			response.setMessage("Error De Autenticacion");
+
+		}
+
 		return response;
 	}
 }
+

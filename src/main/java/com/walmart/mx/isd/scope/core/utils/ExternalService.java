@@ -31,9 +31,7 @@ public class ExternalService {
     public UserInfoRequest getUserInfo(String token) {
         String  accessToken = token;
         UserInfoRequest userInfoResponse = new UserInfoRequest();
-        if(utileria.isUrlSafe(userInfoUri)){
-            throw new IllegalArgumentException("URL no es segura.");
-        }
+
 
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(utileria.getToken(accessToken));
