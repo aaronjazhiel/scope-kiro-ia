@@ -100,7 +100,6 @@ public class UsuariosServiceImpl implements UsuariosService{
 			response.setMessage(bs.getMessage());
 
 		}catch (Exception e){
-			e.printStackTrace();
 			log.error("Error : {}",e.getMessage());
 			response.setCode(-1);
 			response.setMessage(e.getMessage());
