@@ -704,13 +704,4 @@ public class Utileria {
         return  rol;
     }
 
-    public boolean isUrlSafe(String url) {
-        try {
-            URL parsedUrl = new URL(url);
-            // Permitir solo dominios conocidos y confiables
-            return parsedUrl.getHost().equals("openinfo.com");
-        } catch (Exception e) {
-            return false;
-        }
-    }
 }
