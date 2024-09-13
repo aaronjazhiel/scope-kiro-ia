@@ -51,6 +51,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
+import java.net.URL;
 import java.time.LocalDate;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
@@ -701,5 +702,15 @@ public class Utileria {
             rol = "operador";
         }
         return  rol;
+    }
+
+    public boolean isUrlSafe(String url) {
+        try {
+            URL parsedUrl = new URL(url);
+            // Permitir solo dominios conocidos y confiables
+            return parsedUrl.getHost().equals("openinfo.com");
+        } catch (Exception e) {
+            return false;
+        }
     }
 }
