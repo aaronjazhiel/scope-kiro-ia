@@ -28,14 +28,13 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpServletResponse;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.util.Date;
 import java.util.UUID;
 
 //Controlador de las peticiones http a la tabla catalogos
@@ -69,10 +68,10 @@ public class LayoutsController {
 	}
 
 	@PostMapping(path = "/solicitudes/aprobar/fase", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public GenericResponse<Boolean> aprobarFaseSolicitud(@RequestBody AprobarFaseRequest request) {
+	public GenericResponse<Boolean> aprobarFaseSolicitud(@RequestBody AprobarFaseRequest request,@RequestHeader("AccessToken") String token){
 		String uuid = UUID.randomUUID().toString();
 		log.info("aprobarFaseSolicitud::REQUEST[{}]: {}", uuid, request);
-		GenericResponse<Boolean> response = layoutInterfaceService.aprobarFaseSolicitud(request, uuid);
+		GenericResponse<Boolean> response = layoutInterfaceService.aprobarFaseSolicitud(request, uuid,token);
 		log.info("aprobarFaseSolicitud::RESPONSE[{}]: {}", uuid, response);
 		return response;
 	}
@@ -112,17 +111,16 @@ public class LayoutsController {
 	}
 	// Peticion para guardar layouts con su informacion correspondiente
 	@PostMapping(value = "/guardar/prototipos/descripcion", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE},  produces = MediaType.APPLICATION_JSON_VALUE)
-	public GenericResponse<Boolean> upload(RequestLayout request) {
+	public GenericResponse<Boolean> upload(RequestLayout request, @RequestHeader("AccessToken") String token) {
 		String uuid = UUID.randomUUID().toString();
 		log.info("Request::upload :{},{}: ",uuid,request);
-		GenericResponse<Boolean> responseService = layoutInterfaceService.guardarArchvos(request,uuid);
+		GenericResponse<Boolean> responseService = layoutInterfaceService.guardarArchvos(request,uuid,token);
 		log.info("Response::upload :{}:{} ",uuid,responseService);
 		return responseService;
 	}
 	// Peticion para descargar los arvhivos selecionados
 	@GetMapping("/descargarArchivo/{nombre}")
-	public ResponseEntity<ByteArrayResource> descargarReporte(@PathVariable(name = "nombre") String nombre,
-															  HttpServletResponse response, Model model) throws IOException {
+	public ResponseEntity<ByteArrayResource> descargarReporte(@PathVariable(name = "nombre") String nombre, Model model) throws IOException {
 		log.info("-::Archivo a descargar: " + nombre);
 
 		byte[] bytes = null;
