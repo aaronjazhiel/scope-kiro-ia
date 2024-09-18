@@ -9,5 +9,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ComboRepository extends JpaRepository<ComboModel, Long>{
     Page<ComboModel> findAllByEstatusNot(Integer status, Pageable pageable);
+    ComboModel findByIdCombo(Integer id);
+
 
 }
