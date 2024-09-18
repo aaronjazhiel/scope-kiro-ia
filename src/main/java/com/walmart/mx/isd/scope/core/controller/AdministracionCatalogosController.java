@@ -5,7 +5,7 @@ import com.walmart.mx.isd.scope.core.dto.CatalogoRequest;
 import com.walmart.mx.isd.scope.core.dto.ComboEquipoRequest;
 import com.walmart.mx.isd.scope.core.dto.ComboRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
-import com.walmart.mx.isd.scope.core.model.ComboEquipoModel;
+import com.walmart.mx.isd.scope.core.model.ComboEquipoProjection;
 import com.walmart.mx.isd.scope.core.model.ComboModel;
 import com.walmart.mx.isd.scope.core.model.NegocioModel;
 import com.walmart.mx.isd.scope.core.model.Tipos;
@@ -241,9 +241,9 @@ public class AdministracionCatalogosController {
 	}
 
 	@GetMapping("/catalogos/combo-equipo/list")
-	public GenericResponse<Page<ComboEquipoModel>> getComboEquipoList(@ParameterObject PageParams pageParams) {
+	public GenericResponse<Page<ComboEquipoProjection>> getComboEquipoList(@ParameterObject PageParams pageParams) {
 		log.info("getComboEquipoList::REQUEST");
-		GenericResponse<Page<ComboEquipoModel>> response = administracionCatalogoService.getComboEquipoList(pageParams);
+		GenericResponse<Page<ComboEquipoProjection>> response = administracionCatalogoService.getComboEquipoList(pageParams);
 		log.info("getComboEquipoList::RESPONSE::{}", response);
 		return response;
 	}

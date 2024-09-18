@@ -8,6 +8,7 @@ import com.walmart.mx.isd.scope.core.dto.ComboRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.exception.BusinessException;
 import com.walmart.mx.isd.scope.core.model.ComboEquipoModel;
+import com.walmart.mx.isd.scope.core.model.ComboEquipoProjection;
 import com.walmart.mx.isd.scope.core.model.ComboModel;
 import com.walmart.mx.isd.scope.core.model.FormatoNegocioModel;
 import com.walmart.mx.isd.scope.core.model.NegocioModel;
@@ -735,13 +736,13 @@ public class AdministracionCatalogoService {
         return  response;
     }
 
-    public GenericResponse<Page<ComboEquipoModel>> getComboEquipoList(PageParams pageParams) {
-        GenericResponse<Page<ComboEquipoModel>> response = new  GenericResponse<Page<ComboEquipoModel>>();
+    public GenericResponse<Page<ComboEquipoProjection>> getComboEquipoList(PageParams pageParams) {
+        GenericResponse<Page<ComboEquipoProjection>> response = new  GenericResponse<Page<ComboEquipoProjection>>();
         try{
-            pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idComboEquipo");
+            pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"id_Catalogo");
             Pageable page = utileria.getPage(pageParams);
 
-            Page<ComboEquipoModel> responseBd = comboEquipoRepository.findAll(page);
+            Page<ComboEquipoProjection> responseBd = comboEquipoRepository.findBySecondaryAll(page);
             response.setCode(0);
             response.setMessage("OK");
             response.setResult(responseBd);
