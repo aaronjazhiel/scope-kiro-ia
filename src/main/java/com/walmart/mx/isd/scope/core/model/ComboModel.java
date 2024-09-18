@@ -21,7 +21,7 @@ public class ComboModel implements Serializable{
 
 	private static final long serialVersionUID = -5250425050667753218L;
 	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO)
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "ID_COMBO")
 	private Integer idCombo;
 

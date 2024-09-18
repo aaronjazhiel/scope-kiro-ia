@@ -7,5 +7,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface ComboEquipoRepository extends JpaRepository<ComboEquipoModel, Long>{
+    ComboEquipoModel findByIdComboEquipo(Integer Id);
 
 }

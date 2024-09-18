@@ -266,7 +266,7 @@ public class AdministracionCatalogosController {
 	}
 
 	@PutMapping("/catalogos/combo/desactivacion")
-	public GenericResponse<Boolean> desactivacionCombo(@RequestParam Long idCombo) {
+	public GenericResponse<Boolean> desactivacionCombo(@RequestParam Integer idCombo) {
 		log.info("mergeCombo::REQUEST::{}", idCombo);
 		GenericResponse<Boolean> response = administracionCatalogoService.desactivacionCombo(idCombo);
 		log.info("mergeCombo::RESPONSE::{}", response);
@@ -274,7 +274,7 @@ public class AdministracionCatalogosController {
 	}
 
 	@PutMapping("/catalogos/combo/estatus")
-	public GenericResponse<Boolean> estatusCombo(@RequestParam Long idCombo) {
+	public GenericResponse<Boolean> estatusCombo(@RequestParam Integer idCombo) {
 		log.info("estatusCombo::REQUEST::{}", idCombo);
 		GenericResponse<Boolean> response = administracionCatalogoService.estatusCombo(idCombo);
 		log.info("estatusCombo::RESPONSE::{}", response);

@@ -760,7 +760,7 @@ public class AdministracionCatalogoService {
         ComboModel responseBd;
         try {
             if (request.getIdCombo()!=null){
-                responseBd = comboRepository.getById(Long.valueOf(request.getIdCombo()));
+                responseBd = comboRepository.findByIdCombo(request.getIdCombo());
                 if(responseBd ==null){
                     throw new Exception("no existe el id a actualizar");
                 }
@@ -768,7 +768,7 @@ public class AdministracionCatalogoService {
                 responseBd = new ComboModel();
             }
 
-            FormatoNegocioModel responseBdFormato = formatosNegocioRepository.getById(request.getIdFormatoNegocio());
+            FormatoNegocioModel responseBdFormato = formatosNegocioRepository.findByIdFormato(request.getIdFormatoNegocio());
 
             if(responseBdFormato==null){
                 throw new BusinessException("no existe la relacion con el formado de negocio");
@@ -793,15 +793,15 @@ public class AdministracionCatalogoService {
 
     public GenericResponse<Boolean> mergeComboEquipo(ComboEquipoRequest request) {
         GenericResponse<Boolean> response = new  GenericResponse<Boolean>();
-        ComboEquipoModel comboBd;
+        ComboEquipoModel comboBdEquipo;
         try {
             if(request.getIdComboEquipo()!=null){
-                comboBd = comboEquipoRepository.getById(Long.valueOf(request.getIdComboEquipo()));
-                if(comboBd ==null){
+                comboBdEquipo = comboEquipoRepository.findByIdComboEquipo(request.getIdComboEquipo());
+                if(comboBdEquipo ==null){
                     throw new Exception("no existe el id a actualizar");
                 }
             }else{
-                comboBd = new ComboEquipoModel();
+                comboBdEquipo = new ComboEquipoModel();
             }
 
             if (request.getIdEquipo()==null){
@@ -814,9 +814,16 @@ public class AdministracionCatalogoService {
                 throw new Exception("el equipo no existe ");
             }
 
-            comboBd.setIdCombo(request.getIdCombo());
-            comboBd.setIdEquipo(request.getIdEquipo());
-            comboEquipoRepository.save(comboBd);
+            ComboModel combo = comboRepository.findByIdCombo(request.getIdCombo());
+            if(combo==null){
+                throw new Exception("no existe la combinacion proporcionada");
+            }
+
+
+
+            comboBdEquipo.setIdCombo(request.getIdCombo());
+            comboBdEquipo.setIdEquipo(request.getIdEquipo());
+            comboEquipoRepository.save(comboBdEquipo);
             comboEquipoRepository.flush();
 
             response.setCode(0);
@@ -829,10 +836,10 @@ public class AdministracionCatalogoService {
         return response;
     }
 
-    public GenericResponse<Boolean> desactivacionCombo(Long idCombo) {
+    public GenericResponse<Boolean> desactivacionCombo(Integer idCombo) {
         GenericResponse<Boolean> response = new GenericResponse<Boolean>();
         try{
-            ComboModel comboBd = comboRepository.getById(idCombo);
+            ComboModel comboBd = comboRepository.findByIdCombo(idCombo);
             if (comboBd==null){
                 throw new BusinessException("no existe id para desactivar");
             }
@@ -852,10 +859,10 @@ public class AdministracionCatalogoService {
         return response;
     }
 
-    public GenericResponse<Boolean> estatusCombo(Long idCombo) {
+    public GenericResponse<Boolean> estatusCombo(Integer idCombo) {
         GenericResponse<Boolean> response = new GenericResponse<Boolean>();
         try{
-            ComboModel comboBd = comboRepository.getById(idCombo);
+            ComboModel comboBd = comboRepository.findByIdCombo(idCombo);
             if (comboBd==null){
                 throw new BusinessException("no existe id para desactivar");
             }
