@@ -22,13 +22,15 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthentication;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -68,10 +70,15 @@ public class LayoutsController {
 	}
 
 	@PostMapping(path = "/solicitudes/aprobar/fase", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public GenericResponse<Boolean> aprobarFaseSolicitud(@RequestBody AprobarFaseRequest request,@RequestHeader("AccessToken") String token){
+	public GenericResponse<Boolean> aprobarFaseSolicitud(@RequestBody AprobarFaseRequest request, Authentication authentication){
 		String uuid = UUID.randomUUID().toString();
 		log.info("aprobarFaseSolicitud::REQUEST[{}]: {}", uuid, request);
-		GenericResponse<Boolean> response = layoutInterfaceService.aprobarFaseSolicitud(request, uuid,token);
+		authentication = SecurityContextHolder.getContext().getAuthentication();
+		BearerTokenAuthentication bearerTokenAuth = (BearerTokenAuthentication) authentication;
+		String accessToken = bearerTokenAuth.getToken().getTokenValue();
+
+
+		GenericResponse<Boolean> response = layoutInterfaceService.aprobarFaseSolicitud(request, uuid,accessToken);
 		log.info("aprobarFaseSolicitud::RESPONSE[{}]: {}", uuid, response);
 		return response;
 	}
@@ -111,10 +118,14 @@ public class LayoutsController {
 	}
 	// Peticion para guardar layouts con su informacion correspondiente
 	@PostMapping(value = "/guardar/prototipos/descripcion", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE},  produces = MediaType.APPLICATION_JSON_VALUE)
-	public GenericResponse<Boolean> upload(RequestLayout request, @RequestHeader("AccessToken") String token) {
+	public GenericResponse<Boolean> upload(RequestLayout request,Authentication authentication) {
 		String uuid = UUID.randomUUID().toString();
 		log.info("Request::upload :{},{}: ",uuid,request);
-		GenericResponse<Boolean> responseService = layoutInterfaceService.guardarArchvos(request,uuid,token);
+		authentication = SecurityContextHolder.getContext().getAuthentication();
+		BearerTokenAuthentication bearerTokenAuth = (BearerTokenAuthentication) authentication;
+		String accessToken = bearerTokenAuth.getToken().getTokenValue();
+
+		GenericResponse<Boolean> responseService = layoutInterfaceService.guardarArchvos(request,uuid,accessToken);
 		log.info("Response::upload :{}:{} ",uuid,responseService);
 		return responseService;
 	}
