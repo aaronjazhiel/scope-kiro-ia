@@ -36,8 +36,6 @@ import javax.validation.Valid;
 import java.io.IOException;
 import java.util.List;
 
-import static org.apache.commons.io.IOUtils.toByteArray;
-
 @RestController
 @RequestMapping("/api/administracion")
 @Slf4j

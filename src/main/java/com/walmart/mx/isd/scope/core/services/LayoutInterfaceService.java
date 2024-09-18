@@ -21,7 +21,7 @@ public interface LayoutInterfaceService {
 	public void blobPrototipos(MultipartFile prototipos);
 	//funcion generica para devolver los models
 	GenericResponse<Page<SolicitudProjection>> getSolicitudes(String grupo, Integer idFormato, Integer idEstatus, String descSolicitud, PageParams pageParams, String uuid);
-	GenericResponse<Boolean> aprobarFaseSolicitud(AprobarFaseRequest request, String uuid);
+	GenericResponse<Boolean> aprobarFaseSolicitud(AprobarFaseRequest request, String uuid,String token);
 	public Page<LayoutsModel>  obtenerLayouts(LayoutsRequest repositoryRequest, PageParams pageParams, String idOperation);
 	public LayoutsModel getLayout(Integer idLayout );
 	public LayoutsModel updateLayout(LayoutsModel layoutsModel);
@@ -32,5 +32,5 @@ public interface LayoutInterfaceService {
 	public List<LayoutsModel> getSolicitudesCompras();
 	public List<LayoutsModel> getSolicitudesAprobadoresCatalogos();
 
-	public GenericResponse<Boolean> guardarArchvos(RequestLayout request,String uuid);
+	public GenericResponse<Boolean> guardarArchvos(RequestLayout request,String uuid,String token);
 }

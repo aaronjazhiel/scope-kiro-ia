@@ -25,7 +25,7 @@ public class UserInfoResponse implements Serializable {
 
   private static final long serialVersionUID = -5362563344130714731L;
   
-  private List<String> grupo;
+  private String grupo;
 
   private String username;
 

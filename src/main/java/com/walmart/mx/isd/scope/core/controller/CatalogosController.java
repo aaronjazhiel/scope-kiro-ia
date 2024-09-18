@@ -21,7 +21,6 @@ import com.walmart.mx.isd.scope.core.services.EstatusService;
 import com.walmart.mx.isd.scope.core.services.LayoutInterfaceService;
 import com.walmart.mx.isd.scope.core.services.OrdersLayoutsCatalogsService;
 import com.walmart.mx.isd.scope.core.services.historialComentarioService;
-import com.walmart.mx.isd.scope.core.utils.JwtUtil;
 import com.walmart.mx.isd.scope.core.utils.ScopeUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springdoc.api.annotations.ParameterObject;
@@ -65,8 +64,6 @@ public class CatalogosController {
 	@Autowired
 	LayoutInterfaceService layoutInterfaceService;
 
-	@Autowired
-	private JwtUtil jwtUtil;
 
 	// Peticion que trae un prototipo por medio de su id
 	@GetMapping(path = "/obtener/catalogo/{idPrototipo}", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -289,8 +286,8 @@ public class CatalogosController {
 
 	@GetMapping(path = "/obtener/catalogo/secundario", produces = MediaType.APPLICATION_JSON_VALUE)
 	public GenericResponse<Page<ViewscEquiposSecundarioModel>> getCatalogo(@RequestParam(name = "idPrototipo",required = false) Integer idPrototipo,
-																		  @RequestParam(name = "idCatalogo",required = false) Integer idCatalogo,
-																		  @ParameterObject PageParams pageParams)  {
+																		   @RequestParam(name = "idCatalogo",required = false) Integer idCatalogo,
+																		   @ParameterObject PageParams pageParams)  {
 
 		GenericResponse<Page<ViewscEquiposSecundarioModel>> responseService= catalogosService.getCatalogoSecundario(idCatalogo,idPrototipo,pageParams);
 		return responseService;
@@ -299,7 +296,7 @@ public class CatalogosController {
 
 	@PostMapping(path = "/modificar/catalogo/principal", produces = MediaType.APPLICATION_JSON_VALUE)
 	public GenericResponse<Boolean> modificardependencias(@RequestBody DependenciasRequest request)  {
-		 GenericResponse<Boolean> responseService= catalogosService.modificarDependencias(request);
+		GenericResponse<Boolean> responseService= catalogosService.modificarDependencias(request);
 		return responseService;
 	}
 }

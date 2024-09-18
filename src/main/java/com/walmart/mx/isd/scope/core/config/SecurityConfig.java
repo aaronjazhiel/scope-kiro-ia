@@ -2,8 +2,6 @@ package com.walmart.mx.isd.scope.core.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import com.nimbusds.jwt.JWT;
-import com.nimbusds.jwt.JWTParser;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -13,24 +11,14 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
-import org.springframework.security.oauth2.client.registration.ClientRegistration;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.security.oauth2.jwt.JwtDecoderFactory;
-import org.springframework.security.oauth2.jwt.JwtException;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.oauth2.server.resource.introspection.OpaqueTokenIntrospector;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 
 //securityconfig que esa clse se encargad erealizar el login del sso y decodificar el token
@@ -54,36 +42,23 @@ public class SecurityConfig  extends  WebSecurityConfigurerAdapter{
 	@Value("${spring.security.oauth2.resourceserver.opaquetoken.client-secret}")
 	private String clientSecret;
 
-	private final CustomLogoutHandler customLogoutHandler;
 
-	public SecurityConfig(CustomLogoutHandler customLogoutHandler) {
-		this.customLogoutHandler = customLogoutHandler;
-	}
 
 	@Override
 	protected void configure(HttpSecurity http) throws Exception {
 		http
 				.cors()
-				.configurationSource(corsFilter())
-				.and()
-				.authorizeRequests()
-				.antMatchers("/", "/login", "/salir", "/health/**")
-				.permitAll()
-				.anyRequest()
-				.authenticated().and()
-				.oauth2Login(oauth2Login -> oauth2Login
-						.defaultSuccessUrl("/oauth-login", true)
+				.configurationSource(corsFilter()).and()
+				.authorizeHttpRequests(authorizeRequests ->
+						authorizeRequests
+								.antMatchers("/", "/health/**").permitAll()
+								.anyRequest().authenticated()               // Otras rutas requieren autenticación
 				)
-				.logout(x -> x.logoutRequestMatcher(new AntPathRequestMatcher("/salir"))
-						.addLogoutHandler(customLogoutHandler)
-						.invalidateHttpSession(true)
-						.clearAuthentication(true)
-						.deleteCookies("JSESSIONID").permitAll())
-				.oauth2ResourceServer(oauth2 -> oauth2
-						.opaqueToken(opaqueToken -> opaqueToken
+				.oauth2ResourceServer(oauth2 ->
+						oauth2
+								.opaqueToken()  // Para tokens opacos
 								.introspectionUri(introspectionUri)
-								.introspectionClientCredentials(clientId,clientSecret)))
-				;
+								.introspectionClientCredentials(clientId,""));
 	}
 
 	@Bean
@@ -113,53 +88,6 @@ public class SecurityConfig  extends  WebSecurityConfigurerAdapter{
 		final ObjectMapper mapper = new ObjectMapper();
 		mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
 		return new MappingJackson2HttpMessageConverter(mapper);
-	}
-
-
-	@Bean
-	public JwtDecoderFactory<ClientRegistration> jwtDecoderFactory() {
-		final JwtDecoder decorder =
-				new JwtDecoder() {
-
-					@Override
-					public Jwt decode(final String token) throws JwtException {
-						try {
-							return createJwt(token, JWTParser.parse(token));
-						} catch (ParseException e) {
-							e.printStackTrace();
-						}
-						return null;
-					}
-
-					private Jwt createJwt(final String token, final JWT parsedJwt) {
-						try {
-							final Map<String, Object> headers =
-									new LinkedHashMap<>(parsedJwt.getHeader().toJSONObject());
-							final Map<String, Object> claims = parsedJwt.getJWTClaimsSet().getClaims();
-							final Map<String, Object> claimsHMap = new HashMap<>();
-
-							for (final String key : parsedJwt.getJWTClaimsSet().getClaims().keySet()) {
-								Object value = parsedJwt.getJWTClaimsSet().getClaims().get(key);
-								if (key.equals("exp") || key.equals("iat")) {
-									value = ((Date) value).toInstant();
-								}
-								claimsHMap.put(key, value);
-							}
-							claims.forEach((k, v) -> log.info(k + " " + v));
-							log.info("Token------------: " + token);
-
-							return Jwt.withTokenValue(token)
-									.headers(h -> h.putAll(headers))
-									.claims(c -> c.putAll(claimsHMap))
-									.build();
-						} catch (final Exception e) {
-							e.printStackTrace();
-							throw new JwtException(String.format("Error:%s", e));
-						}
-					}
-				};
-		return context -> decorder;
-
 	}
 
 }
