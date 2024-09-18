@@ -3,13 +3,20 @@ package com.walmart.mx.isd.scope.core.services;
 import com.walmart.mx.isd.scope.core.dto.AdministradorCatalogoEnum;
 import com.walmart.mx.isd.scope.core.dto.Catalog;
 import com.walmart.mx.isd.scope.core.dto.CatalogoRequest;
+import com.walmart.mx.isd.scope.core.dto.ComboEquipoRequest;
+import com.walmart.mx.isd.scope.core.dto.ComboRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
+import com.walmart.mx.isd.scope.core.exception.BusinessException;
+import com.walmart.mx.isd.scope.core.model.ComboEquipoModel;
+import com.walmart.mx.isd.scope.core.model.ComboModel;
 import com.walmart.mx.isd.scope.core.model.FormatoNegocioModel;
 import com.walmart.mx.isd.scope.core.model.NegocioModel;
 import com.walmart.mx.isd.scope.core.model.PrototipoModelo;
 import com.walmart.mx.isd.scope.core.model.ScCatalogosAdministracionModel;
 import com.walmart.mx.isd.scope.core.model.Tipos;
 import com.walmart.mx.isd.scope.core.repositories.CatalogosAdministracionRepository;
+import com.walmart.mx.isd.scope.core.repositories.ComboEquipoRepository;
+import com.walmart.mx.isd.scope.core.repositories.ComboRepository;
 import com.walmart.mx.isd.scope.core.repositories.FormatosNegocioRepository;
 import com.walmart.mx.isd.scope.core.repositories.NegocioRepository;
 import com.walmart.mx.isd.scope.core.repositories.PrototipoRepository;
@@ -26,9 +33,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
@@ -44,15 +49,19 @@ public class AdministracionCatalogoService {
     private final NegocioRepository negocioRepository;
     private final CatalogosAdministracionRepository catalogosAdministracionRepository;
     private final FormatosNegocioRepository formatosNegocioRepository;
+    private  final ComboEquipoRepository comboEquipoRepository;
+    private  final ComboRepository comboRepository;
     private  Integer desactivadoEstatus=2;
 
-    public AdministracionCatalogoService(TiposRepository tiposRepository, PrototipoRepository prototipoRepository, Utileria utileria, NegocioRepository negocioRepository, CatalogosAdministracionRepository catalogosAdministracionRepository, FormatosNegocioRepository formatosNegocioRepository) {
+    public AdministracionCatalogoService(TiposRepository tiposRepository, PrototipoRepository prototipoRepository, Utileria utileria, NegocioRepository negocioRepository, CatalogosAdministracionRepository catalogosAdministracionRepository, FormatosNegocioRepository formatosNegocioRepository, ComboEquipoRepository comboEquipoRepository, ComboRepository comboRepository) {
         this.tiposRepository = tiposRepository;
         this.prototipoRepository = prototipoRepository;
         this.utileria = utileria;
         this.negocioRepository = negocioRepository;
         this.catalogosAdministracionRepository = catalogosAdministracionRepository;
         this.formatosNegocioRepository = formatosNegocioRepository;
+        this.comboEquipoRepository = comboEquipoRepository;
+        this.comboRepository = comboRepository;
     }
 
     public GenericResponse<Page<Tipos>> getTiposList(PageParams pageParams) {
@@ -660,7 +669,7 @@ public class AdministracionCatalogoService {
             catalogos.setCantidadDispositivo(request.getCantidadDispositivo());
             catalogos.setEstatus(1);
             catalogos.setUltimaModificacion(ScopeUtils.obtenerFechaActualMx());
-            catalogos=catalogosAdministracionRepository.save(catalogos);
+            catalogosAdministracionRepository.save(catalogos);
 
             response.setCode(0);
             response.setMessage("OK");
@@ -705,6 +714,167 @@ public class AdministracionCatalogoService {
         responseService.setResult(repsonseExe);
 
         return responseService;
+    }
+
+    public GenericResponse<Page<ComboModel>> getComboList(PageParams pageParams) {
+        GenericResponse<Page<ComboModel>> response = new  GenericResponse<Page<ComboModel>>();
+        try{
+            pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idCombo");
+            Pageable page = utileria.getPage(pageParams);
+
+            Page<ComboModel> responseBd = comboRepository.findAllByEstatusNot(desactivadoEstatus,page);
+            response.setCode(0);
+            response.setMessage("OK");
+            response.setResult(responseBd);
+
+        }catch (Exception e){
+            response.setCode(-1);
+            response.setMessage(e.getMessage());
+        }
+
+        return  response;
+    }
+
+    public GenericResponse<Page<ComboEquipoModel>> getComboEquipoList(PageParams pageParams) {
+        GenericResponse<Page<ComboEquipoModel>> response = new  GenericResponse<Page<ComboEquipoModel>>();
+        try{
+            pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idComboEquipo");
+            Pageable page = utileria.getPage(pageParams);
+
+            Page<ComboEquipoModel> responseBd = comboEquipoRepository.findAll(page);
+            response.setCode(0);
+            response.setMessage("OK");
+            response.setResult(responseBd);
+
+        }catch (Exception e){
+            response.setCode(-1);
+            response.setMessage(e.getMessage());
+        }
+
+        return  response;
+
+    }
+
+    public GenericResponse<Boolean> mergeCombo(ComboRequest request) {
+        GenericResponse<Boolean> response = new GenericResponse<Boolean>();
+        ComboModel responseBd;
+        try {
+            if (request.getIdCombo()!=null){
+                responseBd = comboRepository.getById(Long.valueOf(request.getIdCombo()));
+                if(responseBd ==null){
+                    throw new Exception("no existe el id a actualizar");
+                }
+            }else{
+                responseBd = new ComboModel();
+            }
+
+            FormatoNegocioModel responseBdFormato = formatosNegocioRepository.getById(request.getIdFormatoNegocio());
+
+            if(responseBdFormato==null){
+                throw new BusinessException("no existe la relacion con el formado de negocio");
+            }
+
+            responseBd.setEstatus(1);
+            responseBd.setNombreCombo(request.getNombreCombo());
+            responseBd.setIdFormatoNegocio(request.getIdFormatoNegocio());
+            comboRepository.save(responseBd);
+            comboRepository.flush();
+            response.setCode(0);
+            response.setMessage("OK");
+            response.setResult(true);
+
+
+        }catch (Exception e){
+            response.setCode(-1);
+            response.setMessage(e.getMessage());
+        }
+        return  response;
+    }
+
+    public GenericResponse<Boolean> mergeComboEquipo(ComboEquipoRequest request) {
+        GenericResponse<Boolean> response = new  GenericResponse<Boolean>();
+        ComboEquipoModel comboBd;
+        try {
+            if(request.getIdComboEquipo()!=null){
+                comboBd = comboEquipoRepository.getById(Long.valueOf(request.getIdComboEquipo()));
+                if(comboBd ==null){
+                    throw new Exception("no existe el id a actualizar");
+                }
+            }else{
+                comboBd = new ComboEquipoModel();
+            }
+
+            if (request.getIdEquipo()==null){
+                throw new Exception("idEquipo es obligatorio");
+            }
+
+            ScCatalogosAdministracionModel equipoBd = catalogosAdministracionRepository.getById(Long.valueOf(request.getIdEquipo()));
+
+            if (equipoBd==null){
+                throw new Exception("el equipo no existe ");
+            }
+
+            comboBd.setIdCombo(request.getIdCombo());
+            comboBd.setIdEquipo(request.getIdEquipo());
+            comboEquipoRepository.save(comboBd);
+            comboEquipoRepository.flush();
+
+            response.setCode(0);
+            response.setMessage("OK");
+            response.setResult(true);
+        }catch (Exception e){
+            response.setCode(-1);
+            response.setMessage(e.getMessage());
+        }
+        return response;
+    }
+
+    public GenericResponse<Boolean> desactivacionCombo(Long idCombo) {
+        GenericResponse<Boolean> response = new GenericResponse<Boolean>();
+        try{
+            ComboModel comboBd = comboRepository.getById(idCombo);
+            if (comboBd==null){
+                throw new BusinessException("no existe id para desactivar");
+            }
+            comboBd.setEstatus(desactivadoEstatus);
+            comboRepository.save(comboBd);
+            comboRepository.flush();
+
+            response.setCode(0);
+            response.setMessage("OK");
+            response.setResult(true);
+
+        }catch (Exception e){
+            response.setCode(-1);
+            response.setMessage(e.getMessage());
+        }
+
+        return response;
+    }
+
+    public GenericResponse<Boolean> estatusCombo(Long idCombo) {
+        GenericResponse<Boolean> response = new GenericResponse<Boolean>();
+        try{
+            ComboModel comboBd = comboRepository.getById(idCombo);
+            if (comboBd==null){
+                throw new BusinessException("no existe id para desactivar");
+            }
+
+            Integer status = comboBd.getEstatus().equals(1) ? 0 : 1;
+            comboBd.setEstatus(status);
+            comboRepository.save(comboBd);
+            comboRepository.flush();
+
+            response.setCode(0);
+            response.setMessage("OK");
+            response.setResult(true);
+
+        }catch (Exception e){
+            response.setCode(-1);
+            response.setMessage(e.getMessage());
+        }
+
+        return response;
     }
 }
 
