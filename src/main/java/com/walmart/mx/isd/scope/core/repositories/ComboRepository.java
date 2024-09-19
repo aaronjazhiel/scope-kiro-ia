@@ -13,12 +13,12 @@ import org.springframework.stereotype.Repository;
 public interface ComboRepository extends JpaRepository<ComboModel, Long>{
     ComboModel findByIdCombo(Integer id);
 
-    @Query("SELECT e.nombreCombo as nombreCombo ,e.idCombo as idCombo ,e.estatus as estatus ,fe.idFormato as idFormatoNegocio ,fe.descFormato as nombreFormato, COUNT(es) as cantidad  FROM ComboModel e " +
+    @Query("SELECT e.nombreCombo as nombreCombo ,e.idCombo as idCombo ,e.estatus as estatus ,fe.idFormato as idFormatoNegocio ,fe.descFormato as nombreFormato, sc.idComboFormato as idComboFormato, COUNT(es) as cantidad  FROM ComboModel e " +
             "INNER JOIN ComboEquipoModel es on e.idCombo=es.idCombo " +
             "INNER JOIN ComboNegocioModel  sc ON e.idCombo=sc.idCombo "+
             "INNER  join  FormatoNegocioModel  fe ON sc.idformatoNegocio=fe.idFormato "+
             "WHERE e.estatus NOT IN (:estatus)  " +
-            "GROUP BY e.idCombo,e.estatus,e.nombreCombo,fe.idFormato,fe.descFormato")
+            "GROUP BY e.idCombo,e.estatus,e.nombreCombo,fe.idFormato,fe.descFormato,sc.idComboFormato")
     Page<ComboProjecion> findAllWithCountOfRelatedEntities(@Param("estatus") Integer estatus, Pageable pageable);
 
 

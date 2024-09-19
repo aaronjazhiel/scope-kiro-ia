@@ -7,5 +7,6 @@ public interface ComboProjecion {
 	Integer getEstatus();
 	Integer getIdFormatoNegocio();
 	String getNombreFormato();
+	Integer getIdComboFormato();
 
 }
