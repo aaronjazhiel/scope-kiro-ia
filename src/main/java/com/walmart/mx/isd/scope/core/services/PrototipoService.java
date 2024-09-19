@@ -9,5 +9,4 @@ import com.walmart.mx.isd.scope.core.model.PrototipoModelo;
 // peticiones a la tabla Prototipo
 public interface PrototipoService {
 	public List<PrototipoModelo> getPrototipos(Long idFormato);
-	public List<PrototipoModelo> getPrototipos(String idFormato);
 }

@@ -10,6 +10,7 @@ import com.walmart.mx.isd.scope.core.exception.BusinessException;
 import com.walmart.mx.isd.scope.core.model.ComboEquipoModel;
 import com.walmart.mx.isd.scope.core.model.ComboEquipoProjection;
 import com.walmart.mx.isd.scope.core.model.ComboModel;
+import com.walmart.mx.isd.scope.core.model.ComboProjecion;
 import com.walmart.mx.isd.scope.core.model.FormatoNegocioModel;
 import com.walmart.mx.isd.scope.core.model.NegocioModel;
 import com.walmart.mx.isd.scope.core.model.PrototipoModelo;
@@ -97,6 +98,14 @@ public class AdministracionCatalogoService {
                 responseBd = prototipoRepository.findBySecondaryEntityAttribute(pageParams.getDescFormato(),desactivadoEstatus,page);
             }else if(pageParams.getDescPrototipo()!=null&&!pageParams.getDescPrototipo().isEmpty()) {
                 responseBd = prototipoRepository.findByDescPrototipoAndEstatusNot(pageParams.getDescPrototipo(), desactivadoEstatus,page);
+            }else if(pageParams.getIdFormato()!=null&&!pageParams.getIdFormato().isEmpty()) {
+                List<Long> lista = pageParams.getIdFormato().isEmpty() ?
+                        Arrays.asList() :
+                        Arrays.stream(pageParams.getIdFormato().split(","))
+                                .map(Long::parseLong) // Convertimos cada String a Long
+                                .collect(Collectors.toList());
+                responseBd = prototipoRepository.findByIdFormatoInAndEstatusNot(lista, desactivadoEstatus,page);
+
             }else{
                 responseBd = prototipoRepository.findAllByEstatusNot(desactivadoEstatus,page);
             }
@@ -717,13 +726,14 @@ public class AdministracionCatalogoService {
         return responseService;
     }
 
-    public GenericResponse<Page<ComboModel>> getComboList(PageParams pageParams) {
-        GenericResponse<Page<ComboModel>> response = new  GenericResponse<Page<ComboModel>>();
+    public GenericResponse<Page<ComboProjecion>> getComboList(PageParams pageParams) {
+        GenericResponse<Page<ComboProjecion>> response = new  GenericResponse<>();
         try{
             pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idCombo");
             Pageable page = utileria.getPage(pageParams);
 
-            Page<ComboModel> responseBd = comboRepository.findAllByEstatusNot(desactivadoEstatus,page);
+            Page<ComboProjecion> responseBd = comboRepository.findAllWithCountOfRelatedEntities(desactivadoEstatus, page);
+
             response.setCode(0);
             response.setMessage("OK");
             response.setResult(responseBd);
@@ -777,7 +787,6 @@ public class AdministracionCatalogoService {
 
             responseBd.setEstatus(1);
             responseBd.setNombreCombo(request.getNombreCombo());
-            responseBd.setIdFormatoNegocio(request.getIdFormatoNegocio());
             comboRepository.save(responseBd);
             comboRepository.flush();
             response.setCode(0);
