@@ -28,9 +28,6 @@ public class ComboModel implements Serializable{
 	@Column(name = "NOMBRE_COMBO")
 	private String nombreCombo;
 
-	@Column(name = "ID_FORMATO_NEGOCIO")
-	private Integer idFormatoNegocio;
-
 	@Column(name = "ESTATUS")
 	private Integer estatus;
 
