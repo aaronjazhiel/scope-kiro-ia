@@ -31,7 +31,7 @@ public class PrototipoController {
 
     // Peticion que Busca los protitipos con base en su id de formato
     @GetMapping(path = "/obtener/prototipos", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<PrototipoModelo>> getprototipos( Long idFormato) {
+    public ResponseEntity<List<PrototipoModelo>> getprototipos(String idFormato) {
         log.info("getprototipos::Request ");
         return ResponseEntity.ok().body(prototipoService.getPrototipos(idFormato));
     }

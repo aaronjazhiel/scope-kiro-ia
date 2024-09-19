@@ -1,6 +1,8 @@
 package com.walmart.mx.isd.scope.core.services.impl;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -23,6 +25,23 @@ public class PrototipoServiceImpl implements PrototipoService {
 			 response = prototipoRepository.findByIdFormato(idFormato);
 		}else {
 			 response = prototipoRepository.findAll();
+		}
+		return response;
+	}
+
+	@Override
+	public List<PrototipoModelo> getPrototipos(String idFormato) {
+		List<PrototipoModelo> response;
+
+		if(idFormato!=null){
+			List<Long> lista = idFormato.isEmpty() ?
+					Arrays.asList() :
+					Arrays.stream(idFormato.split(","))
+							.map(Long::parseLong) // Convertimos cada String a Long
+							.collect(Collectors.toList());
+			response = prototipoRepository.findByIdFormatoIn(lista);
+		}else {
+			response = prototipoRepository.findAll();
 		}
 		return response;
 	}

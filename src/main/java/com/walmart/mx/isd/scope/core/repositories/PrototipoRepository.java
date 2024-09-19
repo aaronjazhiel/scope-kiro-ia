@@ -14,6 +14,7 @@ import java.util.List;
 public interface PrototipoRepository extends JpaRepository<PrototipoModelo, Long> {
 	//peticion que trae una lista de prototipos con base en su id formato
 	List<PrototipoModelo> findByIdFormato(long idFormato);
+
 	Page<PrototipoModelo> findAllByEstatusNot(Integer estatus, Pageable pageable);
 	PrototipoModelo findByIdPrototipo(long id);
 
@@ -25,6 +26,9 @@ public interface PrototipoRepository extends JpaRepository<PrototipoModelo, Long
 
 	@Query(value = "select DESC_NEGOCIO from SC_NEGOCIOS where ID_NEGOCIO =(select ID_NEGOCIO from  SC_FORMATOS_NEGOCIO where ID_FORMATO =(select ID_FORMATO from SC_PROTOTIPOS where ID_PROTOTIPO =:idPrototipo)) ", nativeQuery = true)
 	String findidNegocioByPrototipo(@Param("idPrototipo") Integer IdPrototipo);
+
+
+	List<PrototipoModelo> findByIdFormatoIn(List<Long> idsFormato);
 
 
 
