@@ -1012,7 +1012,7 @@ public class AdministracionCatalogoService {
                     equipoDetalle.setUbicacion(eltDetall.getUbicacion());
                     equipoDetalle.setResponsable(eltDetall.getResponsable());
                     equipoDetalle.setModelo(eltDetall.getModelo());
-                    equipoDetalle.setIdPrototipo(eltDetall.getIdPrototipo());
+
                     equipoDetalleList.add(equipoDetalle);
 
                 });
