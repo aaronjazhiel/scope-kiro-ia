@@ -43,7 +43,6 @@ public class SecurityConfig  extends  WebSecurityConfigurerAdapter{
 	private String clientSecret;
 
 
-
 	@Override
 	protected void configure(HttpSecurity http) throws Exception {
 		http
@@ -52,6 +51,7 @@ public class SecurityConfig  extends  WebSecurityConfigurerAdapter{
 				.authorizeHttpRequests(authorizeRequests ->
 						authorizeRequests
 								.antMatchers("/", "/health/**").permitAll()
+								.antMatchers("/.well-known/**" ).permitAll()
 								.anyRequest().authenticated()               // Otras rutas requieren autenticación
 				)
 				.oauth2ResourceServer(oauth2 ->
@@ -78,10 +78,6 @@ public class SecurityConfig  extends  WebSecurityConfigurerAdapter{
 		return source;
 	}
 
-	@Bean
-	public WebSecurityCustomizer webSecurityCustomizer() {
-		return web -> web.ignoring().antMatchers("/css/**", "/js/**", "/img/**", "/lib/**");
-	}
 
 	@Bean
 	public MappingJackson2HttpMessageConverter objectMapper() {
