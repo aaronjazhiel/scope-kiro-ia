@@ -14,7 +14,7 @@ public interface ComboRepository extends JpaRepository<ComboModel, Long>{
     ComboModel findByIdCombo(Integer id);
 
     @Query("SELECT e.nombreCombo as nombreCombo ,e.idCombo as idCombo ,e.estatus as estatus ,fe.idFormato as idFormatoNegocio ,fe.descFormato as nombreFormato, sc.idComboFormato as idComboFormato, COUNT(es) as cantidad  FROM ComboModel e " +
-            "INNER JOIN ComboEquipoModel es on e.idCombo=es.idCombo " +
+            "LEFT JOIN ComboEquipoModel es on e.idCombo=es.idCombo " +
             "INNER JOIN ComboNegocioModel  sc ON e.idCombo=sc.idCombo "+
             "INNER  join  FormatoNegocioModel  fe ON sc.idformatoNegocio=fe.idFormato "+
             "WHERE e.estatus NOT IN (:estatus)  " +

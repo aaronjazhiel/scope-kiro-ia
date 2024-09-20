@@ -10,6 +10,6 @@ import lombok.NoArgsConstructor;
 public class ComboRequest {
     private  Integer idCombo;
     private  String nombreCombo;
-    private  Integer idFormatoNegocio;
+    private  String idFormatoNegocio;
     private  Integer estatus;
 }
