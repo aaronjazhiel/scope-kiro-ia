@@ -23,4 +23,5 @@ public class PageParams {
     private String tipo;
     private String descNegocio;
     private  String idFormato;
+    private Integer estatus;
 }

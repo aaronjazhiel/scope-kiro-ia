@@ -7,11 +7,12 @@ import com.walmart.mx.isd.scope.core.dto.ComboEquipoRequest;
 import com.walmart.mx.isd.scope.core.dto.ComboRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.exception.BusinessException;
+import com.walmart.mx.isd.scope.core.model.ComboClass;
 import com.walmart.mx.isd.scope.core.model.ComboEquipoModel;
 import com.walmart.mx.isd.scope.core.model.ComboEquipoProjection;
 import com.walmart.mx.isd.scope.core.model.ComboModel;
+import com.walmart.mx.isd.scope.core.model.ComboNegocioClass;
 import com.walmart.mx.isd.scope.core.model.ComboNegocioModel;
-import com.walmart.mx.isd.scope.core.model.ComboProjecion;
 import com.walmart.mx.isd.scope.core.model.FormatoNegocioModel;
 import com.walmart.mx.isd.scope.core.model.NegocioModel;
 import com.walmart.mx.isd.scope.core.model.PrototipoModelo;
@@ -39,6 +40,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -733,17 +735,45 @@ public class AdministracionCatalogoService {
         return responseService;
     }
 
-    public GenericResponse<Page<ComboProjecion>> getComboList(PageParams pageParams) {
-        GenericResponse<Page<ComboProjecion>> response = new  GenericResponse<>();
+    public GenericResponse<Page<ComboClass>> getComboList(PageParams pageParams) {
+        GenericResponse<Page<ComboClass>> response = new  GenericResponse<>();
+
         try{
+            utileria.getCatFormato();
+            List<Integer> valorEstatus = new ArrayList<>();
+
             pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idCombo");
             Pageable page = utileria.getPage(pageParams);
+            if (pageParams.getEstatus() !=null){
+                valorEstatus.add(pageParams.getEstatus());
+            }else{
+                valorEstatus.add(1);
+                valorEstatus.add(0);
+            }
 
-            Page<ComboProjecion> responseBd = comboRepository.findAllWithCountOfRelatedEntities(desactivadoEstatus, page);
+            Page<ComboModel> responseBd = comboRepository.findAllByEstatusIn(valorEstatus, page);
+
+            List<ComboClass> dtoList = new ArrayList<>();
+
+            for (ComboModel entity : responseBd.getContent()) {
+                List<ComboNegocioClass> listNegocio = new ArrayList<>();
+                entity.getComboNegocioModel().forEach(eltne->{
+                    ComboNegocioClass comboNegocioClass=new ComboNegocioClass();
+                    comboNegocioClass.setEstatus(eltne.getEstatus());
+                    comboNegocioClass.setIdformatoNegocio(eltne.getIdformatoNegocio());
+                    comboNegocioClass.setDescFormato(utileria.recoveryFormatos(String.valueOf(eltne.getIdformatoNegocio())));
+                    listNegocio.add(comboNegocioClass);
+                });
+                Integer cantidad= comboRepository.findCount(entity.getIdCombo(),valorEstatus);
+                ComboClass comboClass = new ComboClass(
+                        entity.getIdCombo(), entity.getNombreCombo(), entity.getEstatus(),cantidad , listNegocio);
+                dtoList.add(comboClass);
+            }
+            Page<ComboClass> pageResult = new PageImpl<>(dtoList, responseBd.getPageable(), responseBd.getTotalElements());
 
             response.setCode(0);
             response.setMessage("OK");
-            response.setResult(responseBd);
+            response.setResult(pageResult);
 
         }catch (Exception e){
             response.setCode(-1);
