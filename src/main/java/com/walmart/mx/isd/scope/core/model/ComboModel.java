@@ -37,6 +37,10 @@ public class ComboModel implements Serializable{
 	@Column(name = "ESTATUS")
 	private Integer estatus;
 
+	@OneToMany(mappedBy = "comboModel", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+	@JsonManagedReference  // Esta anotación es importante para evitar el ciclo
+	private List<ComboEquipoModel> comboEquipoModels= new ArrayList<>();
+
 
 	@OneToMany(mappedBy = "comboModel", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
 	@JsonManagedReference  // Esta anotación es importante para evitar el ciclo

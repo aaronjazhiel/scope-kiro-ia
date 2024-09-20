@@ -12,5 +12,6 @@ public interface ComboEquipoProjection {
     Integer getIdCombo();
     Integer getIdComboEquipo();
 
+
 }
 

@@ -1,5 +1,6 @@
 package com.walmart.mx.isd.scope.core.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -33,6 +34,10 @@ public class ComboEquipoModel implements Serializable{
 	@Column(name = "ID_EQUIPO")
 	private Integer idEquipo;
 
+	@ManyToOne
+	@JoinColumn(name = "ID_COMBO", insertable = false, updatable = false)
+	@JsonBackReference  // Esta anotación evita la re
+	private ComboModel comboModel;
 
 
 }
