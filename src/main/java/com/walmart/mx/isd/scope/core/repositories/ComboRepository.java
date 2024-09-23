@@ -31,4 +31,6 @@ public interface ComboRepository extends JpaRepository<ComboModel, Long>{
     @Query(value = "select c.ID_CATALOGO idCatalogo,c.EQUIPO,c.UBICACION,c.IMAGEN_CONFIGURACION imagenConfiguracion,c.MODELO_NUMERO_PARTE modelo ,c.PROVEEDOR,c.TIPO,c.RESPONSABLE_TI responsable ,C.CANTIDAD_DISPOSITIVO cantidad ,       p.ID_COMBO idCombo,p.ID_COMBO_EQUIPO idComboEquipo ,c.ID_PROTOTIPO from SC_CATALOGOS c  " +
             "   inner join  SC_COMBO_EQUIPO p on p.ID_EQUIPO = c.ID_CATALOGO where c.ESTATUS  NOT IN (2) and p.ID_COMBO =:idCombo and c.ID_PROTOTIPO=:idPrototipo", nativeQuery = true)
     List<ComboEquipoProjection> findBySecondaryAllByIdProtipo(@Param("idCombo") Integer idCombo,@Param("idPrototipo") Integer idPrototipo);
+
+    ComboModel findByNombreCombo(String combo);
 }

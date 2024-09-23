@@ -5,6 +5,7 @@ import com.walmart.mx.isd.scope.core.dto.Catalog;
 import com.walmart.mx.isd.scope.core.dto.CatalogoRequest;
 import com.walmart.mx.isd.scope.core.dto.ComboEquipoRequest;
 import com.walmart.mx.isd.scope.core.dto.ComboRequest;
+import com.walmart.mx.isd.scope.core.dto.Equipos;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.exception.BusinessException;
 import com.walmart.mx.isd.scope.core.model.ComboClass;
@@ -811,7 +812,7 @@ public class AdministracionCatalogoService {
         List<ComboNegocioModel> listaFormatoNegocioBd = null;
         try {
             if(request.getIdFormatoNegocio()==null){
-                throw new Exception("los ids de formasto negocio son oblgatorios");
+                throw new Exception("los ids de Formato negocio son oblgatorios");
             }
             if (request.getIdCombo()!=null){
                 responseBd = comboRepository.findByIdCombo(request.getIdCombo());
@@ -821,6 +822,13 @@ public class AdministracionCatalogoService {
             }else{
                 responseBd = new ComboModel();
             }
+            ComboModel comboBd = comboRepository.findByNombreCombo(request.getNombreCombo());
+            if(comboBd!=null){
+                if(request.getIdCombo()!=comboBd.getIdCombo()) {
+                    throw new Exception("no se puede  , el nombre ya existe" + request.getNombreCombo());
+                }
+            }
+
             List<Long> listaFormato = utileria.ConvertirStringAlist(request.getIdFormatoNegocio());
             for (Long elt : listaFormato) {
                 FormatoNegocioModel responseBdFormato = formatosNegocioRepository.findByIdFormato(Math.toIntExact(elt));
@@ -865,7 +873,39 @@ public class AdministracionCatalogoService {
                         comboNegocioRepository.save(comboNegocioBd);  // Guardar o actualizar el combo
                     });
 
+            List<ComboEquipoModel> catalogosExistentes = new ArrayList<>();
+            List<Integer>idCatalogoList= new ArrayList<>();
 
+            for (Equipos cat : request.getEquipos()) {
+                ScCatalogosAdministracionModel catalogoBd = catalogosAdministracionRepository.findByIdCatalogo(Long.valueOf(cat.getIdCatalogo()));
+                if (catalogoBd == null) {
+                    throw new BusinessException("el  equipo no existe "+cat.getIdCatalogo());
+                }
+                idCatalogoList.add(cat.getIdCatalogo());
+            }
+
+            if(request.getIdCombo()!=null){
+                catalogosExistentes = comboEquipoRepository.findAllByIdCombo(comboModelBd.getIdCombo());
+                for (ComboEquipoModel catalogo : catalogosExistentes) {
+                    if (!idCatalogoList.contains(catalogo.getIdEquipo())) {
+                        // Si no está en la lista, eliminarlo
+                        comboEquipoRepository.delete(catalogo);
+                    }
+                }
+            }
+
+            for (Integer idCatalogo : idCatalogoList) {
+                if (!catalogosExistentes.stream()
+                        .map(ComboEquipoModel::getIdEquipo)
+                        .collect(Collectors.toList())
+                        .contains(idCatalogo)) {
+                    // Si no existe, lo insertamos
+                    ComboEquipoModel nuevoEquipo = new ComboEquipoModel();
+                    nuevoEquipo.setIdCombo(comboModelBd.getIdCombo());
+                    nuevoEquipo.setIdEquipo(idCatalogo);
+                    comboEquipoRepository.save(nuevoEquipo);
+                }
+            }
             response.setCode(0);
             response.setMessage("OK");
             response.setResult(comboModelBd.getIdCombo());
@@ -996,7 +1036,7 @@ public class AdministracionCatalogoService {
                 if (pageParams.getIdPrototipo()!=null){
                     responseDeta = comboRepository.findBySecondaryAllByIdProtipo(entity.getIdCombo(),pageParams.getIdPrototipo());
                 }else{
-                     responseDeta = comboRepository.findBySecondaryAll(entity.getIdCombo());
+                    responseDeta = comboRepository.findBySecondaryAll(entity.getIdCombo());
                 }
 
 
