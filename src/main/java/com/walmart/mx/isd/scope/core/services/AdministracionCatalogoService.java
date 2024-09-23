@@ -590,13 +590,14 @@ public class AdministracionCatalogoService {
                 formatoNegocioModel.setIdNegocio(request.getIdNegocio());
             }
 
-            formatoNegocioModel.setDescFormato(request.getNombre());
+            formatoNegocioModel.setDescFormato(request.getDescFormato());
             formatoNegocioModel.setEstatus(1);
             FormatoNegocioModel id = formatosNegocioRepository.save(formatoNegocioModel);
 
             response.setCode(0);
             response.setMessage("OK");
             response.setResult(id.getIdFormato());
+
         }catch (Exception e){
             response.setCode(-1);
             response.setMessage(e.getMessage());
