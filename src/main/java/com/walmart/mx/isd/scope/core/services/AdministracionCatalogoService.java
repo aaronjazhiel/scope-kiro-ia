@@ -789,10 +789,14 @@ public class AdministracionCatalogoService {
     public GenericResponse<Page<ComboEquipoProjection>> getComboEquipoList(PageParams pageParams) {
         GenericResponse<Page<ComboEquipoProjection>> response = new  GenericResponse<Page<ComboEquipoProjection>>();
         try{
+            if(pageParams.getIdCombo()==null){
+                throw  new Exception(" Id combo es ibligatorio");
+
+            }
             pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"id_Catalogo");
             Pageable page = utileria.getPage(pageParams);
 
-            Page<ComboEquipoProjection> responseBd = comboEquipoRepository.findBySecondaryAll(page);
+            Page<ComboEquipoProjection> responseBd = comboEquipoRepository.findBySecondaryAll(pageParams.getIdCombo(),page);
             response.setCode(0);
             response.setMessage("OK");
             response.setResult(responseBd);
