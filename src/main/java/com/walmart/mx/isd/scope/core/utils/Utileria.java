@@ -679,5 +679,32 @@ public class Utileria {
         return tipoScopeRequest;
     }
 
+        public String getToken (String token){
+        if (token != null && token.startsWith("Bearer ")) {
+             token = token.substring(7); // Est
+        }
+        return  token;
+    }
 
+
+    public String getRol(String grupo) {
+        String rol;
+        if (grupo.contains("ADMIN")) {
+            rol = "administrador";
+        } else if (grupo.contains("APROBADOR")) {
+            rol = "aprobador";
+        } else {
+            rol = "operador";
+}
+        return  rol;
+    }
+    public List<Long>ConvertirStringAlist(String datoEntrada){
+        //funcion que obtiene  valores divididi por comas y los convierte en una lista de Long
+        List<Long> lista = datoEntrada.isEmpty() ?
+                Arrays.asList() :
+                Arrays.stream( datoEntrada.split(",")).distinct()
+                        .map(Long::parseLong) // Convertimos cada String a Long
+                        .collect(Collectors.toList());
+        return  lista;
+    }
 }

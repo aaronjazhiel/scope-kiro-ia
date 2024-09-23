@@ -5,7 +5,9 @@ import com.walmart.mx.isd.scope.core.dto.CatalogoRequest;
 import com.walmart.mx.isd.scope.core.dto.ComboEquipoRequest;
 import com.walmart.mx.isd.scope.core.dto.ComboRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
-import com.walmart.mx.isd.scope.core.model.ComboEquipoModel;
+import com.walmart.mx.isd.scope.core.model.ComboClass;
+import com.walmart.mx.isd.scope.core.model.ComboEquipoDetalleClass;
+import com.walmart.mx.isd.scope.core.model.ComboEquipoProjection;
 import com.walmart.mx.isd.scope.core.model.ComboModel;
 import com.walmart.mx.isd.scope.core.model.NegocioModel;
 import com.walmart.mx.isd.scope.core.model.Tipos;
@@ -233,26 +235,34 @@ public class AdministracionCatalogosController {
 	}
 
 	@GetMapping("/catalogos/combo/list")
-	public GenericResponse<Page<ComboModel>> getComboList(@ParameterObject PageParams pageParams) {
+	public GenericResponse<Page<ComboClass>> getComboList(@ParameterObject PageParams pageParams) {
 		log.info("getComboList::REQUEST");
-		GenericResponse<Page<ComboModel>> response = administracionCatalogoService.getComboList(pageParams);
+		GenericResponse<Page<ComboClass>> response = administracionCatalogoService.getComboList(pageParams);
 		log.info("getComboList::RESPONSE::{}", response);
 		return response;
 	}
 
 	@GetMapping("/catalogos/combo-equipo/list")
-	public GenericResponse<Page<ComboEquipoModel>> getComboEquipoList(@ParameterObject PageParams pageParams) {
+	public GenericResponse<Page<ComboEquipoProjection>> getComboEquipoList(@ParameterObject PageParams pageParams) {
 		log.info("getComboEquipoList::REQUEST");
-		GenericResponse<Page<ComboEquipoModel>> response = administracionCatalogoService.getComboEquipoList(pageParams);
+		GenericResponse<Page<ComboEquipoProjection>> response = administracionCatalogoService.getComboEquipoList(pageParams);
 		log.info("getComboEquipoList::RESPONSE::{}", response);
+		return response;
+	}
+
+	@GetMapping("/catalogos/combo-equipo-detalle/list")
+	public GenericResponse<Page<ComboEquipoDetalleClass>> getComboEquipoDetalleList(@ParameterObject PageParams pageParams) {
+		log.info("getComboEquipoDetalleList::REQUEST");
+		GenericResponse<Page<ComboEquipoDetalleClass>> response = administracionCatalogoService.getComboDetalleEquipoList(pageParams);
+		log.info("getComboEquipoDetalleList::RESPONSE::{}", response);
 		return response;
 	}
 
 
 	@PostMapping("/catalogos/combo/merge")
-	public GenericResponse<Boolean> mergeCombo(@Valid @RequestBody ComboRequest request) {
+	public GenericResponse<Integer> mergeCombo(@Valid @RequestBody ComboRequest request) {
 		log.info("mergeCombo::REQUEST::{}", request);
-		GenericResponse<Boolean> response = administracionCatalogoService.mergeCombo(request);
+		GenericResponse<Integer> response = administracionCatalogoService.mergeCombo(request);
 		log.info("mergeCombo::RESPONSE::{}", response);
 		return response;
 	}
