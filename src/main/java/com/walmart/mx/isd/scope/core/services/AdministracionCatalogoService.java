@@ -542,7 +542,7 @@ public class AdministracionCatalogoService {
             NegocioModel negocios=null;
 
             if (request.getId()!=null){
-                negocios = negocioRepository.findByIdNegocio(request.getId());
+                negocios = negocioRepository.findByIdNegocio(request.getIdNegocio());
                 if(negocios==null){
                     throw new Exception("no existe el id a actualizar");
                 }
