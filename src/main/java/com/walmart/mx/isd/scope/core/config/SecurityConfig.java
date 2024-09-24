@@ -51,7 +51,6 @@ public class SecurityConfig  extends  WebSecurityConfigurerAdapter{
 				.authorizeHttpRequests(authorizeRequests ->
 						authorizeRequests
 								.antMatchers("/", "/health/**").permitAll()
-								.antMatchers("/.well-known/**" ).permitAll()
 								.anyRequest().authenticated()               // Otras rutas requieren autenticación
 				)
 				.oauth2ResourceServer(oauth2 ->

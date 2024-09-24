@@ -12,6 +12,8 @@ import java.util.List;
 public class ComboEquipoDetalleClass {
     private Integer idCombo;
     private String nombreCombo;
+    private String responsable;
+    private Integer totalEquipos;
     private List<EquipoDetalle> equipoDetalle;
 
 }

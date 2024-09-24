@@ -31,7 +31,7 @@ import java.util.UUID;
 @Slf4j
 @RestController
 @RequestMapping("/api")
-public class LoginController   extends BaseController {
+public class LoginController    {
 
 
 

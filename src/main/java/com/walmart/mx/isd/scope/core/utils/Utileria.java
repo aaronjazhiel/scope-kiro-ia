@@ -38,7 +38,6 @@ import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.DefaultIndexedColorMap;
 import org.apache.poi.xssf.usermodel.XSSFColor;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.apache.xmlbeans.impl.xb.xsdschema.Public;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -51,16 +50,17 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
-import java.net.URL;
 import java.time.LocalDate;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -684,9 +684,9 @@ public class Utileria {
         return tipoScopeRequest;
     }
 
-        public String getToken (String token){
+    public String getToken (String token){
         if (token != null && token.startsWith("Bearer ")) {
-             token = token.substring(7); // Est
+            token = token.substring(7); // Est
         }
         return  token;
     }
@@ -712,4 +712,10 @@ public class Utileria {
                         .collect(Collectors.toList());
         return  lista;
     }
+
+    public String getDistinctValues(String datoEntrada){
+            Set<String> uniqueValues = new LinkedHashSet<>(Arrays.asList(datoEntrada.split(",")));
+            // Unir los valores únicos en una cadena separada por comas
+            return uniqueValues.stream().collect(Collectors.joining(", "));
+        }
 }

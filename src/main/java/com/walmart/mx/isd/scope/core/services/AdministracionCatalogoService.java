@@ -8,6 +8,7 @@ import com.walmart.mx.isd.scope.core.dto.ComboRequest;
 import com.walmart.mx.isd.scope.core.dto.Equipos;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.exception.BusinessException;
+import com.walmart.mx.isd.scope.core.model.ComboCabecera;
 import com.walmart.mx.isd.scope.core.model.ComboClass;
 import com.walmart.mx.isd.scope.core.model.ComboEquipoDetalleClass;
 import com.walmart.mx.isd.scope.core.model.ComboEquipoModel;
@@ -821,7 +822,7 @@ public class AdministracionCatalogoService {
             }
             if (request.getIdCombo()!=null){
                 responseBd = comboRepository.findByIdCombo(request.getIdCombo());
-                if(responseBd==null){
+                if(responseBd ==null){
                     throw new Exception("no existe el id a actualizar");
                 }
             }else{
@@ -837,7 +838,7 @@ public class AdministracionCatalogoService {
             List<Long> listaFormato = utileria.ConvertirStringAlist(request.getIdFormatoNegocio());
             for (Long elt : listaFormato) {
                 FormatoNegocioModel responseBdFormato = formatosNegocioRepository.findByIdFormato(Math.toIntExact(elt));
-                if (responseBdFormato == null) {
+            if(responseBdFormato==null){
                     throw new BusinessException("no existe formato de negocio "+elt);
                 }
             }
@@ -1036,7 +1037,6 @@ public class AdministracionCatalogoService {
 
             for (ComboModel entity : responseBd.getContent()) {
                 List<EquipoDetalle> equipoDetalleList = new ArrayList<>();
-
                 List<ComboEquipoProjection> responseDeta =null;
                 if (pageParams.getIdPrototipo()!=null){
                     responseDeta = comboRepository.findBySecondaryAllByIdProtipo(entity.getIdCombo(),pageParams.getIdPrototipo());
@@ -1044,6 +1044,7 @@ public class AdministracionCatalogoService {
                     responseDeta = comboRepository.findBySecondaryAll(entity.getIdCombo());
                 }
 
+                ComboCabecera cabecera = comboRepository.findProjeccionCabecera(entity.getIdCombo(), valorEstatus);
 
                 responseDeta.forEach(eltDetall->{
                     EquipoDetalle equipoDetalle=new EquipoDetalle();
@@ -1057,13 +1058,14 @@ public class AdministracionCatalogoService {
                     equipoDetalle.setUbicacion(eltDetall.getUbicacion());
                     equipoDetalle.setResponsable(eltDetall.getResponsable());
                     equipoDetalle.setModelo(eltDetall.getModelo());
+                    equipoDetalle.setIdPrototipo(eltDetall.getIdPrototipo());
 
                     equipoDetalleList.add(equipoDetalle);
 
                 });
 
                 ComboEquipoDetalleClass comboEquipoDetalleClass = new ComboEquipoDetalleClass(
-                        entity.getIdCombo(), entity.getNombreCombo(), equipoDetalleList );
+                        entity.getIdCombo(), entity.getNombreCombo(),utileria.getDistinctValues(cabecera.getResponsable()),cabecera.getCantidad(), equipoDetalleList );
                 dtoList.add(comboEquipoDetalleClass);
                 log.info("dtoList:{}",dtoList);
             }
@@ -1075,10 +1077,11 @@ public class AdministracionCatalogoService {
 
 
         }catch (Exception e){
+            e.printStackTrace();
             response.setCode(-1);
             response.setMessage(e.getMessage());
         }
-        return  response;
+        return response;
     }
 }
 
