@@ -267,6 +267,9 @@ public class AdministracionCatalogosController {
 		return response;
 	}
 
+
+/*
+
 	@PostMapping("/catalogos/combo-equipo/merge")
 	public GenericResponse<Boolean> mergeComboEquipo(@Valid @RequestBody ComboEquipoRequest request) {
 		log.info("mergeCombo::REQUEST::{}", request);
@@ -274,6 +277,8 @@ public class AdministracionCatalogosController {
 		log.info("mergeCombo::RESPONSE::{}", response);
 		return response;
 	}
+
+ */
 
 	@PutMapping("/catalogos/combo/desactivacion")
 	public GenericResponse<Boolean> desactivacionCombo(@RequestParam Integer idCombo) {

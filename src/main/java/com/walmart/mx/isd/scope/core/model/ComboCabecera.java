@@ -1,0 +1,7 @@
+package com.walmart.mx.isd.scope.core.model;
+
+public interface ComboCabecera {
+    Integer getIdCombo();
+    String getResponsable();
+    Integer getCantidad();
+}

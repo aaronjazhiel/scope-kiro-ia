@@ -56,9 +56,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -707,4 +709,10 @@ public class Utileria {
                         .collect(Collectors.toList());
         return  lista;
     }
+
+    public String getDistinctValues(String datoEntrada){
+            Set<String> uniqueValues = new LinkedHashSet<>(Arrays.asList(datoEntrada.split(",")));
+            // Unir los valores únicos en una cadena separada por comas
+            return uniqueValues.stream().collect(Collectors.joining(", "));
+        }
 }
