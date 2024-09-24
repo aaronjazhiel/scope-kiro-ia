@@ -1,11 +1,20 @@
 package com.walmart.mx.isd.scope.core.services.impl;
 
 import com.walmart.mx.isd.scope.core.dto.PageParams;
+import com.walmart.mx.isd.scope.core.dto.ScopeRequest;
 import com.walmart.mx.isd.scope.core.dto.TiposSortColumn;
 import com.walmart.mx.isd.scope.core.exception.BusinessException;
+import com.walmart.mx.isd.scope.core.model.LayoutsModel;
+import com.walmart.mx.isd.scope.core.model.OrdersLayoutsCatalogsModel;
+import com.walmart.mx.isd.scope.core.model.PrototipoModelo;
 import com.walmart.mx.isd.scope.core.model.ScCatalogosAdministracionModel;
+import com.walmart.mx.isd.scope.core.model.ScHistorialComentario;
 import com.walmart.mx.isd.scope.core.model.ViewTipoPrototipoModel;
 import com.walmart.mx.isd.scope.core.repositories.CatalogosAdministracionRepository;
+import com.walmart.mx.isd.scope.core.repositories.HistorialComentarioRepository;
+import com.walmart.mx.isd.scope.core.repositories.JpaLayoutRepository;
+import com.walmart.mx.isd.scope.core.repositories.OrdersLayoutsCatalogsRepository;
+import com.walmart.mx.isd.scope.core.repositories.PrototipoRepository;
 import com.walmart.mx.isd.scope.core.repositories.ViewTiposPrototiposRepository;
 import com.walmart.mx.isd.scope.core.services.GenericoService;
 import com.walmart.mx.isd.scope.core.utils.Utileria;
@@ -17,7 +26,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.List;
 
@@ -26,15 +34,25 @@ import java.util.List;
 @Slf4j
 public class GenericoServiceImp implements GenericoService {
 
+    private  final JpaLayoutRepository layoutRepository;
+    private  final HistorialComentarioRepository historialComentarioRepository;
+    private  final OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository;
+
     @Autowired
     ViewTiposPrototiposRepository viewTiposPrototiposRepository;
 
+
     private final Utileria utileria;
     private final CatalogosAdministracionRepository catalogosAdministracionRepository;
+    private  final PrototipoRepository prototipoRepository;
 
-    public GenericoServiceImp(Utileria utileria, CatalogosAdministracionRepository catalogosAdministracionRepository) {
+    public GenericoServiceImp(JpaLayoutRepository layoutRepository, HistorialComentarioRepository historialComentarioRepository, OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository, Utileria utileria, CatalogosAdministracionRepository catalogosAdministracionRepository, PrototipoRepository prototipoRepository) {
+        this.layoutRepository = layoutRepository;
+        this.historialComentarioRepository = historialComentarioRepository;
+        this.ordersLayoutsCatalogsRepository = ordersLayoutsCatalogsRepository;
         this.utileria = utileria;
         this.catalogosAdministracionRepository = catalogosAdministracionRepository;
+        this.prototipoRepository = prototipoRepository;
     }
 
     public Page<ViewTipoPrototipoModel> getTipos(Integer idPrototipo, PageParams pageParams) {
@@ -54,10 +72,46 @@ public class GenericoServiceImp implements GenericoService {
 
     @Override
     public byte[] exportScope(Integer idLayout) {
-        List<ScCatalogosAdministracionModel> model = catalogosAdministracionRepository.findAllByIdPrototipo(3L);
+
+        LayoutsModel layoutModel = layoutRepository.findByIdLayout(idLayout);
+
+
+        List<ScCatalogosAdministracionModel> model = catalogosAdministracionRepository.findAllByIdPrototipo(layoutModel.getIdPrototipo());
+
+        List<OrdersLayoutsCatalogsModel> ScopModificado = ordersLayoutsCatalogsRepository.findByIdLayouts(Long.valueOf(idLayout));
+
+        for (OrdersLayoutsCatalogsModel persona2 : ScopModificado) {
+            for (ScCatalogosAdministracionModel persona1 : model) {
+                if (persona1.getIdCatalogo()== persona2.getIdCatalogo()) {
+                    persona1.setCantidadDispositivo(Long.parseLong(persona2.getCantidadDispositivos())); // Modificar el nombre
+                }
+            }
+        }
+
+
+
+
+
+        //merge de total de cagatlof vs catalgoos modificados
+        String nombreNegocio=prototipoRepository.findidNegocioByPrototipo(layoutModel.getIdPrototipo());
+
+        PrototipoModelo prototipo = prototipoRepository.findByIdPrototipo(layoutModel.getIdPrototipo());
+
+        List<ScHistorialComentario> comentarios = historialComentarioRepository.findByIdOrder(Long.valueOf(idLayout));
+        ScopeRequest scopeRequest = new  ScopeRequest();
+        scopeRequest.setIdLayout(layoutModel.getIdLayouts());
+        scopeRequest.setIdPrototipo(layoutModel.getIdPrototipo());
+        scopeRequest.setNombreNegocio(nombreNegocio);
+        scopeRequest.setIdFormato(Math.toIntExact(prototipo.getIdFormato()));
+        scopeRequest.setDescNegocio(prototipo.getDescPrototipo());
+        scopeRequest.setCatalogo(model);
+        scopeRequest.setComentarios(comentarios);
+        scopeRequest.setUsuarioPropietario(layoutModel.getUsrPropietario());
+
+
         byte[] response = new byte[0];
         try {
-            response = utileria.generateScope(model);
+            response = utileria.generateScope(scopeRequest);
         } catch (IOException | BusinessException e) {
             e.printStackTrace();
         }
