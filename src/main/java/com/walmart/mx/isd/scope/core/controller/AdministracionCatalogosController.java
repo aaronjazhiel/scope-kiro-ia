@@ -2,7 +2,13 @@ package com.walmart.mx.isd.scope.core.controller;
 
 import com.walmart.mx.isd.scope.core.dto.AdministradorCatalogoEnum;
 import com.walmart.mx.isd.scope.core.dto.CatalogoRequest;
+import com.walmart.mx.isd.scope.core.dto.ComboEquipoRequest;
+import com.walmart.mx.isd.scope.core.dto.ComboRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
+import com.walmart.mx.isd.scope.core.model.ComboClass;
+import com.walmart.mx.isd.scope.core.model.ComboEquipoDetalleClass;
+import com.walmart.mx.isd.scope.core.model.ComboEquipoProjection;
+import com.walmart.mx.isd.scope.core.model.ComboModel;
 import com.walmart.mx.isd.scope.core.model.NegocioModel;
 import com.walmart.mx.isd.scope.core.model.Tipos;
 import com.walmart.mx.isd.scope.core.response.CatalogResponse;
@@ -224,5 +230,69 @@ public class AdministracionCatalogosController {
 		HttpHeaders headers = new HttpHeaders();
 		headers.add("Content-Disposition", "attachment; filename=" + excelData.getResult().getNombre() + ".xlsx");
 		return new ResponseEntity<>(excelData.getResult().getFile(), headers, HttpStatus.OK);
+
+
+	}
+
+	@GetMapping("/catalogos/combo/list")
+	public GenericResponse<Page<ComboClass>> getComboList(@ParameterObject PageParams pageParams) {
+		log.info("getComboList::REQUEST");
+		GenericResponse<Page<ComboClass>> response = administracionCatalogoService.getComboList(pageParams);
+		log.info("getComboList::RESPONSE::{}", response);
+		return response;
+	}
+
+	@GetMapping("/catalogos/combo-equipo/list")
+	public GenericResponse<Page<ComboEquipoProjection>> getComboEquipoList(@ParameterObject PageParams pageParams) {
+		log.info("getComboEquipoList::REQUEST");
+		GenericResponse<Page<ComboEquipoProjection>> response = administracionCatalogoService.getComboEquipoList(pageParams);
+		log.info("getComboEquipoList::RESPONSE::{}", response);
+		return response;
+	}
+
+	@GetMapping("/catalogos/combo-equipo-detalle/list")
+	public GenericResponse<Page<ComboEquipoDetalleClass>> getComboEquipoDetalleList(@ParameterObject PageParams pageParams) {
+		log.info("getComboEquipoDetalleList::REQUEST");
+		GenericResponse<Page<ComboEquipoDetalleClass>> response = administracionCatalogoService.getComboDetalleEquipoList(pageParams);
+		log.info("getComboEquipoDetalleList::RESPONSE::{}", response);
+		return response;
+	}
+
+
+	@PostMapping("/catalogos/combo/merge")
+	public GenericResponse<Integer> mergeCombo(@Valid @RequestBody ComboRequest request) {
+		log.info("mergeCombo::REQUEST::{}", request);
+		GenericResponse<Integer> response = administracionCatalogoService.mergeCombo(request);
+		log.info("mergeCombo::RESPONSE::{}", response);
+		return response;
+	}
+
+
+/*
+
+	@PostMapping("/catalogos/combo-equipo/merge")
+	public GenericResponse<Boolean> mergeComboEquipo(@Valid @RequestBody ComboEquipoRequest request) {
+		log.info("mergeCombo::REQUEST::{}", request);
+		GenericResponse<Boolean> response = administracionCatalogoService.mergeComboEquipo(request);
+		log.info("mergeCombo::RESPONSE::{}", response);
+		return response;
+	}
+
+ */
+
+	@PutMapping("/catalogos/combo/desactivacion")
+	public GenericResponse<Boolean> desactivacionCombo(@RequestParam Integer idCombo) {
+		log.info("mergeCombo::REQUEST::{}", idCombo);
+		GenericResponse<Boolean> response = administracionCatalogoService.desactivacionCombo(idCombo);
+		log.info("mergeCombo::RESPONSE::{}", response);
+		return response;
+	}
+
+	@PutMapping("/catalogos/combo/estatus")
+	public GenericResponse<Boolean> estatusCombo(@RequestParam Integer idCombo) {
+		log.info("estatusCombo::REQUEST::{}", idCombo);
+		GenericResponse<Boolean> response = administracionCatalogoService.estatusCombo(idCombo);
+		log.info("estatusCombo::RESPONSE::{}", response);
+		return response;
 	}
 }

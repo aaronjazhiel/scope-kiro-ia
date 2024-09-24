@@ -73,4 +73,7 @@ public class ScCatalogosAdministracionModel {
 
 	@Column(name = "ID_TIPO")
 	private Long idTipo;
+
+	@Column(name = "ID_PRINCIPAL")
+	private Integer idPrincipal;
 }
