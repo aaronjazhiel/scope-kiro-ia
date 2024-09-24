@@ -1,5 +1,6 @@
 package com.walmart.mx.isd.scope.core.services.impl;
 
+import com.walmart.mx.isd.scope.core.dto.ComboLayoutsCabeceraDto;
 import com.walmart.mx.isd.scope.core.dto.DependenciasRequest;
 import com.walmart.mx.isd.scope.core.dto.Order;
 import com.walmart.mx.isd.scope.core.dto.OrdersLayoutsDTO;
@@ -242,6 +243,11 @@ public class CatalogosServiceImpl implements CatalogosService{
 
 		}
 		return response;
+	}
+
+	@Override
+	public GenericResponse<Boolean> saveOrderComboCatalogs(ComboLayoutsCabeceraDto comboLayoutsCabeceraDto) {
+		return null;
 	}
 }
 

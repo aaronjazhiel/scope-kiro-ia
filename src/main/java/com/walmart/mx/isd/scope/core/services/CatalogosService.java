@@ -2,6 +2,7 @@ package com.walmart.mx.isd.scope.core.services;
 
 import java.util.List;
 
+import com.walmart.mx.isd.scope.core.dto.ComboLayoutsCabeceraDto;
 import com.walmart.mx.isd.scope.core.dto.DependenciasRequest;
 import com.walmart.mx.isd.scope.core.dto.OrdersLayoutsDTO;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
@@ -29,4 +30,6 @@ public interface CatalogosService {
 	GenericResponse<Page<ViewscEquiposSecundarioModel>> getCatalogoSecundario(Integer idCatalogo, Integer idPrototipo, PageParams pageParams);
 
 	public GenericResponse<Boolean> modificarDependencias(DependenciasRequest request);
+
+    GenericResponse<Boolean> saveOrderComboCatalogs(ComboLayoutsCabeceraDto comboLayoutsCabeceraDto);
 }
