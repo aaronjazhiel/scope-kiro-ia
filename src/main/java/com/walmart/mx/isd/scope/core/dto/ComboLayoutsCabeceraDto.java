@@ -11,6 +11,6 @@ import java.util.List;
 @AllArgsConstructor
 public class ComboLayoutsCabeceraDto {
     private Integer idCombo;
-    private Integer idLayouts;
+    private Long idLayouts;
     private List<ComboLayoutsDetalleDto> comboLayoutsDetalleDtos;
 }

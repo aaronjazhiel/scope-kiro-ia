@@ -12,5 +12,5 @@ public class ComboLayoutsDetalleDto {
     private  Integer idCatalogo;
     private  Integer cantidadDispositivos;
     private  Integer estatus;
-    private  Integer idOrderCOmbo;
+    private  Integer idOrderCombo;
 }

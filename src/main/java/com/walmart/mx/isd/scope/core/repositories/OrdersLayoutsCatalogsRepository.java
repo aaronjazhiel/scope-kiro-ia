@@ -27,4 +27,8 @@ public interface OrdersLayoutsCatalogsRepository extends JpaRepository<OrdersLay
 	@Modifying
 	@Query(value = "UPDATE SC_ORDERS_LAYOUTS_CATALOGS SET ESTATUS = :idEstatus ,CANTIDAD_DISPOSITIVOS=0  WHERE ID_LAYOUTS = :idLayout", nativeQuery = true)
 	void updateDesactivacionByIdLayout(Long idLayout, Integer idEstatus);
+
+
+	List<OrdersLayoutsCatalogsModel> findByIdLayoutsAndIdOrderCombo(Long idLayouts,Integer idOrderCombo);
+
 }

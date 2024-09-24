@@ -310,4 +310,12 @@ public class CatalogosController {
 		return responseService;
 	}
 
+	@GetMapping(path = "/obtener/orden/combo/catalogo", produces = MediaType.APPLICATION_JSON_VALUE)
+	public GenericResponse<ComboLayoutsCabeceraDto> getOrderComboCatalogs(@RequestParam(name = "idLayouts")Long idLayouts) {
+		log.info("Request:getOrderComboCatalogs:{}",idLayouts );
+		GenericResponse<ComboLayoutsCabeceraDto> responseService = catalogosService.getOrderComboCatalogs(idLayouts);
+		log.info("response :getOrderComboCatalogs:{}",responseService );
+		return responseService;
+	}
+
 }

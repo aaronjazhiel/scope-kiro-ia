@@ -32,4 +32,6 @@ public interface CatalogosService {
 	public GenericResponse<Boolean> modificarDependencias(DependenciasRequest request);
 
     GenericResponse<Boolean> saveOrderComboCatalogs(ComboLayoutsCabeceraDto comboLayoutsCabeceraDto);
+
+	GenericResponse<ComboLayoutsCabeceraDto> getOrderComboCatalogs(Long idLayouts);
 }
