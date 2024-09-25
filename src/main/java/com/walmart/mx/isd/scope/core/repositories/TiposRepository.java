@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 public interface TiposRepository extends JpaRepository<Tipos, Long>{
     Tipos findById(Integer id);
     Page findAllByEstatusNot(Integer estatus , Pageable pageable);
-
+    Tipos findByNombre(String nombre);
 
 
 }
