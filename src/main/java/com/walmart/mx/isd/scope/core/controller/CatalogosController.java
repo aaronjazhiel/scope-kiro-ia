@@ -1,6 +1,7 @@
 package com.walmart.mx.isd.scope.core.controller;
 
 import com.walmart.mx.isd.scope.core.dto.CatalogosDTO;
+import com.walmart.mx.isd.scope.core.dto.ComboLayoutsCabeceraDto;
 import com.walmart.mx.isd.scope.core.dto.DependenciasRequest;
 import com.walmart.mx.isd.scope.core.dto.HistorialComentariosDTO;
 import com.walmart.mx.isd.scope.core.dto.OrderDTO;
@@ -302,4 +303,22 @@ public class CatalogosController {
 		 GenericResponse<Boolean> responseService= catalogosService.modificarDependencias(request);
 		return responseService;
 	}
+
+
+	@PostMapping(path = "/guardar/orden/combo/catalogo", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
+	public GenericResponse<Boolean> saveOrderComboCatalogs(@RequestBody ComboLayoutsCabeceraDto comboLayoutsCabeceraDto) {
+		log.info("Request:saveOrderComboCatalogs:{}",comboLayoutsCabeceraDto );
+		GenericResponse<Boolean> responseService = catalogosService.saveOrderComboCatalogs(comboLayoutsCabeceraDto);
+		log.info("response :saveOrderComboCatalogs:{}",responseService );
+		return responseService;
+	}
+
+	@GetMapping(path = "/obtener/orden/combo/catalogo", produces = MediaType.APPLICATION_JSON_VALUE)
+	public GenericResponse<ComboLayoutsCabeceraDto> getOrderComboCatalogs(@RequestParam(name = "idLayouts")Long idLayouts) {
+		log.info("Request:getOrderComboCatalogs:{}",idLayouts );
+		GenericResponse<ComboLayoutsCabeceraDto> responseService = catalogosService.getOrderComboCatalogs(idLayouts);
+		log.info("response :getOrderComboCatalogs:{}",responseService );
+		return responseService;
+	}
+
 }

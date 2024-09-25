@@ -13,20 +13,22 @@ import java.util.List;
 @Repository
 public interface PrototipoRepository extends JpaRepository<PrototipoModelo, Long> {
 	//peticion que trae una lista de prototipos con base en su id formato
-	List<PrototipoModelo> findByIdFormato(long idFormato);
+	List<PrototipoModelo> findByIdFormatoAndEstatus(long idFormato,Integer estatus);
+	List<PrototipoModelo> findAllByEstatus(Integer estatus);
 
-	Page<PrototipoModelo> findAllByEstatusNot(Integer estatus, Pageable pageable);
+
+	Page<PrototipoModelo> findAllByEstatusIn(List<Integer> estatus, Pageable pageable);
 	PrototipoModelo findByIdPrototipo(long id);
 
-	@Query("SELECT p FROM PrototipoModelo p INNER JOIN p.FormatoNegocioModel s WHERE s.descFormato = :attributeValue  and p.estatus NOT IN :estatus")
-	Page<PrototipoModelo> findBySecondaryEntityAttribute(@Param("attributeValue") String attributeValue,@Param("estatus") Integer estatus, Pageable pageable);
+	@Query("SELECT p FROM PrototipoModelo p INNER JOIN p.FormatoNegocioModel s WHERE s.descFormato = :attributeValue  and p.estatus  IN :estatus")
+	Page<PrototipoModelo> findBySecondaryEntityAttribute(@Param("attributeValue") String attributeValue,@Param("estatus") List<Integer> estatus, Pageable pageable);
 
-	Page<PrototipoModelo> findByIdPrototipoAndEstatusNot(Long id,Integer estatus,Pageable pageable);
-	Page<PrototipoModelo> findByDescPrototipoAndEstatusNot(String descPrototipo,Integer estatus,Pageable pageable);
+	Page<PrototipoModelo> findByIdPrototipoAndEstatusIn(Long id,List <Integer> estatus,Pageable pageable);
+	Page<PrototipoModelo> findByDescPrototipoAndEstatusIn(String descPrototipo,List<Integer> estatus,Pageable pageable);
 
 	@Query(value = "select DESC_NEGOCIO from SC_NEGOCIOS where ID_NEGOCIO =(select ID_NEGOCIO from  SC_FORMATOS_NEGOCIO where ID_FORMATO =(select ID_FORMATO from SC_PROTOTIPOS where ID_PROTOTIPO =:idPrototipo)) ", nativeQuery = true)
 	String findidNegocioByPrototipo(@Param("idPrototipo") Integer IdPrototipo);
 
-	Page<PrototipoModelo> findByIdFormatoInAndEstatusNot(List<Long>idFormatos,Integer estatus,Pageable pageable);
+	Page<PrototipoModelo> findByIdFormatoInAndEstatusIn(List<Long>idFormatos,List<Integer> estatus,Pageable pageable);
 
 }

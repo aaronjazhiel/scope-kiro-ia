@@ -99,6 +99,16 @@ public class AdministracionCatalogoService {
         GenericResponse response = new GenericResponse();
         try{
 
+            List<Integer>estatus = new ArrayList<>();
+            if(pageParams.getEstatus()==null){
+                estatus.add(1);
+                estatus.add(0);
+            }else{
+                estatus.add(pageParams.getEstatus());
+            }
+
+
+
             PageImpl<PrototipoResponse> valor=null;
             pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idPrototipo");
             //crear utileria para simplificar codigo
@@ -106,21 +116,21 @@ public class AdministracionCatalogoService {
             Page<PrototipoModelo> responseBd;
 
             if(pageParams.getIdPrototipo()!=null){
-                responseBd = prototipoRepository.findByIdPrototipoAndEstatusNot(Long.valueOf(pageParams.getIdPrototipo()),desactivadoEstatus,page);
+                responseBd = prototipoRepository.findByIdPrototipoAndEstatusIn(Long.valueOf(pageParams.getIdPrototipo()),estatus,page);
             }else if(pageParams.getDescFormato()!=null&&!pageParams.getDescFormato().isEmpty()){
-                responseBd = prototipoRepository.findBySecondaryEntityAttribute(pageParams.getDescFormato(),desactivadoEstatus,page);
+                responseBd = prototipoRepository.findBySecondaryEntityAttribute(pageParams.getDescFormato(),estatus,page);
             }else if(pageParams.getDescPrototipo()!=null&&!pageParams.getDescPrototipo().isEmpty()) {
-                responseBd = prototipoRepository.findByDescPrototipoAndEstatusNot(pageParams.getDescPrototipo(), desactivadoEstatus,page);
+                responseBd = prototipoRepository.findByDescPrototipoAndEstatusIn(pageParams.getDescPrototipo(), estatus,page);
             }else if(pageParams.getIdFormato()!=null&&!pageParams.getIdFormato().isEmpty()) {
                 List<Long> lista = pageParams.getIdFormato().isEmpty() ?
                         Arrays.asList() :
                         Arrays.stream(pageParams.getIdFormato().split(","))
                                 .map(Long::parseLong) // Convertimos cada String a Long
                                 .collect(Collectors.toList());
-                responseBd = prototipoRepository.findByIdFormatoInAndEstatusNot(lista, desactivadoEstatus,page);
+                responseBd = prototipoRepository.findByIdFormatoInAndEstatusIn(lista, estatus,page);
 
             }else{
-                responseBd = prototipoRepository.findAllByEstatusNot(desactivadoEstatus,page);
+                responseBd = prototipoRepository.findAllByEstatusIn(estatus,page);
             }
 
 
@@ -541,8 +551,8 @@ public class AdministracionCatalogoService {
         try{
             NegocioModel negocios=null;
 
-            if (request.getId()!=null){
-                negocios = negocioRepository.findByIdNegocio(request.getId());
+            if (request.getIdNegocio()!=null){
+                negocios = negocioRepository.findByIdNegocio(request.getIdNegocio());
                 if(negocios==null){
                     throw new Exception("no existe el id a actualizar");
                 }
