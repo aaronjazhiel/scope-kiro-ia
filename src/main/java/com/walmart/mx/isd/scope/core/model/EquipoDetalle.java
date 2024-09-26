@@ -21,6 +21,7 @@ public class EquipoDetalle {
     private Integer idCombo;
     private Integer idComboEquipo;
     private Integer idPrototipo;
+    private  Integer estatus;
 
     
 }

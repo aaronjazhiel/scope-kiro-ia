@@ -1060,7 +1060,6 @@ public class AdministracionCatalogoService {
                 valorEstatus.add(0);
             }
 
-
             Page<ComboModel> responseBd = comboRepository.findAllByEstatusIn(valorEstatus, page);
 
             List<ComboEquipoDetalleClass> dtoList = new ArrayList<>();
@@ -1070,11 +1069,11 @@ public class AdministracionCatalogoService {
                 List<ComboEquipoProjection> responseDeta = new ArrayList<>();
                 ComboCabecera cabecera;
                 if (pageParams.getIdPrototipo()!=null){
-                    responseDeta = comboRepository.findBySecondaryAllByIdProtipo(entity.getIdCombo(),pageParams.getIdPrototipo());
+                    responseDeta = comboRepository.findBySecondaryAllByIdProtipo(entity.getIdCombo(),pageParams.getIdPrototipo(),valorEstatus);
                     cabecera   = comboRepository.findProjeccionCabeceraPrototipo(entity.getIdCombo(),pageParams.getIdPrototipo(), valorEstatus);
                     log.info("cabecera:{}",cabecera);
                 }else{
-                    responseDeta = comboRepository.findBySecondaryAll(entity.getIdCombo());
+                    responseDeta = comboRepository.findBySecondaryAll(entity.getIdCombo(),valorEstatus);
                     cabecera   = comboRepository.findProjeccionCabecera(entity.getIdCombo(), valorEstatus);
                 }
                 String responsable="N/A";
@@ -1094,6 +1093,7 @@ public class AdministracionCatalogoService {
                         equipoDetalle.setResponsable(eltDetall.getResponsable());
                         equipoDetalle.setModelo(eltDetall.getModelo());
                         equipoDetalle.setIdPrototipo(eltDetall.getIdPrototipo());
+                        equipoDetalle.setEstatus(eltDetall.getEstatus());
                         equipoDetalleList.add(equipoDetalle);
 
                     });
