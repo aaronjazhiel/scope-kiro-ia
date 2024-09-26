@@ -23,9 +23,9 @@ public interface ComboRepository extends JpaRepository<ComboModel, Long>{
     ComboCabecera findProjeccionCabecera(@Param("idCombo") Integer idCombo,@Param("estatus") List<Integer> estatus);
 
 
-    @Query(value = " select com.NOMBRE_COMBO , STRING_AGG(  c.RESPONSABLE_TI, ',') WITHIN GROUP (ORDER BY c.RESPONSABLE_TI) responsable  , COUNT(p.ID_COMBO_EQUIPO) AS cantidad ,com.ID_COMBO idCombo   from SC_CATALOGOS c" +
+    @Query(value = "select com.NOMBRE_COMBO , STRING_AGG(  c.RESPONSABLE_TI, ',') WITHIN GROUP (ORDER BY c.RESPONSABLE_TI) responsable  , COUNT(p.ID_COMBO_EQUIPO) AS cantidad ,com.ID_COMBO idCombo   from SC_CATALOGOS c" +
             "  inner join  SC_COMBO_EQUIPO p on p.ID_EQUIPO = c.ID_CATALOGO inner join  SC_COMBOS com  on p.ID_COMBO=com.ID_COMBO " +
-            " where c.ESTATUS  IN (:estatus)  and p.ID_COMBO=:idCombo and c.ID_PROTOTIPO=:idPrototipo group by p.ID_COMBO,com.NOMBRE_COMBO,com.ID_COMBO;", nativeQuery = true)
+            " where c.ESTATUS  IN (:estatus)  and p.ID_COMBO=:idCombo and c.ID_PROTOTIPO=:idPrototipo group by p.ID_COMBO,com.NOMBRE_COMBO,com.ID_COMBO", nativeQuery = true)
     ComboCabecera findProjeccionCabeceraPrototipo(@Param("idCombo") Integer idCombo,@Param("idPrototipo") Integer idPrototipo,@Param("estatus") List<Integer> estatus);
 
 

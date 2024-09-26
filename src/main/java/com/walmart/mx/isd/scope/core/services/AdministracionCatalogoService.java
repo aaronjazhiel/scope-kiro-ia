@@ -1068,7 +1068,7 @@ public class AdministracionCatalogoService {
             for (ComboModel entity : responseBd.getContent()) {
                 List<EquipoDetalle> equipoDetalleList = new ArrayList<>();
                 List<ComboEquipoProjection> responseDeta = new ArrayList<>();
-                ComboCabecera cabecera ;
+                ComboCabecera cabecera;
                 if (pageParams.getIdPrototipo()!=null){
                     responseDeta = comboRepository.findBySecondaryAllByIdProtipo(entity.getIdCombo(),pageParams.getIdPrototipo());
                     cabecera   = comboRepository.findProjeccionCabeceraPrototipo(entity.getIdCombo(),pageParams.getIdPrototipo(), valorEstatus);
