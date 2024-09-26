@@ -527,16 +527,26 @@ public class AdministracionCatalogoService {
         try{
             Tipos tipoEquipo;
             tipoEquipo = tiposRepository.findById(request.getId());
+            Tipos nombreBd = tiposRepository.findByNombre(request.getNombre());
             if(tipoEquipo==null){
                 tipoEquipo = new Tipos();
+
             }
-            Tipos nombreBd = tiposRepository.findByNombre(request.getNombre());
 
             if (nombreBd!=null){
-                    if(nombreBd.getId()!=request.getId()){
-                        throw new BusinessException("ya existe el nombre a validar");
+                if(request.getId()==null){
+                    log.info("ya exit");
+                    throw new  Exception("ya existe el nombre a validar");
+                }else{
+                    if (request.getId()==nombreBd.getId()){
+                        throw new  Exception("ya existe el nombre a validar");
                     }
+                }
             }
+
+
+
+
 
 
             tipoEquipo.setNombre(request.getNombre());
@@ -547,6 +557,7 @@ public class AdministracionCatalogoService {
             response.setMessage("OK");
             response.setResult(tipoEquipo.getId());
         }catch (Exception e){
+            e.printStackTrace();
             response.setCode(-1);
             response.setMessage(e.getMessage());
             log.error("mergeTipoEquipos::Exception::{}",e.getMessage());
@@ -857,7 +868,7 @@ public class AdministracionCatalogoService {
             List<Long> listaFormato = utileria.ConvertirStringAlist(request.getIdFormatoNegocio());
             for (Long elt : listaFormato) {
                 FormatoNegocioModel responseBdFormato = formatosNegocioRepository.findByIdFormato(Math.toIntExact(elt));
-            if(responseBdFormato==null){
+                if(responseBdFormato==null){
                     throw new BusinessException("no existe formato de negocio "+elt);
                 }
             }
