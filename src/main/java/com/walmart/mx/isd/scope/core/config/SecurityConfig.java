@@ -83,7 +83,7 @@ public class SecurityConfig  extends  WebSecurityConfigurerAdapter{
 				.oauth2ResourceServer(oauth2 -> oauth2
 						.opaqueToken(opaqueToken -> opaqueToken
 								.introspectionUri(introspectionUri)
-								.introspectionClientCredentials(clientId,"")))
+								.introspectionClientCredentials(clientId,"clientSecret")))
 				;
 	}
 
