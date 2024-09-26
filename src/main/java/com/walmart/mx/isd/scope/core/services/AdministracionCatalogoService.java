@@ -527,9 +527,28 @@ public class AdministracionCatalogoService {
         try{
             Tipos tipoEquipo;
             tipoEquipo = tiposRepository.findById(request.getId());
+            Tipos nombreBd = tiposRepository.findByNombre(request.getNombre());
             if(tipoEquipo==null){
                 tipoEquipo = new Tipos();
+
             }
+
+            if (nombreBd!=null){
+                if(request.getId()==null){
+                    log.info("ya exit");
+                    throw new  Exception("ya existe el nombre a validar");
+                }else{
+                    if (request.getId()==nombreBd.getId()){
+                        throw new  Exception("ya existe el nombre a validar");
+            }
+                }
+            }
+
+
+
+
+
+
             tipoEquipo.setNombre(request.getNombre());
             tipoEquipo.setEstatus(1);
             tipoEquipo=tiposRepository.save(tipoEquipo);
