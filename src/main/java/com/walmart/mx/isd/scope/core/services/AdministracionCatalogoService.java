@@ -1056,35 +1056,45 @@ public class AdministracionCatalogoService {
 
             for (ComboModel entity : responseBd.getContent()) {
                 List<EquipoDetalle> equipoDetalleList = new ArrayList<>();
-                List<ComboEquipoProjection> responseDeta =null;
+                List<ComboEquipoProjection> responseDeta = new ArrayList<>();
+                ComboCabecera cabecera ;
                 if (pageParams.getIdPrototipo()!=null){
                     responseDeta = comboRepository.findBySecondaryAllByIdProtipo(entity.getIdCombo(),pageParams.getIdPrototipo());
+                    cabecera   = comboRepository.findProjeccionCabeceraPrototipo(entity.getIdCombo(),pageParams.getIdPrototipo(), valorEstatus);
+                    log.info("cabecera:{}",cabecera);
                 }else{
                     responseDeta = comboRepository.findBySecondaryAll(entity.getIdCombo());
+                    cabecera   = comboRepository.findProjeccionCabecera(entity.getIdCombo(), valorEstatus);
+                }
+                String responsable="N/A";
+                Integer cantidad =0;
+
+                if (cabecera !=null){
+                    responseDeta.forEach(eltDetall->{
+                        EquipoDetalle equipoDetalle=new EquipoDetalle();
+                        equipoDetalle.setEquipo(eltDetall.getEquipo());
+                        equipoDetalle.setIdComboEquipo(eltDetall.getIdComboEquipo());
+                        equipoDetalle.setIdCombo(eltDetall.getIdCombo());
+                        equipoDetalle.setIdCatalogo(eltDetall.getIdCatalogo());
+                        equipoDetalle.setCantidad(eltDetall.getCantidad());
+                        equipoDetalle.setProveedor(eltDetall.getProveedor());
+                        equipoDetalle.setImagenConfiguracion(eltDetall.getImagenConfiguracion());
+                        equipoDetalle.setUbicacion(eltDetall.getUbicacion());
+                        equipoDetalle.setResponsable(eltDetall.getResponsable());
+                        equipoDetalle.setModelo(eltDetall.getModelo());
+                        equipoDetalle.setIdPrototipo(eltDetall.getIdPrototipo());
+                        equipoDetalleList.add(equipoDetalle);
+
+                    });
+                    log.info("equipoDetalleList:{}",equipoDetalleList);
+                    cantidad= cabecera.getCantidad();
+                    responsable=utileria.getDistinctValues(cabecera.getResponsable());
+
                 }
 
-                ComboCabecera cabecera = comboRepository.findProjeccionCabecera(entity.getIdCombo(), valorEstatus);
-
-                responseDeta.forEach(eltDetall->{
-                    EquipoDetalle equipoDetalle=new EquipoDetalle();
-                    equipoDetalle.setEquipo(eltDetall.getEquipo());
-                    equipoDetalle.setIdComboEquipo(eltDetall.getIdComboEquipo());
-                    equipoDetalle.setIdCombo(eltDetall.getIdCombo());
-                    equipoDetalle.setIdCatalogo(eltDetall.getIdCatalogo());
-                    equipoDetalle.setCantidad(eltDetall.getCantidad());
-                    equipoDetalle.setProveedor(eltDetall.getProveedor());
-                    equipoDetalle.setImagenConfiguracion(eltDetall.getImagenConfiguracion());
-                    equipoDetalle.setUbicacion(eltDetall.getUbicacion());
-                    equipoDetalle.setResponsable(eltDetall.getResponsable());
-                    equipoDetalle.setModelo(eltDetall.getModelo());
-                    equipoDetalle.setIdPrototipo(eltDetall.getIdPrototipo());
-
-                    equipoDetalleList.add(equipoDetalle);
-
-                });
 
                 ComboEquipoDetalleClass comboEquipoDetalleClass = new ComboEquipoDetalleClass(
-                        entity.getIdCombo(), entity.getNombreCombo(),utileria.getDistinctValues(cabecera.getResponsable()),cabecera.getCantidad(), equipoDetalleList );
+                        entity.getIdCombo(), entity.getNombreCombo(),responsable,cantidad, equipoDetalleList );
                 dtoList.add(comboEquipoDetalleClass);
                 log.info("dtoList:{}",dtoList);
             }
