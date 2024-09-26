@@ -27,4 +27,7 @@ public class NegocioModel {
 
     @Column(name = "DESC_NEGOCIO")
     private String descNegocio;
+
+    @Column(name = "ESTATUS")
+    private Integer estatus;
 }

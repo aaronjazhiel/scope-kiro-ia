@@ -11,6 +11,8 @@ public @Data class HistorialComentariosDTO {
 	private String fechaComentario;
 	private String comentario;
 	private String usuario;
+	private String tipoSolicitud;
+	private String perfilValidacion;
 	// codigo que se encarga de  imprimir el Comentario de aprobadores
 	public HistorialComentariosDTO (ScHistorialComentario scHistorialComentario) {
 		super ();
@@ -19,6 +21,8 @@ public @Data class HistorialComentariosDTO {
 		this.fechaComentario =  dateFormat.format(scHistorialComentario.getFechaComentario());
 		this.comentario = scHistorialComentario.getComentario();
 		this.usuario = scHistorialComentario.getUsuario();
+		this.tipoSolicitud=scHistorialComentario.getTipoSolicitud();
+		this.perfilValidacion= scHistorialComentario.getPerfilValidacion();
 	}
 
 }

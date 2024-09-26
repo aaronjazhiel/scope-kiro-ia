@@ -28,6 +28,7 @@ public class LayoutCustomRepository {
 
     public String getFromClause (LayoutsRequest request){
 
+
         String CJoin1=" LEFT JOIN ";
         String CJoin4=" INNER JOIN SC_ESTATUS se ON se.ID_ESTATUS = sl.ID_ESTATUS OR solc.ID_ESTATUS = se.ID_ESTATUS ";
 

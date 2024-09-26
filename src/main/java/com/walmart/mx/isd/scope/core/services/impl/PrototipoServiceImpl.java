@@ -1,14 +1,12 @@
 package com.walmart.mx.isd.scope.core.services.impl;
 
-import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-
 import com.walmart.mx.isd.scope.core.model.PrototipoModelo;
 import com.walmart.mx.isd.scope.core.repositories.PrototipoRepository;
 import com.walmart.mx.isd.scope.core.services.PrototipoService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class PrototipoServiceImpl implements PrototipoService {
@@ -20,9 +18,9 @@ public class PrototipoServiceImpl implements PrototipoService {
 	public List<PrototipoModelo> getPrototipos(Long idFormato) {
 		List<PrototipoModelo> response;
 		if(idFormato!=null){
-			 response = prototipoRepository.findByIdFormato(idFormato);
+			response = prototipoRepository.findByIdFormatoAndEstatus(idFormato,1);
 		}else {
-			 response = prototipoRepository.findAll();
+			response = prototipoRepository.findAllByEstatus(1);
 		}
 		return response;
 	}
