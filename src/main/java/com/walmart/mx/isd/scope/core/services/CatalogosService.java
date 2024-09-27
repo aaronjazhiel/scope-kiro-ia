@@ -10,6 +10,7 @@ import com.walmart.mx.isd.scope.core.model.ScCatalogosModel;
 import com.walmart.mx.isd.scope.core.model.ViewscEquiposPrincipalModel;
 import com.walmart.mx.isd.scope.core.model.ViewscEquiposSecundarioModel;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
+import com.walmart.mx.isd.scope.core.services.impl.ComboCabeceraRequest;
 import org.springframework.data.domain.Page;
 
 // clase que actua como intermediario entre el repository y el controlador, en este caso con las
@@ -31,7 +32,7 @@ public interface CatalogosService {
 
 	public GenericResponse<Boolean> modificarDependencias(DependenciasRequest request);
 
-    GenericResponse<Boolean> saveOrderComboCatalogs(ComboLayoutsCabeceraDto comboLayoutsCabeceraDto);
+	 GenericResponse<Boolean> saveOrderComboCatalogs(ComboCabeceraRequest request);
 
 	GenericResponse<ComboLayoutsCabeceraDto> getOrderComboCatalogs(Integer idLayouts,String grupo);
 }

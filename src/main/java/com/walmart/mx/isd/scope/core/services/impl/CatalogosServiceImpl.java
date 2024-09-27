@@ -4,11 +4,11 @@ import com.walmart.mx.isd.scope.core.dto.ComboLayoutsCabeceraDto;
 import com.walmart.mx.isd.scope.core.dto.ComboLayoutsDetalleDto;
 import com.walmart.mx.isd.scope.core.dto.DependenciasRequest;
 import com.walmart.mx.isd.scope.core.dto.Order;
-import com.walmart.mx.isd.scope.core.dto.OrderFullDTO;
 import com.walmart.mx.isd.scope.core.dto.OrdersLayoutsDTO;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.dto.ProcesoRequest;
 import com.walmart.mx.isd.scope.core.exception.BusinessException;
+import com.walmart.mx.isd.scope.core.model.ComboEquipoModel;
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
 import com.walmart.mx.isd.scope.core.model.OrdersLayoutsCatalogsModel;
 import com.walmart.mx.isd.scope.core.model.OrdersLayoutsComboCatalogsModel;
@@ -19,6 +19,7 @@ import com.walmart.mx.isd.scope.core.model.ViewscEquiposPrincipalModel;
 import com.walmart.mx.isd.scope.core.model.ViewscEquiposSecundarioModel;
 import com.walmart.mx.isd.scope.core.repositories.CatalogosAdministracionRepository;
 import com.walmart.mx.isd.scope.core.repositories.CatalogosRepository;
+import com.walmart.mx.isd.scope.core.repositories.ComboEquipoRepository;
 import com.walmart.mx.isd.scope.core.repositories.JpaLayoutRepository;
 import com.walmart.mx.isd.scope.core.repositories.OrdersLayoutsCatalogsRepository;
 import com.walmart.mx.isd.scope.core.repositories.OrdersLayoutsComboCatalogsRepository;
@@ -53,9 +54,10 @@ public class CatalogosServiceImpl implements CatalogosService{
 	private  final ViewScEquiposSecundarioRepository viewScEquiposSecundarioRepository;
 	private  final Utileria utileria;
 	private final OrdersLayoutsComboCatalogsRepository ordersLayoutsComboCatalogsRepository;
+	private  final ComboEquipoRepository comboEquipoRepository;
 
 
-	public CatalogosServiceImpl(CatalogosAdministracionRepository catalogosAdministracionRepository, CatalogosRepository catalogosRepository, OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository, EstatusService estatusService, SolicitudesRepository solicitudesRepository, JpaLayoutRepository jpaLayoutRepository, ViewScEquiposPrincipalRepository viewScEquiposPrincipalRepository, ViewScEquiposSecundarioRepository viewScEquiposSecundarioRepository, Utileria utileria, OrdersLayoutsComboCatalogsRepository ordersLayoutsComboCatalogsRepository) {
+	public CatalogosServiceImpl(CatalogosAdministracionRepository catalogosAdministracionRepository, CatalogosRepository catalogosRepository, OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository, EstatusService estatusService, SolicitudesRepository solicitudesRepository, JpaLayoutRepository jpaLayoutRepository, ViewScEquiposPrincipalRepository viewScEquiposPrincipalRepository, ViewScEquiposSecundarioRepository viewScEquiposSecundarioRepository, Utileria utileria, OrdersLayoutsComboCatalogsRepository ordersLayoutsComboCatalogsRepository, ComboEquipoRepository comboEquipoRepository) {
 		this.catalogosAdministracionRepository = catalogosAdministracionRepository;
 		this.catalogosRepository = catalogosRepository;
 		this.ordersLayoutsCatalogsRepository = ordersLayoutsCatalogsRepository;
@@ -68,6 +70,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 		this.viewScEquiposSecundarioRepository = viewScEquiposSecundarioRepository;
 		this.utileria = utileria;
 		this.ordersLayoutsComboCatalogsRepository = ordersLayoutsComboCatalogsRepository;
+		this.comboEquipoRepository = comboEquipoRepository;
 	}
 
 	@Transactional
@@ -127,6 +130,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 
 				//validar Que todos los valores de cantidades dean mayores a 1
 				ordersLayoutsCatalogsRepository.updateDesactivacionByIdLayout(ordersLayoutsDTO.getOrders().get(0).getIdLayouts(),1);
+
 				for (Order elt : ordersLayoutsDTO.getOrders()) {
 					ordersLayouts = ordersLayoutsCatalogsRepository.findByIdLayoutsAndIdCatalogo(elt.getIdLayouts(), elt.getIdCatalogo());
 
@@ -254,45 +258,60 @@ public class CatalogosServiceImpl implements CatalogosService{
 	}
 
 	@Override
-	public GenericResponse<Boolean> saveOrderComboCatalogs(ComboLayoutsCabeceraDto request) {
+	public GenericResponse<Boolean> saveOrderComboCatalogs(ComboCabeceraRequest request) {
 		GenericResponse<Boolean>responseService = new  GenericResponse<Boolean>();
+
 		try{
-			if (request.getIdLayouts()==null||request.getIdCombo()==null  ){
+			if (request.getIdLayout()==null ){
 				throw  new Exception(" los id combo y layous son obligatorios");
 			}
+			Integer totalEquipo;
+			SolicitudProjection valor = solicitudesRepository.findByIdLayouts(Long.valueOf(request.getIdLayout()));
+			totalEquipo= Integer.valueOf(valor.getTotalEquipos());
+			String rechazo = valor.getRechazo();
 
-			OrdersLayoutsComboCatalogsModel result = ordersLayoutsComboCatalogsRepository.findByIdLayouts(request.getIdLayouts());
-
-			if(result!=null){
-				throw new Exception("Existe un registro previo para este layouts");
+			if ((rechazo==null || rechazo.isEmpty())&&totalEquipo>0){
+				log.error("Este scope ya cuenta con equipos registrados previamente id :{}",request.getIdLayout());
+				throw  new BusinessException("Este scope ya cuenta con equipos registrados previamente "+request.getIdLayout());
 			}
 
-			result = new OrdersLayoutsComboCatalogsModel();
-			result.setIdCombo(request.getIdCombo());
-			result.setIdLayouts(request.getIdLayouts());
-			OrdersLayoutsComboCatalogsModel orderComboBd = ordersLayoutsComboCatalogsRepository.save(result);
-			ordersLayoutsComboCatalogsRepository.flush();
+			//validar Que todos los valores de cantidades dean mayores a 1
+			ordersLayoutsCatalogsRepository.updateDesactivacionByIdLayout(Long.valueOf(request.getIdLayout()),1);
 
-			//se tomara de la relacion de idCombos y equipos
-			/*
-				OrdersLayoutsCatalogsModel ordersLayoutsCatalogsModel = new OrdersLayoutsCatalogsModel();
-				ordersLayoutsCatalogsModel.setIdLayouts(request.getIdLayouts());
-				ordersLayoutsCatalogsModel.setIdCatalogo(Long.valueOf(combo.getIdCatalogo()));
-				ordersLayoutsCatalogsModel.setEstatus(1);
-				ordersLayoutsCatalogsModel.setIdEstatus(estatusService.findByIdEstatus(0).get());
-				ordersLayoutsCatalogsModel.setCantidadDispositivos(String.valueOf(combo.getCantidadDispositivos()));
-				ordersLayoutsCatalogsModel.setIdOrderCombo(Math.toIntExact(orderComboBd.getIdOrderCombo()));
-				ordersLayoutsCatalogsRepository.save(ordersLayoutsCatalogsModel);
+			for (DetalleRequest elt : request.getDetalleRequestList()) {
+				OrdersLayoutsComboCatalogsModel result = ordersLayoutsComboCatalogsRepository.findByIdLayouts(Long.valueOf(request.getIdLayout()));
+				if (result==null){
+					result = new OrdersLayoutsComboCatalogsModel();
+				}
 
+				result.setIdLayouts(Long.valueOf(request.getIdLayout()));
+				result.setIdCombo(elt.getIdCombo());
+				OrdersLayoutsComboCatalogsModel orderComboBd = ordersLayoutsComboCatalogsRepository.save(result);
 
-			 */
+				List<ComboEquipoModel> comboDell = comboEquipoRepository.findAllByIdCombo(orderComboBd.getIdCombo());
+				comboDell.forEach(combo->{
+					OrdersLayoutsCatalogsModel ordersLayoutsCatalogsModel ;
+					ordersLayoutsCatalogsModel = ordersLayoutsCatalogsRepository.findByIdLayoutsAndIdCatalogo(request.getIdLayout().longValue(),combo.getIdEquipo().longValue());
 
+					if (ordersLayoutsCatalogsModel == null) {
+						ordersLayoutsCatalogsModel = new OrdersLayoutsCatalogsModel();
+					}else{
+						log.info("elt.getIdLayouts():{}",request.getIdLayout());
+						jpaLayoutRepository.estatusPendienteAprobacion(request.getIdLayout());
+					}
+
+					ordersLayoutsCatalogsModel.setIdLayouts(Long.valueOf(request.getIdLayout()));
+					ordersLayoutsCatalogsModel.setIdCatalogo(Long.valueOf(combo.getIdEquipo()));
+					ordersLayoutsCatalogsModel.setEstatus(0);
+					ordersLayoutsCatalogsModel.setIdEstatus(estatusService.findByIdEstatus(0).get());
+					ordersLayoutsCatalogsModel.setCantidadDispositivos(String.valueOf(elt.getCantidad()));
+					ordersLayoutsCatalogsModel.setIdOrderCombo(Math.toIntExact(orderComboBd.getIdOrderCombo()));
+					ordersLayoutsCatalogsRepository.save(ordersLayoutsCatalogsModel);
+				});
+			}
 			responseService.setCode(0);
 			responseService.setMessage("OK");
 			responseService.setResult(true);
-
-
-
 		}catch (Exception e ){
 			e.printStackTrace();
 			responseService.setCode(-1);
@@ -323,48 +342,52 @@ public class CatalogosServiceImpl implements CatalogosService{
 			}
 
 
+
 			List<String> lista=catalogosRepository.findNombreAll();
 
-				if (grupo==null||grupo.contains("PROTOTIPOS")||grupo.equals("MX-SCOPE-ADMIN")) {
-					lista=lista;
-				}else if (grupo.contains("PLATAFORMAS")) {
-					lista.remove("UPS");
-					lista.remove("TELECOMUNICACIONES");
-					lista.remove("TELEFONIA");
-				}else if (grupo.contains("GUIAS")) {
-					lista.clear();
-					lista.add("UPS");
-				}else if (grupo.contains("TELECOMUNICACIONES")) {
+			if (grupo==null||grupo.contains("PROTOTIPOS")||grupo.equals("MX-SCOPE-ADMIN")) {
+				lista=lista;
+			}else if (grupo.contains("PLATAFORMAS")) {
+				lista.remove("UPS");
+				lista.remove("TELECOMUNICACIONES");
+				lista.remove("TELEFONIA");
+			}else if (grupo.contains("GUIAS")) {
+				lista.clear();
+				lista.add("UPS");
+			}else if (grupo.contains("TELECOMUNICACIONES")) {
 				//solo //('TELECOMUNICACIONES', 'TELEFONIA
-					lista.clear();
-					lista.add("TELECOMUNICACIONES");
-					lista.add("TELEFONIA");
+				lista.clear();
+				lista.add("TELECOMUNICACIONES");
+				lista.add("TELEFONIA");
 
-				}
-
+			}
 			orderCabecera = ordersLayoutsComboCatalogsRepository.findByIdLayouts(Long.valueOf(idLayout));
+			if (orderCabecera ==null){
+				throw new Exception("no se encuentra informacion relacionada al idLayout ");
+			}
+
 			log.info("response bd :{}",orderCabecera);
-					comboLayoutsCabeceraDto.setIdCombo(orderCabecera.getIdCombo());
-					comboLayoutsCabeceraDto.setIdLayouts(orderCabecera.getIdLayouts());
-				List<ComboLayoutsDetalleDto> listComboDetalle= new ArrayList<>();
-				List<catalogoLayoutProjeccion> detalle = ordersLayoutsCatalogsRepository.findByIdLayoutsAndIdOrderCombo(orderCabecera.getIdLayouts(), orderCabecera.getIdOrderCombo());
-					log.info("detalle  flujo:{}",detalle);
+			comboLayoutsCabeceraDto.setIdCombo(orderCabecera.getIdCombo());
+			comboLayoutsCabeceraDto.setIdLayouts(orderCabecera.getIdLayouts());
+			List<ComboLayoutsDetalleDto> listComboDetalle= new ArrayList<>();
+			List<catalogoLayoutProjeccion> detalle = ordersLayoutsCatalogsRepository.findByIdLayoutsAndIdOrderCombo(orderCabecera.getIdLayouts(), orderCabecera.getIdOrderCombo());
+			log.info("detalle  flujo:{}",detalle);
 			for (catalogoLayoutProjeccion dtl : detalle) {
 				if (lista.contains(dtl.getTipo())) {
-				ComboLayoutsDetalleDto comboLayoutsDetalleDto = new ComboLayoutsDetalleDto();
-				comboLayoutsDetalleDto.setTipo(dtl.getTipo());
-				comboLayoutsDetalleDto.setIdOrderCombo(dtl.getidOrderCOmbo());
-				comboLayoutsDetalleDto.setIdOrden(dtl.getIdOrder());
-				comboLayoutsDetalleDto.setIdCatalogo(Math.toIntExact(dtl.getIdCatalogo()));
-				comboLayoutsDetalleDto.setEquipo(dtl.getEquipo());
-				comboLayoutsDetalleDto.setUbicacion(dtl.getUbicacion());
-				comboLayoutsDetalleDto.setCantidadDispositivos(dtl.getCantidad());
-				comboLayoutsDetalleDto.setImagenConfiguracion(dtl.getImagenConfiguracion());
-				comboLayoutsDetalleDto.setResposable(dtl.getResponsable());
-				comboLayoutsDetalleDto.setNumeroModelo(dtl.getNumeroModelo());
-				comboLayoutsDetalleDto.setEstatus(dtl.getEstatus());
-				comboLayoutsDetalleDto.setEstatus(dtl.getEstatus());
-				listComboDetalle.add(comboLayoutsDetalleDto);
+					ComboLayoutsDetalleDto comboLayoutsDetalleDto = new ComboLayoutsDetalleDto();
+					comboLayoutsDetalleDto.setTipo(dtl.getTipo());
+					comboLayoutsDetalleDto.setIdOrderCombo(dtl.getidOrderCOmbo());
+					comboLayoutsDetalleDto.setIdOrden(dtl.getIdOrder());
+					comboLayoutsDetalleDto.setIdCatalogo(Math.toIntExact(dtl.getIdCatalogo()));
+					comboLayoutsDetalleDto.setEquipo(dtl.getEquipo());
+					comboLayoutsDetalleDto.setUbicacion(dtl.getUbicacion());
+					comboLayoutsDetalleDto.setCantidadDispositivos(dtl.getCantidad());
+					comboLayoutsDetalleDto.setImagenConfiguracion(dtl.getImagenConfiguracion());
+					comboLayoutsDetalleDto.setResposable(dtl.getResponsable());
+					comboLayoutsDetalleDto.setNumeroModelo(dtl.getNumeroModelo());
+					comboLayoutsDetalleDto.setEstatus(dtl.getEstatus());
+					comboLayoutsDetalleDto.setEstatus(dtl.getEstatus());
+					listComboDetalle.add(comboLayoutsDetalleDto);
 				}
 
 

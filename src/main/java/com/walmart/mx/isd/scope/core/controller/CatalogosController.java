@@ -22,6 +22,7 @@ import com.walmart.mx.isd.scope.core.services.EstatusService;
 import com.walmart.mx.isd.scope.core.services.LayoutInterfaceService;
 import com.walmart.mx.isd.scope.core.services.OrdersLayoutsCatalogsService;
 import com.walmart.mx.isd.scope.core.services.historialComentarioService;
+import com.walmart.mx.isd.scope.core.services.impl.ComboCabeceraRequest;
 import com.walmart.mx.isd.scope.core.utils.ScopeUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springdoc.api.annotations.ParameterObject;
@@ -302,9 +303,9 @@ public class CatalogosController {
 
 
 	@PostMapping(path = "/guardar/orden/combo/catalogo", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public GenericResponse<Boolean> saveOrderComboCatalogs(@RequestBody ComboLayoutsCabeceraDto comboLayoutsCabeceraDto) {
-		log.info("Request:saveOrderComboCatalogs:{}",comboLayoutsCabeceraDto );
-		GenericResponse<Boolean> responseService = catalogosService.saveOrderComboCatalogs(comboLayoutsCabeceraDto);
+	public GenericResponse<Boolean> saveOrderComboCatalogs(@RequestBody ComboCabeceraRequest comboCabeceraRequest) {
+		log.info("Request:saveOrderComboCatalogs:{}",comboCabeceraRequest );
+		GenericResponse<Boolean> responseService = catalogosService.saveOrderComboCatalogs(comboCabeceraRequest);
 		log.info("response :saveOrderComboCatalogs:{}",responseService );
 		return responseService;
 	}
