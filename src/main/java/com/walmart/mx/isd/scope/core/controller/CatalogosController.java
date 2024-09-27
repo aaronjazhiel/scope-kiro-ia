@@ -264,7 +264,6 @@ public class CatalogosController {
 		scHistorialComentario.setUsuario(orderDTO.getUsuario());
 		scHistorialComentario.setFechaComentario(ScopeUtils.obtenerFechaActualMx());
 		scHistorialComentario.setPerfilValidacion(orderDTO.getGrupo());
-		//scHistorialComentario.setTipoSolicitud(grupo.equals("MX-SCOPE-ADMIN") ? perfilValidacion+"("+grupo+")" : perfilValidacion);
 		scHistorialComentario.setTipoSolicitud("SCOPE");
 
 		historialComentarioService.guardarComentario(scHistorialComentario);
@@ -311,10 +310,12 @@ public class CatalogosController {
 	}
 
 	@GetMapping(path = "/obtener/orden/combo/catalogo", produces = MediaType.APPLICATION_JSON_VALUE)
-	public GenericResponse<ComboLayoutsCabeceraDto> getOrderComboCatalogs(@RequestParam(name = "idLayouts")Long idLayouts) {
-		log.info("Request:getOrderComboCatalogs:{}",idLayouts );
-		GenericResponse<ComboLayoutsCabeceraDto> responseService = catalogosService.getOrderComboCatalogs(idLayouts);
-		log.info("response :getOrderComboCatalogs:{}",responseService );
+	public GenericResponse<ComboLayoutsCabeceraDto> getOrderComboCatalogs(@RequestParam(name = "idLayout", required = false) Integer idLayout,
+																				@RequestParam(name = "grupo", required = false) String grupo) {
+
+		log.info("Request:getOrderComboCatalog:{}",idLayout );
+		GenericResponse<ComboLayoutsCabeceraDto> responseService = catalogosService.getOrderComboCatalogs(idLayout,grupo);
+		log.info("response :getOrderComboCatalog:{}",responseService.getResult() );
 		return responseService;
 	}
 
