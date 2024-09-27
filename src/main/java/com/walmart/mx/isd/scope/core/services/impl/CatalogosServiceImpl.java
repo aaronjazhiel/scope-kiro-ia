@@ -294,14 +294,16 @@ public class CatalogosServiceImpl implements CatalogosService{
 
 				comboDell.forEach(combo->{
 					OrdersLayoutsCatalogsModel ordersLayoutsCatalogsModel ;
-					ordersLayoutsCatalogsModel = ordersLayoutsCatalogsRepository.findByIdLayoutsAndIdCatalogo(request.getIdLayout().longValue(),combo.getIdEquipo().longValue());
+					ordersLayoutsCatalogsModel = new OrdersLayoutsCatalogsModel();
+				/*	ordersLayoutsCatalogsModel = ordersLayoutsCatalogsRepository.findByIdLayoutsAndIdCatalogo(request.getIdLayout().longValue(),combo.getIdEquipo().longValue());
 
 					if (ordersLayoutsCatalogsModel == null) {
 						ordersLayoutsCatalogsModel = new OrdersLayoutsCatalogsModel();
 					}else{
-						log.info("elt.getIdLayouts():{}",request.getIdLayout());
 						jpaLayoutRepository.estatusPendienteAprobacion(request.getIdLayout());
 					}
+
+				 */
 					ordersLayoutsCatalogsModel.setIdLayouts(Long.valueOf(request.getIdLayout()));
 					ordersLayoutsCatalogsModel.setIdCatalogo(Long.valueOf(combo.getIdEquipo()));
 					ordersLayoutsCatalogsModel.setEstatus(0);
@@ -375,7 +377,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 				comboLayoutsCabeceraDto.setIdCombo(cab.getIdCombo());
 				comboLayoutsCabeceraDto.setIdLayouts(cab.getIdLayouts());
 				comboLayoutsCabeceraDto.setNombreCombo(cabeceraProjecion.getNombreCombo());
-				comboLayoutsCabeceraDto.setTotalEquipos(cabeceraProjecion.getCantidad());
+				comboLayoutsCabeceraDto.setCantidad(cabeceraProjecion.getCantidad());
 				comboLayoutsCabeceraDto.setResponsable(utileria.getDistinctValues(cabeceraProjecion.getResponsable()));
 
 
@@ -398,6 +400,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 						comboLayoutsDetalleDto.setNumeroModelo(dtl.getNumeroModelo());
 						comboLayoutsDetalleDto.setEstatus(dtl.getEstatus());
 						comboLayoutsDetalleDto.setEstatus(dtl.getEstatus());
+						comboLayoutsCabeceraDto.setCantidad(dtl.getCantidad());
 						listComboDetalle.add(comboLayoutsDetalleDto);
 					}
 					comboLayoutsCabeceraDto.setComboLayoutsDetalleDtos(listComboDetalle);

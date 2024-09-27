@@ -14,6 +14,6 @@ public class ComboLayoutsCabeceraDto {
     private Long idLayouts;
     private String nombreCombo;
     private String responsable;
-    private Integer totalEquipos;
+    private Integer cantidad;
     private List<ComboLayoutsDetalleDto> comboLayoutsDetalleDtos;
 }
