@@ -8,6 +8,7 @@ import com.walmart.mx.isd.scope.core.dto.OrdersLayoutsDTO;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.dto.ProcesoRequest;
 import com.walmart.mx.isd.scope.core.exception.BusinessException;
+import com.walmart.mx.isd.scope.core.model.ComboCabecera;
 import com.walmart.mx.isd.scope.core.model.ComboEquipoModel;
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
 import com.walmart.mx.isd.scope.core.model.OrdersLayoutsCatalogsModel;
@@ -20,6 +21,7 @@ import com.walmart.mx.isd.scope.core.model.ViewscEquiposSecundarioModel;
 import com.walmart.mx.isd.scope.core.repositories.CatalogosAdministracionRepository;
 import com.walmart.mx.isd.scope.core.repositories.CatalogosRepository;
 import com.walmart.mx.isd.scope.core.repositories.ComboEquipoRepository;
+import com.walmart.mx.isd.scope.core.repositories.ComboRepository;
 import com.walmart.mx.isd.scope.core.repositories.JpaLayoutRepository;
 import com.walmart.mx.isd.scope.core.repositories.OrdersLayoutsCatalogsRepository;
 import com.walmart.mx.isd.scope.core.repositories.OrdersLayoutsComboCatalogsRepository;
@@ -55,9 +57,10 @@ public class CatalogosServiceImpl implements CatalogosService{
 	private  final Utileria utileria;
 	private final OrdersLayoutsComboCatalogsRepository ordersLayoutsComboCatalogsRepository;
 	private  final ComboEquipoRepository comboEquipoRepository;
+	private final ComboRepository comboRepository;
 
 
-	public CatalogosServiceImpl(CatalogosAdministracionRepository catalogosAdministracionRepository, CatalogosRepository catalogosRepository, OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository, EstatusService estatusService, SolicitudesRepository solicitudesRepository, JpaLayoutRepository jpaLayoutRepository, ViewScEquiposPrincipalRepository viewScEquiposPrincipalRepository, ViewScEquiposSecundarioRepository viewScEquiposSecundarioRepository, Utileria utileria, OrdersLayoutsComboCatalogsRepository ordersLayoutsComboCatalogsRepository, ComboEquipoRepository comboEquipoRepository) {
+	public CatalogosServiceImpl(CatalogosAdministracionRepository catalogosAdministracionRepository, CatalogosRepository catalogosRepository, OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository, EstatusService estatusService, SolicitudesRepository solicitudesRepository, JpaLayoutRepository jpaLayoutRepository, ViewScEquiposPrincipalRepository viewScEquiposPrincipalRepository, ViewScEquiposSecundarioRepository viewScEquiposSecundarioRepository, Utileria utileria, OrdersLayoutsComboCatalogsRepository ordersLayoutsComboCatalogsRepository, ComboEquipoRepository comboEquipoRepository, ComboRepository comboRepository) {
 		this.catalogosAdministracionRepository = catalogosAdministracionRepository;
 		this.catalogosRepository = catalogosRepository;
 		this.ordersLayoutsCatalogsRepository = ordersLayoutsCatalogsRepository;
@@ -71,6 +74,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 		this.utileria = utileria;
 		this.ordersLayoutsComboCatalogsRepository = ordersLayoutsComboCatalogsRepository;
 		this.comboEquipoRepository = comboEquipoRepository;
+		this.comboRepository = comboRepository;
 	}
 
 	@Transactional
@@ -283,12 +287,11 @@ public class CatalogosServiceImpl implements CatalogosService{
 				if (result==null){
 					result = new OrdersLayoutsComboCatalogsModel();
 				}
-
 				result.setIdLayouts(Long.valueOf(request.getIdLayout()));
 				result.setIdCombo(elt.getIdCombo());
 				OrdersLayoutsComboCatalogsModel orderComboBd = ordersLayoutsComboCatalogsRepository.save(result);
-
 				List<ComboEquipoModel> comboDell = comboEquipoRepository.findAllByIdCombo(orderComboBd.getIdCombo());
+
 				comboDell.forEach(combo->{
 					OrdersLayoutsCatalogsModel ordersLayoutsCatalogsModel ;
 					ordersLayoutsCatalogsModel = ordersLayoutsCatalogsRepository.findByIdLayoutsAndIdCatalogo(request.getIdLayout().longValue(),combo.getIdEquipo().longValue());
@@ -299,7 +302,6 @@ public class CatalogosServiceImpl implements CatalogosService{
 						log.info("elt.getIdLayouts():{}",request.getIdLayout());
 						jpaLayoutRepository.estatusPendienteAprobacion(request.getIdLayout());
 					}
-
 					ordersLayoutsCatalogsModel.setIdLayouts(Long.valueOf(request.getIdLayout()));
 					ordersLayoutsCatalogsModel.setIdCatalogo(Long.valueOf(combo.getIdEquipo()));
 					ordersLayoutsCatalogsModel.setEstatus(0);
@@ -328,21 +330,16 @@ public class CatalogosServiceImpl implements CatalogosService{
 	public GenericResponse<List<ComboLayoutsCabeceraDto>> getOrderComboCatalogs(Integer idLayout,String grupo) {
 		GenericResponse<List<ComboLayoutsCabeceraDto>> responseService = new GenericResponse<>();
 		try{
-
+			List<Integer>status = new ArrayList<>();
 			List<ComboLayoutsCabeceraDto> comboLayoutsCabeceraDtoList = new ArrayList<>();
 			List<OrdersLayoutsComboCatalogsModel> orderCabecera;
-
 			if(idLayout==null){
 				throw new Exception(" idLayout  es obligatorio ");
 			}
-
 			LayoutsModel layout = jpaLayoutRepository.getById(idLayout);
-
 			if (layout==null) {
 				throw new Exception("no se encuent ra el idLayout ");
 			}
-
-
 
 			List<String> lista=catalogosRepository.findNombreAll();
 
@@ -362,6 +359,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 				lista.add("TELEFONIA");
 
 			}
+			status.add(1);
 			orderCabecera = ordersLayoutsComboCatalogsRepository.findByIdLayouts(Long.valueOf(idLayout));
 			if (orderCabecera ==null){
 				throw new Exception("no se encuentra informacion relacionada al idLayout ");
@@ -370,9 +368,17 @@ public class CatalogosServiceImpl implements CatalogosService{
 			log.info("response bd :{}",orderCabecera);
 
 			for (OrdersLayoutsComboCatalogsModel cab : orderCabecera) {
+				ComboCabecera cabeceraProjecion = comboRepository.findProjeccionCabeceraLayout(Math.toIntExact(cab.getIdCombo()), Math.toIntExact(cab.getIdLayouts()));
+
+				if (cabeceraProjecion!=null){
 				ComboLayoutsCabeceraDto comboLayoutsCabeceraDto = new ComboLayoutsCabeceraDto();
 				comboLayoutsCabeceraDto.setIdCombo(cab.getIdCombo());
 				comboLayoutsCabeceraDto.setIdLayouts(cab.getIdLayouts());
+				comboLayoutsCabeceraDto.setNombreCombo(cabeceraProjecion.getNombreCombo());
+				comboLayoutsCabeceraDto.setTotalEquipos(cabeceraProjecion.getCantidad());
+				comboLayoutsCabeceraDto.setResponsable(utileria.getDistinctValues(cabeceraProjecion.getResponsable()));
+
+
 				List<ComboLayoutsDetalleDto> listComboDetalle = new ArrayList<>();
 				List<catalogoLayoutProjeccion> detalle = ordersLayoutsCatalogsRepository.findByIdLayoutsAndIdOrderCombo(cab.getIdLayouts(), cab.getIdOrderCombo());
 				log.info("detalle  flujo:{}", detalle);
@@ -388,7 +394,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 						comboLayoutsDetalleDto.setUbicacion(dtl.getUbicacion());
 						comboLayoutsDetalleDto.setCantidadDispositivos(dtl.getCantidad());
 						comboLayoutsDetalleDto.setImagenConfiguracion(dtl.getImagenConfiguracion());
-						comboLayoutsDetalleDto.setResposable(dtl.getResponsable());
+						comboLayoutsDetalleDto.setResponsable(dtl.getResponsable());
 						comboLayoutsDetalleDto.setNumeroModelo(dtl.getNumeroModelo());
 						comboLayoutsDetalleDto.setEstatus(dtl.getEstatus());
 						comboLayoutsDetalleDto.setEstatus(dtl.getEstatus());
@@ -398,6 +404,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 				}
 
 				comboLayoutsCabeceraDtoList.add(comboLayoutsCabeceraDto);
+				}
 			}
 
 
@@ -406,6 +413,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 			responseService.setResult(comboLayoutsCabeceraDtoList);
 
 		}catch (Exception e) {
+			e.printStackTrace();
 			responseService.setCode(-1);
 			responseService.setMessage(e.getMessage());
 		}
