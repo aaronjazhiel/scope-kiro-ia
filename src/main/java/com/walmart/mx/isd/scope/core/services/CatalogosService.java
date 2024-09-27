@@ -34,5 +34,5 @@ public interface CatalogosService {
 
 	 GenericResponse<Boolean> saveOrderComboCatalogs(ComboCabeceraRequest request);
 
-	GenericResponse<ComboLayoutsCabeceraDto> getOrderComboCatalogs(Integer idLayouts,String grupo);
+	 GenericResponse<List<ComboLayoutsCabeceraDto>> getOrderComboCatalogs(Integer idLayouts,String grupo);
 }
