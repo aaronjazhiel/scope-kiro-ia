@@ -39,4 +39,7 @@ public interface OrdersLayoutsCatalogsRepository extends JpaRepository<OrdersLay
 
 
 
+List<OrdersLayoutsCatalogsModel>findAllByIdOrderCombo(Integer id);
+
+
 }

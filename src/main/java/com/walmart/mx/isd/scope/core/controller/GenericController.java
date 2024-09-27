@@ -1,6 +1,7 @@
 package com.walmart.mx.isd.scope.core.controller;
 
 import com.walmart.mx.isd.scope.core.dto.PageParams;
+import com.walmart.mx.isd.scope.core.dto.ScopeResponse;
 import com.walmart.mx.isd.scope.core.model.ViewTipoPrototipoModel;
 import com.walmart.mx.isd.scope.core.services.GenericoService;
 import com.walmart.mx.isd.scope.core.utils.Utileria;
@@ -38,15 +39,14 @@ public class GenericController {
 
 	@GetMapping("/export/scope")
 	public ResponseEntity<byte[]>  exportToExcel(@RequestParam(name = "idLayout", required = true)Integer idLayout) throws IOException {
-		byte[] excelFile =genericoService.exportScope(idLayout);
-
+		ScopeResponse excelFile =genericoService.exportScope(idLayout);
+		log.info("Response exceFile:{}",excelFile.getNombre());
 		// Configurar los encabezados de la respuesta
 		HttpHeaders headers = new HttpHeaders();
-		headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
-		headers.setContentDispositionFormData("attachment", "personas.xlsx");
-
+		headers.add("Content-Disposition", "attachment; filename="+excelFile.getNombre());
+		headers.add("Content-Type", "application/vnd.ms-excel");
 		// Devolver el archivo Excel
-		return new ResponseEntity<>(excelFile, headers, HttpStatus.OK);
+		return new ResponseEntity<>(excelFile.getFile(), headers, HttpStatus.OK);
 	}
 
 }
