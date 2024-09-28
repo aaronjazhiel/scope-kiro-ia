@@ -1060,20 +1060,32 @@ public class AdministracionCatalogoService {
             }
 
 
-            Page<ComboModel> responseBd = comboRepository.findAllByEstatusIn(valorEstatus, page);
+            String responsable="N/A";
+            Page<ComboModel> responseBd = comboRepository.findAllByEstatusInCombo(valorEstatus, page,pageParams.getCombo());
 
             List<ComboEquipoDetalleClass> dtoList = new ArrayList<>();
 
             for (ComboModel entity : responseBd.getContent()) {
                 List<EquipoDetalle> equipoDetalleList = new ArrayList<>();
-                List<ComboEquipoProjection> responseDeta =null;
-                if (pageParams.getIdPrototipo()!=null){
-                    responseDeta = comboRepository.findBySecondaryAllByIdProtipo(entity.getIdCombo(),pageParams.getIdPrototipo());
-                }else{
-                    responseDeta = comboRepository.findBySecondaryAll(entity.getIdCombo());
-                }
+                List<ComboEquipoProjection> responseDeta = new ArrayList<>();
+                ComboCabecera cabecera;
 
-                ComboCabecera cabecera = comboRepository.findProjeccionCabecera(entity.getIdCombo(), valorEstatus);
+                cabecera   = comboRepository.findProjeccionCabeceraPrototipo(entity.getIdCombo(),pageParams.getIdPrototipo(), valorEstatus,pageParams.getCombo());
+
+
+
+                Integer cantidad =0;
+
+                if (cabecera !=null){
+
+                    responsable=utileria.getDistinctValues(cabecera.getResponsable());
+                    List<String> respon = Arrays.stream(responsable.split(","))
+                            .map(String::trim)  // Eliminar los espacios en blanco de cada elemento
+                            .collect(Collectors.toList());  // Convertir a una lista
+
+
+
+                    responseDeta = comboRepository.findBySecondaryAllByIdProtipo(entity.getIdCombo(),pageParams.getIdPrototipo(),valorEstatus,respon);
 
                 responseDeta.forEach(eltDetall->{
                     EquipoDetalle equipoDetalle=new EquipoDetalle();
@@ -1088,14 +1100,21 @@ public class AdministracionCatalogoService {
                     equipoDetalle.setResponsable(eltDetall.getResponsable());
                     equipoDetalle.setModelo(eltDetall.getModelo());
                     equipoDetalle.setIdPrototipo(eltDetall.getIdPrototipo());
-
+                        equipoDetalle.setEstatus(eltDetall.getEstatus());
                     equipoDetalleList.add(equipoDetalle);
 
                 });
+                    log.info("equipoDetalleList:{}",equipoDetalleList);
+                    cantidad= cabecera.getCantidad();
+                    responsable=utileria.getDistinctValues(cabecera.getResponsable());
+
+                }
+
 
                 ComboEquipoDetalleClass comboEquipoDetalleClass = new ComboEquipoDetalleClass(
-                        entity.getIdCombo(), entity.getNombreCombo(),utileria.getDistinctValues(cabecera.getResponsable()),cabecera.getCantidad(), equipoDetalleList );
+                        entity.getIdCombo(), entity.getNombreCombo(),responsable,cantidad, equipoDetalleList );
                 dtoList.add(comboEquipoDetalleClass);
+
                 log.info("dtoList:{}",dtoList);
             }
             Page<ComboEquipoDetalleClass> pageResult = new PageImpl<>(dtoList, responseBd.getPageable(), responseBd.getTotalElements());

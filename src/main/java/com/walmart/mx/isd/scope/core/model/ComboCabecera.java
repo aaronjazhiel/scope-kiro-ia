@@ -4,4 +4,5 @@ public interface ComboCabecera {
     Integer getIdCombo();
     String getResponsable();
     Integer getCantidad();
+    String getNombreCombo();
 }

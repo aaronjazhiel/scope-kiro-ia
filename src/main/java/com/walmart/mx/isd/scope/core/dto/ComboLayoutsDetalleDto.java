@@ -8,9 +8,18 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ComboLayoutsDetalleDto {
-    private  Integer idLayouts;
     private  Integer idCatalogo;
     private  Integer cantidadDispositivos;
     private  Integer estatus;
     private  Integer idOrderCombo;
+    private Integer idOrden;
+    private String tipo;
+    private  String equipo;
+    private String ubicacion;
+    private String imagenConfiguracion;
+    private String responsable;
+    private  String numeroModelo;
+    private  Integer idPrototipo;
+
+
 }
