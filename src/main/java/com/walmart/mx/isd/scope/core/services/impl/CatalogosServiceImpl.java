@@ -290,6 +290,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 				result.setIdLayouts(Long.valueOf(request.getIdLayout()));
 				result.setIdCombo(elt.getIdCombo());
 				OrdersLayoutsComboCatalogsModel orderComboBd = ordersLayoutsComboCatalogsRepository.save(result);
+
 				List<ComboEquipoModel> comboDell = comboEquipoRepository.findAllByIdCombo(orderComboBd.getIdCombo());
 
 				comboDell.forEach(combo->{
@@ -343,6 +344,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 				throw new Exception("no se encuent ra el idLayout ");
 			}
 
+
 			List<String> lista=catalogosRepository.findNombreAll();
 
 			if (grupo==null||grupo.contains("PROTOTIPOS")||grupo.equals("MX-SCOPE-ADMIN")) {
@@ -362,6 +364,8 @@ public class CatalogosServiceImpl implements CatalogosService{
 
 			}
 			status.add(1);
+			Integer idPrototipo = layout.getIdPrototipo();
+
 			orderCabecera = ordersLayoutsComboCatalogsRepository.findByIdLayouts(Long.valueOf(idLayout));
 			if (orderCabecera ==null){
 				throw new Exception("no se encuentra informacion relacionada al idLayout ");
@@ -382,7 +386,9 @@ public class CatalogosServiceImpl implements CatalogosService{
 
 
 				List<ComboLayoutsDetalleDto> listComboDetalle = new ArrayList<>();
-				List<catalogoLayoutProjeccion> detalle = ordersLayoutsCatalogsRepository.findByIdLayoutsAndIdOrderCombo(cab.getIdLayouts(), cab.getIdOrderCombo());
+				List<catalogoLayoutProjeccion> detalle = ordersLayoutsCatalogsRepository.findByIdLayoutsAndIdOrderCombo(cab.getIdLayouts(), cab.getIdOrderCombo(), Long.valueOf(idPrototipo));
+
+
 				log.info("detalle  flujo:{}", detalle);
 				for (catalogoLayoutProjeccion dtl : detalle) {
 					if (lista.contains(dtl.getTipo())) {
@@ -399,9 +405,11 @@ public class CatalogosServiceImpl implements CatalogosService{
 						comboLayoutsDetalleDto.setResponsable(dtl.getResponsable());
 						comboLayoutsDetalleDto.setNumeroModelo(dtl.getNumeroModelo());
 						comboLayoutsDetalleDto.setEstatus(dtl.getEstatus());
-						comboLayoutsDetalleDto.setEstatus(dtl.getEstatus());
 						comboLayoutsCabeceraDto.setCantidad(dtl.getCantidad());
+						comboLayoutsDetalleDto.setIdPrototipo(dtl.getIdPrototipo());
+
 						listComboDetalle.add(comboLayoutsDetalleDto);
+
 					}
 					comboLayoutsCabeceraDto.setComboLayoutsDetalleDtos(listComboDetalle);
 				}

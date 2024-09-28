@@ -19,6 +19,7 @@ public class ComboLayoutsDetalleDto {
     private String imagenConfiguracion;
     private String responsable;
     private  String numeroModelo;
+    private  Integer idPrototipo;
 
 
 }

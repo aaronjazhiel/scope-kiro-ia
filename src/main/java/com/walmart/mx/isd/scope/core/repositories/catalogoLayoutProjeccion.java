@@ -13,5 +13,5 @@ public interface catalogoLayoutProjeccion {
     String getNumeroModelo();
     Integer getEstatus();
     Integer getCantidad();
-
+    Integer getIdPrototipo();
 }

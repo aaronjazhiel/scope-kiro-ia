@@ -30,12 +30,12 @@ public interface OrdersLayoutsCatalogsRepository extends JpaRepository<OrdersLay
 	void updateDesactivacionByIdLayout(Long idLayout, Integer idEstatus);
 
 
-	@Query(value = "select ol.ID_ORDER_COMBO idOrderCombo,ol.ID_ORDER idOrder ,ol.ID_LAYOUTS idLayouts ,ol.ID_CATALOGO idCatalogo ,sc.tipo tipo ,sc.EQUIPO equipo ,st.NOMBRE nombre ,sc.ubicacion ubicacion ," +
+	@Query(value = "select ol.ID_ORDER_COMBO idOrderCombo,ol.ID_ORDER idOrder ,ol.ID_LAYOUTS idLayouts ,ol.ID_CATALOGO idCatalogo ,sc.ID_PROTOTIPO idPrototipo ,sc.tipo tipo ,sc.EQUIPO equipo ,st.NOMBRE nombre ,sc.ubicacion ubicacion ," +
 			" sc.imagen_configuracion imagenConfiguracion ,sc.RESPONSABLE_TI responsable ,sc.MODELO_NUMERO_PARTE numeroModelo ," +
 			"ol.CANTIDAD_DISPOSITIVOS cantidad ,sc.ESTATUS estatus from SC_ORDERS_LAYOUTS_CATALOGS ol " +
 			" inner join SC_CATALOGOS SC on SC.ID_CATALOGO = ol.ID_CATALOGO " +
-			" inner join SC_TIPOS ST on ST.ID_TIPO = SC.ID_TIPO where ol.ESTATUS = 0 and ID_LAYOUTS=:idLayout and ID_ORDER_COMBO = :idOrderCombo", nativeQuery = true)
-	List<catalogoLayoutProjeccion> findByIdLayoutsAndIdOrderCombo(@Param("idLayout") Long idLayouts, @Param("idOrderCombo") Long idOrderCombo);
+			" inner join SC_TIPOS ST on ST.ID_TIPO = SC.ID_TIPO where ol.ESTATUS = 0 and ID_LAYOUTS=:idLayout and ID_ORDER_COMBO = :idOrderCombo and ID_PROTOTIPO=:idPrototipo", nativeQuery = true)
+	List<catalogoLayoutProjeccion> findByIdLayoutsAndIdOrderCombo(@Param("idLayout") Long idLayouts, @Param("idOrderCombo") Long idOrderCombo,@Param("idPrototipo") Long idPrototipo);
 
 
 
