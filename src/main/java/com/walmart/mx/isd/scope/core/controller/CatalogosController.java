@@ -311,11 +311,12 @@ public class CatalogosController {
 	}
 
 	@GetMapping(path = "/obtener/orden/combo/catalogo", produces = MediaType.APPLICATION_JSON_VALUE)
-	public GenericResponse<List<ComboLayoutsCabeceraDto>>getOrderComboCatalogs(@RequestParam(name = "idLayout", required = false) Integer idLayout,
-																				@RequestParam(name = "grupo", required = false) String grupo) {
+	public GenericResponse<Page<ComboLayoutsCabeceraDto>>getOrderComboCatalogs(@RequestParam(name = "idLayout", required = false) Integer idLayout,
+																				@RequestParam(name = "grupo", required = false) String grupo,
+																			   @ParameterObject PageParams pageParams) {
 
 		log.info("Request:getOrderComboCatalog:{}",idLayout );
-		 GenericResponse<List<ComboLayoutsCabeceraDto>> responseService = catalogosService.getOrderComboCatalogs(idLayout,grupo);
+		 GenericResponse<Page<ComboLayoutsCabeceraDto>> responseService = catalogosService.getOrderComboCatalogs(idLayout,grupo,pageParams);
 		log.info("response :getOrderComboCatalog:{}",responseService.getResult() );
 		return responseService;
 	}

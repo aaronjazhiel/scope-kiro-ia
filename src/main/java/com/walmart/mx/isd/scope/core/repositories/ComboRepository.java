@@ -53,6 +53,8 @@ public interface ComboRepository extends JpaRepository<ComboModel, Long>{
 
     @Query(value = " select  pr.ID_LAYOUTS ,sc.NOMBRE_COMBO nombreCombo,COUNT(SOLC.ID_ORDER_COMBO) cantidad,pr.ID_COMBO,   STRING_AGG(  s.RESPONSABLE_TI, ',') WITHIN GROUP (ORDER BY s.RESPONSABLE_TI) responsable from SC_ORDER_LAYOUTS_COMBO  pr\n" +
             "inner join SC_ORDERS_LAYOUTS_CATALOGS SOLC on pr.ID_ORDER_COMBO = SOLC.ID_ORDER_COMBO  left join  SC_COMBOS SC on pr.ID_COMBO = SC.ID_COMBO  inner join SC_CATALOGOS S on S.ID_CATALOGO = SOLC.ID_CATALOGO  " +
-            "where pr.ID_LAYOUTS=:idLayouts and pr.ID_COMBO = :idCombo  group by  pr.ID_LAYOUTS,pr.ID_COMBO,sc.NOMBRE_COMBO, pr.ID_LAYOUTS, pr.ID_COMBO", nativeQuery = true)
-    ComboCabecera findProjeccionCabeceraLayout(@Param("idCombo") Integer idCombo,@Param("idLayouts") Integer idLayouts);
+            "where pr.ID_LAYOUTS=:idLayouts and pr.ID_COMBO = :idCombo  and s.ID_PROTOTIPO =:idPrototipo " +
+            "AND (:combo IS NULL OR (s.RESPONSABLE_TI like %:combo% OR sc.NOMBRE_COMBO like %:combo%))"+
+            "group by  pr.ID_LAYOUTS,pr.ID_COMBO,sc.NOMBRE_COMBO, pr.ID_LAYOUTS, pr.ID_COMBO", nativeQuery = true)
+    ComboCabecera findProjeccionCabeceraLayout(@Param("idCombo") Integer idCombo,@Param("idLayouts") Integer idLayouts,@Param("idPrototipo") Integer idPrototipo,@Param("combo") String combo);
 }
