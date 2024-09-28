@@ -44,6 +44,7 @@ public class GenericController {
 		// Configurar los encabezados de la respuesta
 		HttpHeaders headers = new HttpHeaders();
 		headers.add("Content-Disposition", "attachment; filename="+excelFile.getNombre());
+		headers.add("fileName", excelFile.getNombre());
 		headers.add("Content-Type", "application/vnd.ms-excel");
 		// Devolver el archivo Excel
 		return new ResponseEntity<>(excelFile.getFile(), headers, HttpStatus.OK);
