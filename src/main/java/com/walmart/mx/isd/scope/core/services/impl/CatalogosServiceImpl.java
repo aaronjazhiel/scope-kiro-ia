@@ -314,8 +314,6 @@ public class CatalogosServiceImpl implements CatalogosService{
 
 				// Obtenemos los equipos asociados al combo
 				for (ComboEquipoModel combo : comboEquipoRepository.findAllByIdComboAndIdPtotipo(orderComboBd.getIdCombo(),valor.getIdPrototipo())) {
-
-					log.info("combo:{},",combo);
 					OrdersLayoutsCatalogsModel ordersLayoutsCatalogsModel = new OrdersLayoutsCatalogsModel();
 					// Seteamos los valores en el modelo
 					ordersLayoutsCatalogsModel.setIdLayouts(idLayout);
