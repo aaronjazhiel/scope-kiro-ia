@@ -2,10 +2,12 @@ package com.walmart.mx.isd.scope.core.services.impl;
 
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.dto.ScopeRequest;
+import com.walmart.mx.isd.scope.core.dto.ScopeResponse;
 import com.walmart.mx.isd.scope.core.dto.TiposSortColumn;
 import com.walmart.mx.isd.scope.core.exception.BusinessException;
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
 import com.walmart.mx.isd.scope.core.model.OrdersLayoutsCatalogsModel;
+import com.walmart.mx.isd.scope.core.model.OrdersLayoutsComboCatalogsModel;
 import com.walmart.mx.isd.scope.core.model.PrototipoModelo;
 import com.walmart.mx.isd.scope.core.model.ScCatalogosAdministracionModel;
 import com.walmart.mx.isd.scope.core.model.ScHistorialComentario;
@@ -14,6 +16,7 @@ import com.walmart.mx.isd.scope.core.repositories.CatalogosAdministracionReposit
 import com.walmart.mx.isd.scope.core.repositories.HistorialComentarioRepository;
 import com.walmart.mx.isd.scope.core.repositories.JpaLayoutRepository;
 import com.walmart.mx.isd.scope.core.repositories.OrdersLayoutsCatalogsRepository;
+import com.walmart.mx.isd.scope.core.repositories.OrdersLayoutsComboCatalogsRepository;
 import com.walmart.mx.isd.scope.core.repositories.PrototipoRepository;
 import com.walmart.mx.isd.scope.core.repositories.ViewTiposPrototiposRepository;
 import com.walmart.mx.isd.scope.core.services.GenericoService;
@@ -27,6 +30,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -37,6 +42,7 @@ public class GenericoServiceImp implements GenericoService {
     private  final JpaLayoutRepository layoutRepository;
     private  final HistorialComentarioRepository historialComentarioRepository;
     private  final OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository;
+    private  final  OrdersLayoutsComboCatalogsRepository ordersLayoutsComboCatalogsRepository;
 
     @Autowired
     ViewTiposPrototiposRepository viewTiposPrototiposRepository;
@@ -46,10 +52,11 @@ public class GenericoServiceImp implements GenericoService {
     private final CatalogosAdministracionRepository catalogosAdministracionRepository;
     private  final PrototipoRepository prototipoRepository;
 
-    public GenericoServiceImp(JpaLayoutRepository layoutRepository, HistorialComentarioRepository historialComentarioRepository, OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository, Utileria utileria, CatalogosAdministracionRepository catalogosAdministracionRepository, PrototipoRepository prototipoRepository) {
+    public GenericoServiceImp(JpaLayoutRepository layoutRepository, HistorialComentarioRepository historialComentarioRepository, OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository, OrdersLayoutsComboCatalogsRepository ordersLayoutsComboCatalogsRepository, Utileria utileria, CatalogosAdministracionRepository catalogosAdministracionRepository, PrototipoRepository prototipoRepository) {
         this.layoutRepository = layoutRepository;
         this.historialComentarioRepository = historialComentarioRepository;
         this.ordersLayoutsCatalogsRepository = ordersLayoutsCatalogsRepository;
+        this.ordersLayoutsComboCatalogsRepository = ordersLayoutsComboCatalogsRepository;
         this.utileria = utileria;
         this.catalogosAdministracionRepository = catalogosAdministracionRepository;
         this.prototipoRepository = prototipoRepository;
@@ -71,25 +78,30 @@ public class GenericoServiceImp implements GenericoService {
     }
 
     @Override
-    public byte[] exportScope(Integer idLayout) {
-
+    public ScopeResponse exportScope(Integer idLayout) {
+        ScopeResponse scopeResponse = new ScopeResponse();
+        List<ScCatalogosAdministracionModel> model = new ArrayList<>();
         LayoutsModel layoutModel = layoutRepository.findByIdLayout(idLayout);
 
-
-        List<ScCatalogosAdministracionModel> model = catalogosAdministracionRepository.findAllByIdPrototipo(layoutModel.getIdPrototipo());
-
-        List<OrdersLayoutsCatalogsModel> ScopModificado = ordersLayoutsCatalogsRepository.findByIdLayouts(Long.valueOf(idLayout));
-
-        for (OrdersLayoutsCatalogsModel persona2 : ScopModificado) {
-            for (ScCatalogosAdministracionModel persona1 : model) {
-                if (persona1.getIdCatalogo()== persona2.getIdCatalogo()) {
-                    persona1.setCantidadDispositivo(Long.parseLong(persona2.getCantidadDispositivos())); // Modificar el nombre
-                }
-            }
+        if (layoutModel ==null){
+            log.error( "no se encuentra informacion para el id"+idLayout);
         }
 
+        List<OrdersLayoutsComboCatalogsModel> orderCabecera = ordersLayoutsComboCatalogsRepository.findByIdLayouts(Long.valueOf(idLayout));
 
+        if (orderCabecera ==null){
+            //    throw new Exception("no se encuentra informacion relacionada al idLayout ");
+            }
+        log.info("response bd :{}",orderCabecera);
+        for (OrdersLayoutsComboCatalogsModel cab : orderCabecera) {
+            List<OrdersLayoutsCatalogsModel> detalle = ordersLayoutsCatalogsRepository.findAllByIdOrderCombo(Math.toIntExact(cab.getIdOrderCombo()));
+            detalle.forEach(elt->{
+                ScCatalogosAdministracionModel catalogo = catalogosAdministracionRepository.findByIdCatalogo(elt.getIdCatalogo());
+                catalogo.setCantidadDispositivo(Long.parseLong(elt.getCantidadDispositivos()));
+                model.add(catalogo);
 
+            });
+        }
 
 
         //merge de total de cagatlof vs catalgoos modificados
@@ -109,13 +121,22 @@ public class GenericoServiceImp implements GenericoService {
         scopeRequest.setUsuarioPropietario(layoutModel.getUsrPropietario());
 
 
+
         byte[] response = new byte[0];
         try {
             response = utileria.generateScope(scopeRequest);
+
+                LocalDate currentDate = LocalDate.now();
+                int year = currentDate.getYear();
+
+                nombreNegocio=" "+idLayout+" SCOPE Sistemas " +nombreNegocio+ " "+prototipo.getDescPrototipo() +" Emisión "+year+".xlsx";
+                scopeResponse.setNombre( nombreNegocio);
+                scopeResponse.setFile(response);
         } catch (IOException | BusinessException e) {
             e.printStackTrace();
         }
-        return response;
+
+            return scopeResponse;
 
     }
 }

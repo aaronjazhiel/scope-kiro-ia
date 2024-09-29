@@ -12,5 +12,8 @@ import java.util.List;
 public class ComboLayoutsCabeceraDto {
     private Integer idCombo;
     private Long idLayouts;
+    private String nombreCombo;
+    private String responsable;
+    private Integer cantidad;
     private List<ComboLayoutsDetalleDto> comboLayoutsDetalleDtos;
 }

@@ -58,4 +58,9 @@ public interface CatalogosRepository extends JpaRepository<ScCatalogosModel, Lon
 			+ "INNER JOIN SC_ORDERS_LAYOUTS_CATALOGS solc ON sc.ID_CATALOGO = solc.ID_CATALOGO "
 			+ "WHERE sc.TIPO NOT IN ('UPS', 'TELECOMUNICACIONES', 'TELEFONIA') and solc.ID_LAYOUTS=?1 and solc.ESTATUS=0", nativeQuery = true)
 	public List<ScCatalogosModel> findOrderCatalogsPlataformas(Long idLayout);
+
+
+
+	@Query(value = "SELECT NOMBRE FROM SC_TIPOs  WHERE ESTATUS = 1", nativeQuery = true)
+	List<String> findNombreAll();
 }

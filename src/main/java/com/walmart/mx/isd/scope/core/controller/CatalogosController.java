@@ -22,6 +22,7 @@ import com.walmart.mx.isd.scope.core.services.EstatusService;
 import com.walmart.mx.isd.scope.core.services.LayoutInterfaceService;
 import com.walmart.mx.isd.scope.core.services.OrdersLayoutsCatalogsService;
 import com.walmart.mx.isd.scope.core.services.historialComentarioService;
+import com.walmart.mx.isd.scope.core.services.impl.ComboCabeceraRequest;
 import com.walmart.mx.isd.scope.core.utils.JwtUtil;
 import com.walmart.mx.isd.scope.core.utils.ScopeUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -306,18 +307,21 @@ public class CatalogosController {
 
 
 	@PostMapping(path = "/guardar/orden/combo/catalogo", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public GenericResponse<Boolean> saveOrderComboCatalogs(@RequestBody ComboLayoutsCabeceraDto comboLayoutsCabeceraDto) {
-		log.info("Request:saveOrderComboCatalogs:{}",comboLayoutsCabeceraDto );
-		GenericResponse<Boolean> responseService = catalogosService.saveOrderComboCatalogs(comboLayoutsCabeceraDto);
+	public GenericResponse<Boolean> saveOrderComboCatalogs(@RequestBody ComboCabeceraRequest comboCabeceraRequest) {
+		log.info("Request:saveOrderComboCatalogs:{}",comboCabeceraRequest );
+		GenericResponse<Boolean> responseService = catalogosService.saveOrderComboCatalogs(comboCabeceraRequest);
 		log.info("response :saveOrderComboCatalogs:{}",responseService );
 		return responseService;
 	}
 
 	@GetMapping(path = "/obtener/orden/combo/catalogo", produces = MediaType.APPLICATION_JSON_VALUE)
-	public GenericResponse<ComboLayoutsCabeceraDto> getOrderComboCatalogs(@RequestParam(name = "idLayouts")Long idLayouts) {
-		log.info("Request:getOrderComboCatalogs:{}",idLayouts );
-		GenericResponse<ComboLayoutsCabeceraDto> responseService = catalogosService.getOrderComboCatalogs(idLayouts);
-		log.info("response :getOrderComboCatalogs:{}",responseService );
+	public GenericResponse<Page<ComboLayoutsCabeceraDto>>getOrderComboCatalogs(@RequestParam(name = "idLayout", required = false) Integer idLayout,
+																				@RequestParam(name = "grupo", required = false) String grupo,
+																			   @ParameterObject PageParams pageParams) {
+
+		log.info("Request:getOrderComboCatalog:{}",idLayout );
+		 GenericResponse<Page<ComboLayoutsCabeceraDto>> responseService = catalogosService.getOrderComboCatalogs(idLayout,grupo,pageParams);
+		log.info("response :getOrderComboCatalog:{}",responseService.getResult() );
 		return responseService;
 	}
 

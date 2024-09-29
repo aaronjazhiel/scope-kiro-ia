@@ -25,4 +25,6 @@ public class PageParams {
     private  String idFormato;
     private Integer estatus;
     private  Integer idCombo;
+    private String combo;
+
 }
