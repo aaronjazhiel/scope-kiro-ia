@@ -313,8 +313,10 @@ public class CatalogosServiceImpl implements CatalogosService{
 			OrdersLayoutsComboCatalogsModel orderComboBd = ordersLayoutsComboCatalogsRepository.save(result);
 
 				// Obtenemos los equipos asociados al combo
-				comboEquipoRepository.findAllByIdCombo(orderComboBd.getIdCombo()).forEach(combo -> {
-				OrdersLayoutsCatalogsModel ordersLayoutsCatalogsModel = new OrdersLayoutsCatalogsModel();
+				for (ComboEquipoModel combo : comboEquipoRepository.findAllByIdComboAndIdPtotipo(orderComboBd.getIdCombo(),valor.getIdPrototipo())) {
+
+					log.info("combo:{},",combo);
+					OrdersLayoutsCatalogsModel ordersLayoutsCatalogsModel = new OrdersLayoutsCatalogsModel();
 					// Seteamos los valores en el modelo
 					ordersLayoutsCatalogsModel.setIdLayouts(idLayout);
 					ordersLayoutsCatalogsModel.setIdCatalogo(Long.valueOf(combo.getIdEquipo()));
@@ -325,7 +327,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 
 					// Añadimos el modelo a la lista para el batch insert
 					catalogModels.add(ordersLayoutsCatalogsModel);
-				});
+				}
 			}
 
 			// Guardamos todos los modelos en batch
