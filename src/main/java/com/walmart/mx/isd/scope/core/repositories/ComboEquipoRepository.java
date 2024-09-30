@@ -20,7 +20,7 @@ public interface ComboEquipoRepository extends JpaRepository<ComboEquipoModel, L
 
 
 
-    @Query(value = "select * from SC_COMBO_EQUIPO e INNER  JOIN SC_CATALOGOS c   on  e.ID_EQUIPO=ID_CATALOGO where e.ID_COMBO=:idCombo AND c.ID_PROTOTIPO=:idPrototipo c.ESTATUS =1", nativeQuery = true)
+    @Query(value = "select * from SC_COMBO_EQUIPO e INNER  JOIN SC_CATALOGOS c   on  e.ID_EQUIPO=ID_CATALOGO where e.ID_COMBO=:idCombo AND c.ID_PROTOTIPO=:idPrototipo AND c.ESTATUS =1", nativeQuery = true)
 //    @Query(value = "select  e from ComboEquipoModel   e inner join  ScCatalogosModel p on e.idEquipo = p.idCatalogo where e.idCombo=:idCombo AND p.idPrototipo=:idPrototipo ")
     List<ComboEquipoModel> findAllByIdComboAndIdPtotipo(@Param("idCombo") Integer idCombo,@Param("idPrototipo") Integer idPrototipo);
 
