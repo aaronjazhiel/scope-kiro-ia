@@ -406,7 +406,7 @@ public class Utileria {
 
     public  <T> byte[]  generateScope(ScopeRequest scopeRequest) throws IOException, BusinessException {
         Workbook workbook = new XSSFWorkbook();
-        Sheet sheet = workbook.createSheet(" SISTEMA SCOPE ");
+        Sheet sheet = workbook.createSheet(" SCOPE SISTEMA ");
         TipoScopeRequest responseInfo = this.obtenerInfoSistema(scopeRequest.getIdFormato(),workbook,sheet);
         Row TitleRow = sheet.createRow(0);
         TitleRow.setHeightInPoints(62); // Es

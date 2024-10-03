@@ -106,6 +106,7 @@ public class GenericoServiceImp implements GenericoService {
 
             //merge de total de cagatlof vs catalgoos modificados
             String nombreNegocio=prototipoRepository.findidNegocioByPrototipo(layoutModel.getIdPrototipo());
+
             PrototipoModelo prototipo = prototipoRepository.findByIdPrototipo(layoutModel.getIdPrototipo());
 
             List<ScHistorialComentario> comentarios = historialComentarioRepository.findByIdOrder(Long.valueOf(idLayout));
