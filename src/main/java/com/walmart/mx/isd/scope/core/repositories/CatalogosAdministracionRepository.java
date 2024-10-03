@@ -30,4 +30,24 @@ public interface CatalogosAdministracionRepository extends JpaRepository<ScCatal
     ScCatalogosAdministracionModel findByIdCatalogo(long id);
     ScCatalogosAdministracionModel findByIdCatalogoAndIdPrincipal(long id,Integer idPrincipal);
     List<ScCatalogosAdministracionModel> findAllByIdPrototipo(long id);
+
+
+    @Query("SELECT p FROM ScCatalogosAdministracionModel p  WHERE  p.estatus NOT IN :estatus AND (:descCatalogo IS NULL OR " +
+            "(CONCAT(p.idCatalogo, '') LIKE CONCAT('%', :descCatalogo, '%') " +
+            "OR p.equipo LIKE CONCAT('%', :descCatalogo, '%')OR CONCAT(p.tipo, '') LIKE CONCAT('%', :descCatalogo, '%'))" +
+            "OR p.ubicacion LIKE CONCAT('%', :descCatalogo, '%') " +
+            "OR p.imagenConfiguracion  LIKE CONCAT('%', :descCatalogo, '%') " +
+            "OR p.opcion  LIKE CONCAT('%', :descCatalogo, '%') " +
+            "OR p.modeloNumeroParte  LIKE CONCAT('%', :descCatalogo, '%') " +
+            "OR p.responsableIt  LIKE CONCAT('%', :descCatalogo, '%') " +
+            "OR p.proveedor  LIKE CONCAT('%', :descCatalogo, '%') " +
+            "OR p.proveedor  LIKE CONCAT('%', :descCatalogo, '%') " +
+            "OR p.descripcion  LIKE CONCAT('%', :descCatalogo, '%') " +
+            "OR CONCAT(p.cantidadDispositivo, '') LIKE CONCAT('%', :descCatalogo, '%')" +
+            "OR CONCAT(p.idTipo, '') LIKE CONCAT('%', :descCatalogo, '%'))" +
+            "OR CONCAT(p.estatus, '') LIKE CONCAT('%', :descCatalogo, '%')" +
+            "OR CONCAT(p.idPrincipal, '') LIKE CONCAT('%', :descCatalogo, '%') ")
+    Page<ScCatalogosAdministracionModel> findByDescCatalog(@Param("descCatalogo") String descCatalogo,@Param("estatus") Integer estatus,Pageable pageable);
 }
+
+

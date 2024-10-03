@@ -26,5 +26,6 @@ public class PageParams {
     private Integer estatus;
     private  Integer idCombo;
     private String combo;
+    private  String descCatalogo;
 
 }

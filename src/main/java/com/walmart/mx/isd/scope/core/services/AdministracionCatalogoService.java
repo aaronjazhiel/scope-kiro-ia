@@ -198,6 +198,8 @@ public class AdministracionCatalogoService {
                 responseBd = catalogosAdministracionRepository.findBySecondaryEntityAttribute(pageParams.getDescPrototipo(),desactivadoEstatus, page);
             }else if(pageParams.getTipo()!=null) {
                 responseBd = catalogosAdministracionRepository.findBySecondaryTipo(pageParams.getTipo(), desactivadoEstatus,page);
+            }else if  (pageParams.getDescCatalogo()!=null&&!pageParams.getDescCatalogo().isEmpty()){
+                responseBd = catalogosAdministracionRepository.findByDescCatalog(pageParams.getDescCatalogo(),desactivadoEstatus, page);
             }else{
                 responseBd = catalogosAdministracionRepository.findAllByEstatusNot(desactivadoEstatus, page);
             }
