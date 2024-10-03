@@ -191,18 +191,7 @@ public class AdministracionCatalogoService {
             pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idCatalogo");
             Pageable page = utileria.getPage(pageParams);
 
-
-            if(pageParams.getDescPrototipo()!=null&&!pageParams.getDescPrototipo().isEmpty()&&pageParams.getTipo()!=null){
-                responseBd = catalogosAdministracionRepository.findBySecondaryAll(pageParams.getDescPrototipo(),pageParams.getTipo(), desactivadoEstatus,page);
-            }else if (pageParams.getDescPrototipo()!=null&&!pageParams.getDescPrototipo().isEmpty()){
-                responseBd = catalogosAdministracionRepository.findBySecondaryEntityAttribute(pageParams.getDescPrototipo(),desactivadoEstatus, page);
-            }else if(pageParams.getTipo()!=null) {
-                responseBd = catalogosAdministracionRepository.findBySecondaryTipo(pageParams.getTipo(), desactivadoEstatus,page);
-            }else if  (pageParams.getDescCatalogo()!=null&&!pageParams.getDescCatalogo().isEmpty()){
-                responseBd = catalogosAdministracionRepository.findByDescCatalog(pageParams.getDescCatalogo(),desactivadoEstatus, page);
-            }else{
-                responseBd = catalogosAdministracionRepository.findAllByEstatusNot(desactivadoEstatus, page);
-            }
+            responseBd = catalogosAdministracionRepository.findBySecondaryAll(pageParams.getDescPrototipo(),pageParams.getTipo(), desactivadoEstatus,pageParams.getDescCatalogo(),page);
 
             productosModificados = responseBd.getContent().stream()
                     .map(elt -> {
