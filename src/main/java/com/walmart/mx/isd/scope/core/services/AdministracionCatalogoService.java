@@ -191,16 +191,22 @@ public class AdministracionCatalogoService {
             pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idCatalogo");
             Pageable page = utileria.getPage(pageParams);
 
-
+/*
             if(pageParams.getDescPrototipo()!=null&&!pageParams.getDescPrototipo().isEmpty()&&pageParams.getTipo()!=null){
-                responseBd = catalogosAdministracionRepository.findBySecondaryAll(pageParams.getDescPrototipo(),pageParams.getTipo(), desactivadoEstatus,page);
+
             }else if (pageParams.getDescPrototipo()!=null&&!pageParams.getDescPrototipo().isEmpty()){
                 responseBd = catalogosAdministracionRepository.findBySecondaryEntityAttribute(pageParams.getDescPrototipo(),desactivadoEstatus, page);
             }else if(pageParams.getTipo()!=null) {
                 responseBd = catalogosAdministracionRepository.findBySecondaryTipo(pageParams.getTipo(), desactivadoEstatus,page);
+            }else if  (pageParams.getDescCatalogo()!=null&&!pageParams.getDescCatalogo().isEmpty()){
+                responseBd = catalogosAdministracionRepository.findByDescCatalog(pageParams.getDescCatalogo(),desactivadoEstatus, page);
             }else{
                 responseBd = catalogosAdministracionRepository.findAllByEstatusNot(desactivadoEstatus, page);
             }
+
+ */
+
+            responseBd = catalogosAdministracionRepository.findBySecondaryAll(pageParams.getDescPrototipo(),pageParams.getTipo(), desactivadoEstatus,pageParams.getDescCatalogo(),page);
 
             productosModificados = responseBd.getContent().stream()
                     .map(elt -> {
@@ -1066,41 +1072,47 @@ public class AdministracionCatalogoService {
             List<ComboEquipoDetalleClass> dtoList = new ArrayList<>();
 
             for (ComboModel entity : responseBd.getContent()) {
-                List<EquipoDetalle> equipoDetalleList = new ArrayList<>();
+                List<CatalogResponse> equipoDetalleList = new ArrayList<>();
                 List<ComboEquipoProjection> responseDeta = new ArrayList<>();
                 ComboCabecera cabecera;
 
                 cabecera   = comboRepository.findProjeccionCabeceraPrototipo(entity.getIdCombo(),pageParams.getIdPrototipo(), valorEstatus,pageParams.getCombo());
-
-
-
                 Integer cantidad =0;
-
                 if (cabecera !=null){
-
                     responsable=utileria.getDistinctValues(cabecera.getResponsable());
                     List<String> respon = Arrays.stream(responsable.split(","))
                             .map(String::trim)  // Eliminar los espacios en blanco de cada elemento
                             .collect(Collectors.toList());  // Convertir a una lista
-
-
-
                     responseDeta = comboRepository.findBySecondaryAllByIdProtipo(entity.getIdCombo(),pageParams.getIdPrototipo(),valorEstatus,respon);
-
                 responseDeta.forEach(eltDetall->{
-                    EquipoDetalle equipoDetalle=new EquipoDetalle();
+
+                        Long cantidadDispo;
+                        if (eltDetall.getCantidadDispositivo()==null){
+                             cantidadDispo = Long.valueOf(0);
+                        }else{
+                            cantidadDispo= Long.valueOf(eltDetall.getCantidadDispositivo());
+                        }
+
+
+
+                        CatalogResponse equipoDetalle=new CatalogResponse();
+                        equipoDetalle.setIdCatalogo(Long.valueOf(eltDetall.getIdCatalogo()));
+                        equipoDetalle.setDescPrototipo(equipoDetalle.descPrototipo);
                     equipoDetalle.setEquipo(eltDetall.getEquipo());
-                    equipoDetalle.setIdComboEquipo(eltDetall.getIdComboEquipo());
-                    equipoDetalle.setIdCombo(eltDetall.getIdCombo());
-                    equipoDetalle.setIdCatalogo(eltDetall.getIdCatalogo());
-                    equipoDetalle.setCantidad(eltDetall.getCantidad());
+                        equipoDetalle.setTipo(eltDetall.getTipo());
+                        equipoDetalle.setUbicacion(eltDetall.getUbicacion());
+                        equipoDetalle.setImagenConfiguracion(eltDetall.getImagenConfiguracion());
+                        equipoDetalle.setOpcion(eltDetall.getTipo());
+                        equipoDetalle.setModeloNumeroParte(eltDetall.getModeloNumeroParte());
                     equipoDetalle.setProveedor(eltDetall.getProveedor());
-                    equipoDetalle.setImagenConfiguracion(eltDetall.getImagenConfiguracion());
-                    equipoDetalle.setUbicacion(eltDetall.getUbicacion());
-                    equipoDetalle.setResponsable(eltDetall.getResponsable());
-                    equipoDetalle.setModelo(eltDetall.getModelo());
-                    equipoDetalle.setIdPrototipo(eltDetall.getIdPrototipo());
+                        equipoDetalle.setDescripcion(eltDetall.getDescripcion());
+                        equipoDetalle.setCantidadDispositivo(cantidadDispo);
+                        equipoDetalle.setIdTipo(Long.valueOf(eltDetall.getIdTipo()));
                         equipoDetalle.setEstatus(eltDetall.getEstatus());
+                        equipoDetalle.setDescPrototipo(eltDetall.getDescPrototipo());
+                        equipoDetalle.setIdPrototipo(Long.valueOf(eltDetall.getIdPrototipo()));
+                        equipoDetalle.setResponsableIt(eltDetall.getResponsableIT());
+
                     equipoDetalleList.add(equipoDetalle);
 
                 });
