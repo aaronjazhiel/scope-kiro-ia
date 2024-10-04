@@ -46,7 +46,11 @@ public interface ComboRepository extends JpaRepository<ComboModel, Long>{
     Integer findCount(@Param("idCombo") Integer idCombo,@Param("estatus") List<Integer> estatus);
 
 
-    @Query(value = "select c.ID_CATALOGO idCatalogo,c.EQUIPO,c.UBICACION,c.IMAGEN_CONFIGURACION imagenConfiguracion,c.MODELO_NUMERO_PARTE modelo ,c.PROVEEDOR,c.TIPO,c.RESPONSABLE_TI responsable ,C.CANTIDAD_DISPOSITIVO cantidad ,       p.ID_COMBO idCombo,p.ID_COMBO_EQUIPO idComboEquipo ,c.ID_PROTOTIPO idPrototipo,c.ESTATUS estatus  from SC_CATALOGOS c  " +
+    @Query(value = "select c.ID_CATALOGO idCatalogo,c.EQUIPO,c.UBICACION,c.IMAGEN_CONFIGURACION imagenConfiguracion,c.MODELO_NUMERO_PARTE modelo ,c.PROVEEDOR,c.TIPO, sc.DESC_PROTOTIPO prototipo," +
+            "c.RESPONSABLE_TI responsable ,C.CANTIDAD_DISPOSITIVO cantidad ,c.TIPO tipo ,c.ID_TIPO idTipo , c.DESCRIPCION descripcion ,c.OPCION opcion ,c.ID_PROTOTIPO,\n" +
+            "p.ID_COMBO idCombo,p.ID_COMBO_EQUIPO idComboEquipo ,\n" +
+            "c.ID_PROTOTIPO idPrototipo,c.ESTATUS estatus  from SC_CATALOGOS c\n" +
+            " inner join SC_PROTOTIPOS sc  on sc.ID_PROTOTIPO = c.ID_PROTOTIPO\n" +
             "   inner join  SC_COMBO_EQUIPO p on p.ID_EQUIPO = c.ID_CATALOGO where c.ESTATUS  IN (:estatus) and p.ID_COMBO =:idCombo " +
             "AND (:idPrototipo IS NULL OR (c.ID_PROTOTIPO = :idPrototipo))" +
             "AND c.RESPONSABLE_TI in (:combo) " , nativeQuery = true)

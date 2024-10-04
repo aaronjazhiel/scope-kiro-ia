@@ -7,12 +7,17 @@ public interface ComboEquipoProjection {
     String getImagenConfiguracion();
     String getModelo();
     String getProveedor();
-    String getResponsable();
     Integer  getCantidad();
     Integer getIdCombo();
     Integer getIdComboEquipo();
     Integer getIdPrototipo();
     Integer getEstatus();
+    String getResponsable();
+    String getPrototipo();
+    String getOpcion();
+    String getDescripcion();
+    String getTipo();
+    Integer getIdTipo();
 
 
 }

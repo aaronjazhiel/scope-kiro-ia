@@ -15,7 +15,23 @@ import java.util.List;
 public interface ComboEquipoRepository extends JpaRepository<ComboEquipoModel, Long>{
     ComboEquipoModel findByIdComboEquipo(Integer Id);
 
-    @Query(value = "select c.ID_CATALOGO idCatalogo,c.EQUIPO,c.UBICACION,c.IMAGEN_CONFIGURACION imagenConfiguracion,c.MODELO_NUMERO_PARTE modelo ,c.PROVEEDOR,c.TIPO,c.RESPONSABLE_TI responsable ,C.CANTIDAD_DISPOSITIVO cantidad ,       p.ID_COMBO idCombo,p.ID_COMBO_EQUIPO idComboEquipo ,c.ID_PROTOTIPO as idPrototipo from SC_CATALOGOS c     inner join  SC_COMBO_EQUIPO p on p.ID_EQUIPO = c.ID_CATALOGO where p.ID_COMBO=:idCombo AND c.ESTATUS  != (2)", nativeQuery = true)
+
+
+    @Query(value = "select c.ID_CATALOGO idCatalogo," +
+            "c.EQUIPO," +
+            "c.UBICACION," +
+            "c.IMAGEN_CONFIGURACION imagenConfiguracion," +
+            "c.MODELO_NUMERO_PARTE modelo ," +
+            "c.PROVEEDOR," +
+            "c.TIPO," +
+            "c.RESPONSABLE_TI responsable ," +
+            "c.CANTIDAD_DISPOSITIVO cantidad ,   " +
+            "p.ID_COMBO idCombo," +
+            "p.ID_COMBO_EQUIPO idComboEquipo ," +
+            "c.ID_PROTOTIPO as idPrototipo from SC_CATALOGOS c   " +
+            "left join  SC_COMBO_EQUIPO p on p.ID_EQUIPO = c.ID_CATALOGO where p.ID_COMBO=:idCombo AND c.ESTATUS  != (2) ", nativeQuery = true,countQuery = "select COUNT(c.ID_CATALOGO) " +
+            "from SC_CATALOGOS c " +
+            "left join  SC_COMBO_EQUIPO p on p.ID_EQUIPO = c.ID_CATALOGO where p.ID_COMBO=:idCombo AND c.ESTATUS  != (2) ")
     Page<ComboEquipoProjection> findBySecondaryAll(@Param("idCombo") Integer idCombo, Pageable pageable);
 
 
