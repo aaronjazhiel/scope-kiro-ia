@@ -1,5 +1,6 @@
 package com.walmart.mx.isd.scope.core.model;
 
+import com.walmart.mx.isd.scope.core.response.CatalogResponse;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -14,6 +15,6 @@ public class ComboEquipoDetalleClass {
     private String nombreCombo;
     private String responsable;
     private Integer totalEquipos;
-    private List<EquipoDetalle> equipoDetalle;
+    private List<CatalogResponse> equipoDetalle;
 
 }
