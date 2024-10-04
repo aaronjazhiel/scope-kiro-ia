@@ -21,17 +21,23 @@ public interface ComboEquipoRepository extends JpaRepository<ComboEquipoModel, L
             "c.EQUIPO," +
             "c.UBICACION," +
             "c.IMAGEN_CONFIGURACION imagenConfiguracion," +
-            "c.MODELO_NUMERO_PARTE modelo ," +
+            "c.ID_TIPO idTipo," +
+            "c.ESTATUS," +
+            "c.OPCION," +
+            "c.MODELO_NUMERO_PARTE modeloNumeroParte ," +
             "c.PROVEEDOR," +
+            "c.DESCRIPCION," +
             "c.TIPO," +
-            "c.RESPONSABLE_TI responsable ," +
-            "c.CANTIDAD_DISPOSITIVO cantidad ,   " +
+            "c.RESPONSABLE_TI responsableIt ," +
+            "c.CANTIDAD_DISPOSITIVO cantidadDispositivo ,   " +
             "p.ID_COMBO idCombo," +
+            "sc.DESC_PROTOTIPO  descPrototipo," +
             "p.ID_COMBO_EQUIPO idComboEquipo ," +
-            "c.ID_PROTOTIPO as idPrototipo from SC_CATALOGOS c   " +
-            "left join  SC_COMBO_EQUIPO p on p.ID_EQUIPO = c.ID_CATALOGO where p.ID_COMBO=:idCombo AND c.ESTATUS  != (2) ", nativeQuery = true,countQuery = "select COUNT(c.ID_CATALOGO) " +
-            "from SC_CATALOGOS c " +
-            "left join  SC_COMBO_EQUIPO p on p.ID_EQUIPO = c.ID_CATALOGO where p.ID_COMBO=:idCombo AND c.ESTATUS  != (2) ")
+            "c.ID_PROTOTIPO as idPrototipo from SC_CATALOGOS c  " +
+            "inner join SC_PROTOTIPOS sc on  sc.ID_PROTOTIPO =c.ID_PROTOTIPO  " +
+            "left join  SC_COMBO_EQUIPO p on p.ID_EQUIPO = c.ID_CATALOGO where p.ID_COMBO=:idCombo AND c.ESTATUS  != (2) ", nativeQuery = true,countQuery = "select COUNT(c.ID_CATALOGO)  from SC_CATALOGOS c  " +
+            "inner join SC_PROTOTIPOS sc on  sc.ID_PROTOTIPO =c.ID_PROTOTIPO  " +
+            "left join  SC_COMBO_EQUIPO p on p.ID_EQUIPO = c.ID_CATALOGO where p.ID_COMBO=:idCombo AND c.ESTATUS  != (2)")
     Page<ComboEquipoProjection> findBySecondaryAll(@Param("idCombo") Integer idCombo, Pageable pageable);
 
 
