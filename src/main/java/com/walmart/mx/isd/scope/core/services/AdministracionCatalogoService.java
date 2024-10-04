@@ -1085,6 +1085,16 @@ public class AdministracionCatalogoService {
                             .collect(Collectors.toList());  // Convertir a una lista
                     responseDeta = comboRepository.findBySecondaryAllByIdProtipo(entity.getIdCombo(),pageParams.getIdPrototipo(),valorEstatus,respon);
                     responseDeta.forEach(eltDetall->{
+
+                        Long cantidadDispo;
+                        if (eltDetall.getCantidadDispositivo()==null){
+                             cantidadDispo = Long.valueOf(0);
+                        }else{
+                            cantidadDispo= Long.valueOf(eltDetall.getCantidadDispositivo());
+                        }
+
+
+
                         CatalogResponse equipoDetalle=new CatalogResponse();
                         equipoDetalle.setIdCatalogo(Long.valueOf(eltDetall.getIdCatalogo()));
                         equipoDetalle.setDescPrototipo(equipoDetalle.descPrototipo);
@@ -1096,7 +1106,7 @@ public class AdministracionCatalogoService {
                         equipoDetalle.setModeloNumeroParte(eltDetall.getModeloNumeroParte());
                         equipoDetalle.setProveedor(eltDetall.getProveedor());
                         equipoDetalle.setDescripcion(eltDetall.getDescripcion());
-                        equipoDetalle.setCantidadDispositivo(Long.valueOf(eltDetall.getCantidadDispositivo()));
+                        equipoDetalle.setCantidadDispositivo(cantidadDispo);
                         equipoDetalle.setIdTipo(Long.valueOf(eltDetall.getIdTipo()));
                         equipoDetalle.setEstatus(eltDetall.getEstatus());
                         equipoDetalle.setDescPrototipo(eltDetall.getDescPrototipo());
