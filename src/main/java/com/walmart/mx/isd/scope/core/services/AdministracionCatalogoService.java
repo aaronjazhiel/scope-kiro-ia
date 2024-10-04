@@ -1093,15 +1093,15 @@ public class AdministracionCatalogoService {
                         equipoDetalle.setUbicacion(eltDetall.getUbicacion());
                         equipoDetalle.setImagenConfiguracion(eltDetall.getImagenConfiguracion());
                         equipoDetalle.setOpcion(eltDetall.getTipo());
-                        equipoDetalle.setModeloNumeroParte(eltDetall.getModelo());
+                        equipoDetalle.setModeloNumeroParte(eltDetall.getModeloNumeroParte());
                         equipoDetalle.setProveedor(eltDetall.getProveedor());
                         equipoDetalle.setDescripcion(eltDetall.getDescripcion());
-                        equipoDetalle.setCantidadDispositivo(Long.valueOf(eltDetall.getCantidad()));
+                        equipoDetalle.setCantidadDispositivo(Long.valueOf(eltDetall.getCantidadDispositivo()));
                         equipoDetalle.setIdTipo(Long.valueOf(eltDetall.getIdTipo()));
                         equipoDetalle.setEstatus(eltDetall.getEstatus());
-                        equipoDetalle.setDescPrototipo(eltDetall.getPrototipo());
+                        equipoDetalle.setDescPrototipo(eltDetall.getDescPrototipo());
                         equipoDetalle.setIdPrototipo(Long.valueOf(eltDetall.getIdPrototipo()));
-                        equipoDetalle.setResponsableIt(eltDetall.getResponsable());
+                        equipoDetalle.setResponsableIt(eltDetall.getResponsableIT());
 
                         equipoDetalleList.add(equipoDetalle);
 
