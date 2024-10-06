@@ -191,9 +191,15 @@ public class AdministracionCatalogoService {
             pageParams.setSort("ID_CATALOGO");
             Pageable page = utileria.getPage(pageParams);
 
-            PrototiposProjection prototipoModelo = prototipoRepository.findByDescPrototipo(pageParams.getDescPrototipo());
+            long idPrototipo;
+            if(pageParams.getIdPrototipo() == null){
+                PrototiposProjection prototipoModelo = prototipoRepository.findByDescPrototipo(pageParams.getDescPrototipo());
+                idPrototipo = prototipoModelo.getIdPrototipo();
+            }else{
+                idPrototipo = pageParams.getIdPrototipo();
+            }
 
-            Page<EquiposProjection> responseBd = catalogosAdministracionRepository.findBySecondaryAll(prototipoModelo.getIdPrototipo(),
+            Page<EquiposProjection> responseBd = catalogosAdministracionRepository.findBySecondaryAll(idPrototipo,
                                                                               desactivadoEstatus,
                                                                               pageParams.getDescCatalogo(),
                                                                               page);
@@ -202,6 +208,7 @@ public class AdministracionCatalogoService {
             response.setMessage("OK");
             response.setResult(responseBd);
         }catch (Exception exc){
+            log.error("EXCEPCION AL CONSULTAR EQUIPOS", exc);
             response.setCode(-1);
             response.setMessage(exc.getMessage());
         }
