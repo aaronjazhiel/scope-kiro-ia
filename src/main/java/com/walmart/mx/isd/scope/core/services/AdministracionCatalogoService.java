@@ -202,9 +202,10 @@ public class AdministracionCatalogoService {
             }
 
             Page<EquiposProjection> responseBd = catalogosAdministracionRepository.findBySecondaryAll(idPrototipo,
-                                                                              desactivadoEstatus,
-                                                                              pageParams.getDescCatalogo(),
-                                                                              page);
+                                                                                                      desactivadoEstatus,
+                                                                                                      pageParams.getDescCatalogo(),
+                                                                                                      pageParams.getTipo(),
+                                                                                                      page);
 
             response.setCode(0);
             response.setMessage("OK");

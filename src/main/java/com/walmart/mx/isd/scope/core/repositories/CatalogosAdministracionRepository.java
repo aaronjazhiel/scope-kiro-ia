@@ -24,6 +24,7 @@ public interface CatalogosAdministracionRepository extends JpaRepository<ScCatal
 
     String whereClause = "WHERE p.ESTATUS <> :estatus " +
             "AND (:idPrototipo is NULL OR p.ID_PROTOTIPO = :idPrototipo) " +
+            "AND (:tipo is NULL OR p.TIPO = :tipo) " +
             "AND (:descCatalogo IS NULL " +
             "OR (p.RESPONSABLE_TI LIKE %:descCatalogo% " +
             "OR p.PROVEEDOR  LIKE %:descCatalogo% " +
@@ -43,6 +44,7 @@ public interface CatalogosAdministracionRepository extends JpaRepository<ScCatal
     Page<EquiposProjection> findBySecondaryAll(@Param("idPrototipo") Long idPrototipo,
                                                @Param("estatus") Integer estatus,
                                                @Param("descCatalogo") String descCatalogo,
+                                               @Param("tipo") String tipo,
                                                Pageable pageable);
 
 }
