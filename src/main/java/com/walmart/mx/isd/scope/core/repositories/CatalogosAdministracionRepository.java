@@ -15,11 +15,12 @@ public interface CatalogosAdministracionRepository extends JpaRepository<ScCatal
 
     String baseProjection = "SELECT p.ID_CATALOGO idCatalogo, p.ID_PROTOTIPO idPrototipo, p.EQUIPO, p.TIPO, p.UBICACION, " +
             "p.MODELO_NUMERO_PARTE modeloNumeroParte, p.RESPONSABLE_TI responsableIt, p.PROVEEDOR, p.DESCRIPCION, " +
-            "p.CANTIDAD_DISPOSITIVO cantidadDispositivo, p.ID_TIPO idTipo ";
+            "p.CANTIDAD_DISPOSITIVO cantidadDispositivo, p.ID_TIPO idTipo, p.IMAGEN_CONFIGURACION imagenConfiguracion," +
+            "p.OPCION, o.DESC_PROTOTIPO descPrototipo ";
 
     String countProjection = "SELECT COUNT(p.ID_CATALOGO) ";
 
-    String fromClause = "FROM SC_CATALOGOS p ";
+    String fromClause = "FROM SC_CATALOGOS p INNER JOIN SC_PROTOTIPOS o ON (p.ID_PROTOTIPO = o.ID_PROTOTIPO) ";
 
     String whereClause = "WHERE p.ESTATUS <> :estatus " +
             "AND p.ID_PROTOTIPO = :idPrototipo " +

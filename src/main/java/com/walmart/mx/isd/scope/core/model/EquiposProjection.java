@@ -5,7 +5,9 @@ import java.util.Date;
 public interface EquiposProjection {
 	Long getIdCatalogo();
 	Long getIdPrototipo();
+	String getDescPrototipo();
 	String getEquipo();
+	Long getIdTipo();
 	String getTipo();
 	String getUbicacion();
 	String getModeloNumeroParte();
@@ -14,5 +16,6 @@ public interface EquiposProjection {
 	String getDescripcion();
 	Long getCantidadDispositivo();
 	Date getUltimaModificacion();
-	Long getIdTipo();
+	String getImagenConfiguracion();
+	String getOpcion();
 }
