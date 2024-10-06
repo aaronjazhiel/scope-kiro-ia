@@ -18,4 +18,5 @@ public interface EquiposProjection {
 	Date getUltimaModificacion();
 	String getImagenConfiguracion();
 	String getOpcion();
+	Integer getEstatus();
 }

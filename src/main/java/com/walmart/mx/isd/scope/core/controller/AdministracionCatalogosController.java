@@ -125,7 +125,7 @@ public class AdministracionCatalogosController {
 	@Operation(summary = "Consultar Listado de catalogos")
 	@GetMapping("/catalogos/catalogo/list")
 	public GenericResponse<Page<EquiposProjection>> getCatalogoList(@ParameterObject PageParams pageParams) {
-		log.info("getCatalogosList::REQUEST");
+		log.info("getCatalogosList::REQUEST::{}", pageParams);
 		GenericResponse<Page<EquiposProjection>> response = administracionCatalogoService.getCatalogosList(pageParams);
 		log.info("getCatalogosList::RESPONSE::{}", response);
 		return response;

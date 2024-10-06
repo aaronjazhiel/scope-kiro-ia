@@ -191,12 +191,14 @@ public class AdministracionCatalogoService {
             pageParams.setSort("ID_CATALOGO");
             Pageable page = utileria.getPage(pageParams);
 
-            long idPrototipo;
+            Long idPrototipo = null;
             if(pageParams.getIdPrototipo() == null){
-                PrototiposProjection prototipoModelo = prototipoRepository.findByDescPrototipo(pageParams.getDescPrototipo());
-                idPrototipo = prototipoModelo.getIdPrototipo();
+                if(pageParams.getDescPrototipo() != null && !pageParams.getDescPrototipo().isEmpty()){
+                    PrototiposProjection prototipoModelo = prototipoRepository.findByDescPrototipo(pageParams.getDescPrototipo());
+                    idPrototipo = prototipoModelo.getIdPrototipo();
+                }
             }else{
-                idPrototipo = pageParams.getIdPrototipo();
+                idPrototipo = Long.valueOf(pageParams.getIdPrototipo());
             }
 
             Page<EquiposProjection> responseBd = catalogosAdministracionRepository.findBySecondaryAll(idPrototipo,

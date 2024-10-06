@@ -16,14 +16,14 @@ public interface CatalogosAdministracionRepository extends JpaRepository<ScCatal
     String baseProjection = "SELECT p.ID_CATALOGO idCatalogo, p.ID_PROTOTIPO idPrototipo, p.EQUIPO, p.TIPO, p.UBICACION, " +
             "p.MODELO_NUMERO_PARTE modeloNumeroParte, p.RESPONSABLE_TI responsableIt, p.PROVEEDOR, p.DESCRIPCION, " +
             "p.CANTIDAD_DISPOSITIVO cantidadDispositivo, p.ID_TIPO idTipo, p.IMAGEN_CONFIGURACION imagenConfiguracion," +
-            "p.OPCION, o.DESC_PROTOTIPO descPrototipo ";
+            "p.OPCION, p.ESTATUS, o.DESC_PROTOTIPO descPrototipo ";
 
     String countProjection = "SELECT COUNT(p.ID_CATALOGO) ";
 
     String fromClause = "FROM SC_CATALOGOS p INNER JOIN SC_PROTOTIPOS o ON (p.ID_PROTOTIPO = o.ID_PROTOTIPO) ";
 
     String whereClause = "WHERE p.ESTATUS <> :estatus " +
-            "AND p.ID_PROTOTIPO = :idPrototipo " +
+            "AND (:idPrototipo is NULL OR p.ID_PROTOTIPO = :idPrototipo) " +
             "AND (:descCatalogo IS NULL " +
             "OR (p.RESPONSABLE_TI LIKE %:descCatalogo% " +
             "OR p.PROVEEDOR  LIKE %:descCatalogo% " +
@@ -40,7 +40,7 @@ public interface CatalogosAdministracionRepository extends JpaRepository<ScCatal
     @Query(value = baseProjection + fromClause + whereClause,
            countQuery = countProjection + fromClause + whereClause,
            nativeQuery = true)
-    Page<EquiposProjection> findBySecondaryAll(@Param("idPrototipo") long idPrototipo,
+    Page<EquiposProjection> findBySecondaryAll(@Param("idPrototipo") Long idPrototipo,
                                                @Param("estatus") Integer estatus,
                                                @Param("descCatalogo") String descCatalogo,
                                                Pageable pageable);
