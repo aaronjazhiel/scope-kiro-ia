@@ -1,5 +1,6 @@
 package com.walmart.mx.isd.scope.core.repositories;
 
+import com.walmart.mx.isd.scope.core.model.EquiposProjection;
 import com.walmart.mx.isd.scope.core.model.ScCatalogosAdministracionModel;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -8,32 +9,39 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
-
 // clase encargada de interactuar con la tabla catalogos de nuestra base de datos
 @Repository
 public interface CatalogosAdministracionRepository extends JpaRepository<ScCatalogosAdministracionModel, Long>{
+
+    String baseProjection = "SELECT p.ID_CATALOGO idCatalogo, p.ID_PROTOTIPO idPrototipo, p.EQUIPO, p.TIPO, p.UBICACION, " +
+            "p.MODELO_NUMERO_PARTE modeloNumeroParte, p.RESPONSABLE_TI responsableIt, p.PROVEEDOR, p.DESCRIPCION, " +
+            "p.CANTIDAD_DISPOSITIVO cantidadDispositivo, p.ID_TIPO idTipo ";
+
+    String countProjection = "SELECT COUNT(p.ID_CATALOGO) ";
+
+    String fromClause = "FROM SC_CATALOGOS p ";
+
+    String whereClause = "WHERE p.ESTATUS <> :estatus " +
+            "AND p.ID_PROTOTIPO = :idPrototipo " +
+            "AND (:descCatalogo IS NULL " +
+            "OR (p.RESPONSABLE_TI LIKE %:descCatalogo% " +
+            "OR p.PROVEEDOR  LIKE %:descCatalogo% " +
+            "OR p.DESCRIPCION LIKE %:descCatalogo% " +
+            "OR p.MODELO_NUMERO_PARTE LIKE %:descCatalogo% " +
+            "OR p.UBICACION LIKE %:descCatalogo% " +
+            "OR p.TIPO LIKE %:descCatalogo% " +
+            "OR p.EQUIPO LIKE %:descCatalogo%))";
+
     Page<ScCatalogosAdministracionModel> findAllByEstatusNot(Integer estatus, Pageable page);
     ScCatalogosAdministracionModel findByIdCatalogo(Long id);
     ScCatalogosAdministracionModel findByIdCatalogoAndIdPrincipal(long id,Integer idPrincipal);
 
-    @Query("SELECT p FROM ScCatalogosAdministracionModel p  INNER JOIN p.prototipoModelo s " +
-            "WHERE p.estatus NOT IN :estatus " +
-            "AND (:descPrototipo IS NULL OR (s.descPrototipo  = :descPrototipo))"+
-            "AND (:attributeTipo IS NULL OR (p.tipo = :attributeTipo )) " +
-            "AND (:descCatalogo IS NULL OR (p.responsableIt  LIKE %:descCatalogo% " +
-            "OR p.proveedor  LIKE %:descCatalogo%" +
-            " OR  CONCAT(p.idCatalogo, '') LIKE %:descCatalogo%" +
-            " OR CONCAT(p.idPrincipal, '') LIKE %:descCatalogo% " +
-            "OR p.descripcion  LIKE %:descCatalogo% " +
-            "OR CONCAT(p.cantidadDispositivo, '') LIKE %:descCatalogo% " +
-            "OR CONCAT(p.idTipo, '') LIKE %:descCatalogo% " +
-            "OR CONCAT(p.estatus, '') LIKE %:descCatalogo%" +
-            " OR CONCAT(p.idPrincipal, '') LIKE %:descCatalogo% " +
-            "OR p.modeloNumeroParte  LIKE %:descCatalogo% OR p.opcion  LIKE %:descCatalogo% " +
-            "OR p.imagenConfiguracion  LIKE %:descCatalogo% OR p.ubicacion LIKE %:descCatalogo% OR CONCAT(p.tipo, '') LIKE %:descCatalogo% OR p.equipo LIKE %:descCatalogo%))")
-    Page<ScCatalogosAdministracionModel> findBySecondaryAll(@Param("descPrototipo") String descPrototipo,@Param("attributeTipo") String attributeTipo,@Param("estatus") Integer estatus,@Param("descCatalogo") String descCatalogo,Pageable pageable);
+    @Query(value = baseProjection + fromClause + whereClause,
+           countQuery = countProjection + fromClause + whereClause,
+           nativeQuery = true)
+    Page<EquiposProjection> findBySecondaryAll(@Param("idPrototipo") long idPrototipo,
+                                               @Param("estatus") Integer estatus,
+                                               @Param("descCatalogo") String descCatalogo,
+                                               Pageable pageable);
 
 }
-
-
