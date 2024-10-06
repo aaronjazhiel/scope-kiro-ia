@@ -1,6 +1,7 @@
 package com.walmart.mx.isd.scope.core.repositories;
 
 import com.walmart.mx.isd.scope.core.model.PrototipoModelo;
+import com.walmart.mx.isd.scope.core.model.PrototiposProjection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -30,5 +31,9 @@ public interface PrototipoRepository extends JpaRepository<PrototipoModelo, Long
 	String findidNegocioByPrototipo(@Param("idPrototipo") Integer IdPrototipo);
 
 	Page<PrototipoModelo> findByIdFormatoInAndEstatusIn(List<Long>idFormatos,List<Integer> estatus,Pageable pageable);
+
+	@Query(value = "SELECT p.ID_PROTOTIPO idPrototipo, p.DESC_PROTOTIPO descPrototipo " +
+			"FROM SC_PROTOTIPOS p WHERE p.DESC_PROTOTIPO = :descPrototipo", nativeQuery = true)
+	PrototiposProjection findByDescPrototipo(@Param("descPrototipo") String descPrototipo);
 
 }
