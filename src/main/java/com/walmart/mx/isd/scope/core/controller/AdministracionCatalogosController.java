@@ -2,16 +2,14 @@ package com.walmart.mx.isd.scope.core.controller;
 
 import com.walmart.mx.isd.scope.core.dto.AdministradorCatalogoEnum;
 import com.walmart.mx.isd.scope.core.dto.CatalogoRequest;
-import com.walmart.mx.isd.scope.core.dto.ComboEquipoRequest;
 import com.walmart.mx.isd.scope.core.dto.ComboRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.model.ComboClass;
 import com.walmart.mx.isd.scope.core.model.ComboEquipoDetalleClass;
 import com.walmart.mx.isd.scope.core.model.ComboEquipoProjection;
-import com.walmart.mx.isd.scope.core.model.ComboModel;
+import com.walmart.mx.isd.scope.core.model.EquiposProjection;
 import com.walmart.mx.isd.scope.core.model.NegocioModel;
 import com.walmart.mx.isd.scope.core.model.Tipos;
-import com.walmart.mx.isd.scope.core.response.CatalogResponse;
 import com.walmart.mx.isd.scope.core.response.FormatoNegocioResponse;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
 import com.walmart.mx.isd.scope.core.response.PrototipoResponse;
@@ -126,9 +124,9 @@ public class AdministracionCatalogosController {
 
 	@Operation(summary = "Consultar Listado de catalogos")
 	@GetMapping("/catalogos/catalogo/list")
-	public GenericResponse<Page<CatalogResponse>> getCatalogoList(@ParameterObject PageParams pageParams) {
-		log.info("getCatalogosList::REQUEST");
-		GenericResponse<Page<CatalogResponse>> response = administracionCatalogoService.getCatalogosList(pageParams);
+	public GenericResponse<Page<EquiposProjection>> getCatalogoList(@ParameterObject PageParams pageParams) {
+		log.info("getCatalogosList::REQUEST::{}", pageParams);
+		GenericResponse<Page<EquiposProjection>> response = administracionCatalogoService.getCatalogosList(pageParams);
 		log.info("getCatalogosList::RESPONSE::{}", response);
 		return response;
 	}

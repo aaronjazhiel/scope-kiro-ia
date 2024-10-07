@@ -16,10 +16,11 @@ import com.walmart.mx.isd.scope.core.model.ComboEquipoProjection;
 import com.walmart.mx.isd.scope.core.model.ComboModel;
 import com.walmart.mx.isd.scope.core.model.ComboNegocioClass;
 import com.walmart.mx.isd.scope.core.model.ComboNegocioModel;
-import com.walmart.mx.isd.scope.core.model.EquipoDetalle;
+import com.walmart.mx.isd.scope.core.model.EquiposProjection;
 import com.walmart.mx.isd.scope.core.model.FormatoNegocioModel;
 import com.walmart.mx.isd.scope.core.model.NegocioModel;
 import com.walmart.mx.isd.scope.core.model.PrototipoModelo;
+import com.walmart.mx.isd.scope.core.model.PrototiposProjection;
 import com.walmart.mx.isd.scope.core.model.ScCatalogosAdministracionModel;
 import com.walmart.mx.isd.scope.core.model.Tipos;
 import com.walmart.mx.isd.scope.core.repositories.CatalogosAdministracionRepository;
@@ -159,6 +160,7 @@ public class AdministracionCatalogoService {
         }
         return response;
     }
+
     public GenericResponse<Page<NegocioModel>> getNegocioList(PageParams pageParams) {
         GenericResponse response = new GenericResponse();
         try{
@@ -181,64 +183,35 @@ public class AdministracionCatalogoService {
         }
         return response;
     }
-    public GenericResponse<Page<CatalogResponse>> getCatalogosList(PageParams pageParams) {
+
+    public GenericResponse<Page<EquiposProjection>> getCatalogosList(PageParams pageParams) {
         GenericResponse response = new GenericResponse();
 
         try{
-            Page<ScCatalogosAdministracionModel> responseBd= null;
-            PageImpl<CatalogResponse> valor=null;
-            List<CatalogResponse> productosModificados=null;
-            pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idCatalogo");
+            pageParams.setSort("ID_CATALOGO");
             Pageable page = utileria.getPage(pageParams);
 
-/*
-            if(pageParams.getDescPrototipo()!=null&&!pageParams.getDescPrototipo().isEmpty()&&pageParams.getTipo()!=null){
-
-            }else if (pageParams.getDescPrototipo()!=null&&!pageParams.getDescPrototipo().isEmpty()){
-                responseBd = catalogosAdministracionRepository.findBySecondaryEntityAttribute(pageParams.getDescPrototipo(),desactivadoEstatus, page);
-            }else if(pageParams.getTipo()!=null) {
-                responseBd = catalogosAdministracionRepository.findBySecondaryTipo(pageParams.getTipo(), desactivadoEstatus,page);
-            }else if  (pageParams.getDescCatalogo()!=null&&!pageParams.getDescCatalogo().isEmpty()){
-                responseBd = catalogosAdministracionRepository.findByDescCatalog(pageParams.getDescCatalogo(),desactivadoEstatus, page);
+            Long idPrototipo = null;
+            if(pageParams.getIdPrototipo() == null){
+                if(pageParams.getDescPrototipo() != null && !pageParams.getDescPrototipo().isEmpty()){
+                    PrototiposProjection prototipoModelo = prototipoRepository.findByDescPrototipo(pageParams.getDescPrototipo());
+                    idPrototipo = prototipoModelo.getIdPrototipo();
+                }
             }else{
-                responseBd = catalogosAdministracionRepository.findAllByEstatusNot(desactivadoEstatus, page);
+                idPrototipo = Long.valueOf(pageParams.getIdPrototipo());
             }
 
- */
-
-            responseBd = catalogosAdministracionRepository.findBySecondaryAll(pageParams.getDescPrototipo(),pageParams.getTipo(), desactivadoEstatus,pageParams.getDescCatalogo(),page);
-
-            productosModificados = responseBd.getContent().stream()
-                    .map(elt -> {
-                        CatalogResponse catalogResponse = new CatalogResponse();
-                        catalogResponse.setIdCatalogo(elt.getIdCatalogo());
-                        catalogResponse.setIdPrototipo(elt.getIdPrototipo());
-                        catalogResponse.setEquipo(elt.getEquipo());
-                        catalogResponse.setTipo(elt.getTipo());
-                        catalogResponse.setUbicacion(elt.getUbicacion());
-                        catalogResponse.setImagenConfiguracion(elt.getImagenConfiguracion());
-                        catalogResponse.setOpcion(elt.getOpcion());
-                        catalogResponse.setUltimaModificacion(elt.getUltimaModificacion());
-                        catalogResponse.setResponsableIt(elt.getResponsableIt());
-                        catalogResponse.setProveedor(elt.getProveedor());
-                        catalogResponse.setDescripcion(elt.getDescripcion());
-                        catalogResponse.setCantidadDispositivo(elt.getCantidadDispositivo());
-                        catalogResponse.setUltimaModificacion(elt.getUltimaModificacion());
-                        catalogResponse.setProveedor(elt.getProveedor());
-                        catalogResponse.setIdTipo(elt.getIdTipo());
-                        catalogResponse.setEstatus(elt.getEstatus());
-                        catalogResponse.setModeloNumeroParte(elt.getModeloNumeroParte());
-                        catalogResponse.setDescPrototipo(elt.getPrototipoModelo().getDescPrototipo());
-                        return catalogResponse;
-
-                    })
-                    .collect(Collectors.toList());
-            valor = new PageImpl<>(productosModificados, page, responseBd.getTotalElements());
+            Page<EquiposProjection> responseBd = catalogosAdministracionRepository.findBySecondaryAll(idPrototipo,
+                                                                                                      desactivadoEstatus,
+                                                                                                      pageParams.getDescCatalogo(),
+                                                                                                      pageParams.getTipo(),
+                                                                                                      page);
 
             response.setCode(0);
             response.setMessage("OK");
-            response.setResult( valor );
+            response.setResult(responseBd);
         }catch (Exception exc){
+            log.error("EXCEPCION AL CONSULTAR EQUIPOS", exc);
             response.setCode(-1);
             response.setMessage(exc.getMessage());
         }
