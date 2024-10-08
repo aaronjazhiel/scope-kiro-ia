@@ -20,7 +20,7 @@ public class HealthCheckController {
         DateFormat dateFormat = DateFormat.getDateTimeInstance(DateFormat.LONG, DateFormat.LONG,
                 locale);
         String formattedDate = dateFormat.format(new Date());
-        String mensaje = "Welcome, prueba demo de health check. SCOPE: Ver " + " 1.0";
+        String mensaje = "Welcome, prueba demo de health check. SCOPE: Ver - preprod " + " 1.0";
         return new ResponseEntity<>(mensaje + " "+formattedDate, HttpStatus.OK);
 
     }
