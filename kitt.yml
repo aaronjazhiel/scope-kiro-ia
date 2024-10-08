@@ -39,7 +39,7 @@ deploy:
         cpu: 1000m
         memory: 1024Mi
       scaling:
-        cpuPercent: 95
+        cpuPercent: 80
       livenessProbe:
         enabled: "true"
         headers: application/json, text/plain, text/html, application/vnd.spring-boot.actuator.v2+json
@@ -75,8 +75,8 @@ deploy:
                                  -Dspring.profiles.active=dev \
                                  -Dspring.config.location=classpath:/application.properties,classpath:/application.yml"
           scaling:
-            min: 1
-            max: 2
+            min: 2
+            max: 3
             enable: "true"
           secrets:
             akeyless: true
