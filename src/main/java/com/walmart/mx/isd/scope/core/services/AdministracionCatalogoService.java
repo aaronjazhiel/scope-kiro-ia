@@ -1071,13 +1071,13 @@ public class AdministracionCatalogoService {
                         CatalogResponse equipoDetalle=new CatalogResponse();
                         equipoDetalle.setIdCatalogo(Long.valueOf(eltDetall.getIdCatalogo()));
                         equipoDetalle.setDescPrototipo(equipoDetalle.descPrototipo);
-                    equipoDetalle.setEquipo(eltDetall.getEquipo());
+                        equipoDetalle.setEquipo(eltDetall.getEquipo());
                         equipoDetalle.setTipo(eltDetall.getTipo());
                         equipoDetalle.setUbicacion(eltDetall.getUbicacion());
                         equipoDetalle.setImagenConfiguracion(eltDetall.getImagenConfiguracion());
                         equipoDetalle.setOpcion(eltDetall.getTipo());
                         equipoDetalle.setModeloNumeroParte(eltDetall.getModeloNumeroParte());
-                    equipoDetalle.setProveedor(eltDetall.getProveedor());
+                        equipoDetalle.setProveedor(eltDetall.getProveedor());
                         equipoDetalle.setDescripcion(eltDetall.getDescripcion());
                         equipoDetalle.setCantidadDispositivo(cantidadDispo);
                         equipoDetalle.setIdTipo(Long.valueOf(eltDetall.getIdTipo()));
@@ -1095,14 +1095,15 @@ public class AdministracionCatalogoService {
 
                 }
 
-
-                ComboEquipoDetalleClass comboEquipoDetalleClass = new ComboEquipoDetalleClass(
-                        entity.getIdCombo(), entity.getNombreCombo(),responsable,cantidad, equipoDetalleList );
-                dtoList.add(comboEquipoDetalleClass);
+                if(!equipoDetalleList.isEmpty()){
+                    ComboEquipoDetalleClass comboEquipoDetalleClass = new ComboEquipoDetalleClass(
+                            entity.getIdCombo(), entity.getNombreCombo(),responsable,cantidad, equipoDetalleList );
+                    dtoList.add(comboEquipoDetalleClass);
+                }
 
                 log.info("dtoList:{}",dtoList);
             }
-            Page<ComboEquipoDetalleClass> pageResult = new PageImpl<>(dtoList, responseBd.getPageable(), responseBd.getTotalElements());
+            Page<ComboEquipoDetalleClass> pageResult = new PageImpl<>(dtoList, responseBd.getPageable(),dtoList.size() );
 
             response.setCode(0);
             response.setMessage("ok");
