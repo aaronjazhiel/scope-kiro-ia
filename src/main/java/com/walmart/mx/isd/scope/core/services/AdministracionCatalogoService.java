@@ -1095,14 +1095,15 @@ public class AdministracionCatalogoService {
 
                 }
 
-
+                if(!equipoDetalleList.isEmpty()){
                 ComboEquipoDetalleClass comboEquipoDetalleClass = new ComboEquipoDetalleClass(
                         entity.getIdCombo(), entity.getNombreCombo(),responsable,cantidad, equipoDetalleList );
                 dtoList.add(comboEquipoDetalleClass);
+                }
 
                 log.info("dtoList:{}",dtoList);
             }
-            Page<ComboEquipoDetalleClass> pageResult = new PageImpl<>(dtoList, responseBd.getPageable(), responseBd.getTotalElements());
+            Page<ComboEquipoDetalleClass> pageResult = new PageImpl<>(dtoList, responseBd.getPageable(),dtoList.size() );
 
             response.setCode(0);
             response.setMessage("ok");
