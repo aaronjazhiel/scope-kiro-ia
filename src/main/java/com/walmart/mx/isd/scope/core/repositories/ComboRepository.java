@@ -1,5 +1,6 @@
 package com.walmart.mx.isd.scope.core.repositories;
 
+import com.walmart.mx.isd.scope.core.model.Cabecera;
 import com.walmart.mx.isd.scope.core.model.ComboCabecera;
 import com.walmart.mx.isd.scope.core.model.ComboEquipoProjection;
 import com.walmart.mx.isd.scope.core.model.ComboModel;
@@ -26,12 +27,33 @@ public interface ComboRepository extends JpaRepository<ComboModel, Long>{
     ComboCabecera findProjeccionCabeceraPrototipo(@Param("idCombo") Integer idCombo,@Param("idPrototipo") Integer idPrototipo,@Param("estatus") List<Integer> estatus,@Param("combo") String combo);
 
 
-
+/*
     @Query("SELECT e FROM ComboModel e "+
             "WHERE e.estatus IN (:estatus)"+
             "AND (:combo IS NULL OR (e.nombreCombo like %:combo%)) ")
     Page<ComboModel> findAllByEstatusInCombo(@Param("estatus") List<Integer> estatus, Pageable pageable,@Param("combo") String combo);
 
+
+ */
+
+
+   /* @Query(value ="select distinct (co.id_Combo) ,from SC_COMBOS  co inner join SC_COMBO_EQUIPO ce  ON co.ID_COMBO =ce.ID_COMBO" +
+            "   inner join SC_CATALOGOS SC on ce.ID_EQUIPO = SC.ID_CATALOGO where  ID_PROTOTIPO = 0" +
+            "AND (:combo IS NULL OR (e.NOMBRE_COMBO C like %:combo%)))", nativeQuery = true)
+    List<ComboCabecera> findAllByEstatusInCombo(@Param("estatus") List<Integer> estatus, Pageable pageable,@Param("combo") String combo);
+
+    */
+
+    @Query(value ="select distinct  scc.ID_COMBO idCombo ,NOMBRE_COMBO nombreCombo, ID_PROTOTIPO idPrototpo ,count(ID_EQUIPO) cantidad " +
+            "            from SC_COMBOS scc " +
+            "left join SC_COMBO_EQUIPO scce  ON scc.ID_COMBO =scce.ID_COMBO " +
+            "left join SC_CATALOGOS sc on ID_EQUIPO = ID_CATALOGO" +
+            " where  ID_PROTOTIPO = :idPrototipo  " +
+            "AND :idPrototipo IS NULL OR (sc.ID_PROTOTIPO =:idPrototipo) "+
+            "and scc.ESTATUS in (:estatus) " +
+            "AND :combo IS NULL OR (scc.NOMBRE_COMBO  like %:combo%) "+
+            "group by scc.ID_COMBO,NOMBRE_COMBO,ID_PROTOTIPO having count(ID_EQUIPO)>0", nativeQuery = true)
+    List<Cabecera> findAllByEstatusInCombo(@Param("estatus") List<Integer> estatus,@Param("idPrototipo") Integer idPrototipo,@Param("combo") String combo);
 
 
 
