@@ -8,6 +8,7 @@ import com.walmart.mx.isd.scope.core.dto.ComboRequest;
 import com.walmart.mx.isd.scope.core.dto.Equipos;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.exception.BusinessException;
+import com.walmart.mx.isd.scope.core.model.Cabecera;
 import com.walmart.mx.isd.scope.core.model.ComboCabecera;
 import com.walmart.mx.isd.scope.core.model.ComboClass;
 import com.walmart.mx.isd.scope.core.model.ComboEquipoDetalleClass;
@@ -41,6 +42,7 @@ import com.walmart.mx.isd.scope.core.utils.Utileria;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -1038,13 +1040,12 @@ public class AdministracionCatalogoService {
                 valorEstatus.add(0);
             }
 
-
             String responsable="N/A";
-            Page<ComboModel> responseBd = comboRepository.findAllByEstatusInCombo(valorEstatus, page,pageParams.getCombo());
+            List<Cabecera> responseBd = comboRepository.findAllByEstatusInCombo(valorEstatus, pageParams.getIdPrototipo(),pageParams.getCombo());
 
             List<ComboEquipoDetalleClass> dtoList = new ArrayList<>();
 
-            for (ComboModel entity : responseBd.getContent()) {
+            for (Cabecera entity : responseBd) {
                 List<CatalogResponse> equipoDetalleList = new ArrayList<>();
                 List<ComboEquipoProjection> responseDeta = new ArrayList<>();
                 ComboCabecera cabecera;
@@ -1065,8 +1066,6 @@ public class AdministracionCatalogoService {
                         }else{
                             cantidadDispo= Long.valueOf(eltDetall.getCantidadDispositivo());
                         }
-
-
 
                         CatalogResponse equipoDetalle=new CatalogResponse();
                         equipoDetalle.setIdCatalogo(Long.valueOf(eltDetall.getIdCatalogo()));
@@ -1095,19 +1094,18 @@ public class AdministracionCatalogoService {
 
                 }
 
-                if(!equipoDetalleList.isEmpty()){
                 ComboEquipoDetalleClass comboEquipoDetalleClass = new ComboEquipoDetalleClass(
                         entity.getIdCombo(), entity.getNombreCombo(),responsable,cantidad, equipoDetalleList );
                 dtoList.add(comboEquipoDetalleClass);
-                }
+                //}
 
                 log.info("dtoList:{}",dtoList);
             }
-            Page<ComboEquipoDetalleClass> pageResult = new PageImpl<>(dtoList, responseBd.getPageable(),dtoList.size() );
+            Page<ComboEquipoDetalleClass> paginatedPage = utileria.paginate(dtoList, page.getPageNumber(), page.getPageSize());
 
             response.setCode(0);
             response.setMessage("ok");
-            response.setResult(pageResult);
+            response.setResult(paginatedPage);
 
 
         }catch (Exception e){
