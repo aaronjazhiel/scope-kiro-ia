@@ -39,7 +39,7 @@ public interface OrdersLayoutsCatalogsRepository extends JpaRepository<OrdersLay
 			"AND sc.RESPONSABLE_TI in (:combo) ", nativeQuery = true)
 	List<catalogoLayoutProjeccion> findByIdLayoutsAndIdOrderCombo(@Param("idLayout") Long idLayouts, @Param("idOrderCombo") Long idOrderCombo,@Param("idPrototipo") Long idPrototipo,@Param("combo") List<String> combo);
 
-
+	List<OrdersLayoutsCatalogsModel>findAllByIdOrderComboIn(List<Integer> ids);
 
 List<OrdersLayoutsCatalogsModel>findAllByIdOrderCombo(Integer id);
 

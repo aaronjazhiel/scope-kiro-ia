@@ -33,6 +33,8 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -87,21 +89,38 @@ public class GenericoServiceImp implements GenericoService {
             log.error( "no se encuentra informacion para el id"+idLayout);
         }
 
+
+        List<ScCatalogosAdministracionModel> catalogobyPrototipo = catalogosAdministracionRepository.findAllByIdPrototipoAndEstatusNot(Long.valueOf(layoutModel.getIdPrototipo()), 2);
+        model.addAll(catalogobyPrototipo);
+
         List<OrdersLayoutsComboCatalogsModel> orderCabecera = ordersLayoutsComboCatalogsRepository.findByIdLayouts(Long.valueOf(idLayout));
-
-        if (orderCabecera ==null){
-            //    throw new Exception("no se encuentra informacion relacionada al idLayout ");
-            }
-        log.info("response bd :{}",orderCabecera);
-        for (OrdersLayoutsComboCatalogsModel cab : orderCabecera) {
-            List<OrdersLayoutsCatalogsModel> detalle = ordersLayoutsCatalogsRepository.findAllByIdOrderCombo(Math.toIntExact(cab.getIdOrderCombo()));
-            detalle.forEach(elt->{
-                ScCatalogosAdministracionModel catalogo = catalogosAdministracionRepository.findByIdCatalogo(elt.getIdCatalogo());
-                catalogo.setCantidadDispositivo(Long.parseLong(elt.getCantidadDispositivos()));
-                model.add(catalogo);
-
-            });
+        List<Integer> orderComboIds = new ArrayList<>();
+        for (OrdersLayoutsComboCatalogsModel ordersLayoutsComboCatalogsModel : orderCabecera) {
+            Long idOrderCombo = ordersLayoutsComboCatalogsModel.getIdOrderCombo();
+            orderComboIds.add(Math.toIntExact(idOrderCombo));
         }
+
+        List<OrdersLayoutsCatalogsModel> detalleOrdenes = ordersLayoutsCatalogsRepository.findAllByIdOrderComboIn(orderComboIds);
+
+        // Mapear el ID de los catálogos para no repetir búsquedas
+        Map<Long, ScCatalogosAdministracionModel> catalogosMap = model.stream()
+                .collect(Collectors.toMap(ScCatalogosAdministracionModel::getIdCatalogo, catalogo -> catalogo));
+
+        // Modificar o agregar los elementos de 'detalleOrdenes' a 'model'
+        for (OrdersLayoutsCatalogsModel detalle : detalleOrdenes) {
+            ScCatalogosAdministracionModel catalogo = catalogosMap.get(detalle.getIdCatalogo());
+
+            if (catalogo != null) {
+                Long cantidad = Long.parseLong(detalle.getCantidadDispositivos())*catalogo.getCantidadDispositivo();
+                catalogo.setCantidadDispositivo(cantidad);
+            } else {
+                ScCatalogosAdministracionModel nuevoCatalogo = catalogosAdministracionRepository.findByIdCatalogo(detalle.getIdCatalogo());
+                nuevoCatalogo.setCantidadDispositivo(Long.parseLong(detalle.getCantidadDispositivos()));
+                model.add(nuevoCatalogo);
+            }
+        }
+
+
 
 
         //merge de total de cagatlof vs catalgoos modificados
@@ -126,17 +145,17 @@ public class GenericoServiceImp implements GenericoService {
         try {
             response = utileria.generateScope(scopeRequest);
 
-                LocalDate currentDate = LocalDate.now();
-                int year = currentDate.getYear();
+            LocalDate currentDate = LocalDate.now();
+            int year = currentDate.getYear();
 
-                nombreNegocio=" "+idLayout+" SCOPE Sistemas " +nombreNegocio+ " "+prototipo.getDescPrototipo() +" Emisión "+year+".xlsx";
-                scopeResponse.setNombre( nombreNegocio);
-                scopeResponse.setFile(response);
+            nombreNegocio=" "+idLayout+" SCOPE Sistemas " +nombreNegocio+ " "+prototipo.getDescPrototipo() +" Emisión "+year+".xlsx";
+            scopeResponse.setNombre( nombreNegocio);
+            scopeResponse.setFile(response);
         } catch (IOException | BusinessException e) {
             e.printStackTrace();
         }
 
-            return scopeResponse;
+        return scopeResponse;
 
     }
 }

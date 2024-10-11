@@ -9,6 +9,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 // clase encargada de interactuar con la tabla catalogos de nuestra base de datos
 @Repository
 public interface CatalogosAdministracionRepository extends JpaRepository<ScCatalogosAdministracionModel, Long>{
@@ -37,6 +39,7 @@ public interface CatalogosAdministracionRepository extends JpaRepository<ScCatal
     Page<ScCatalogosAdministracionModel> findAllByEstatusNot(Integer estatus, Pageable page);
     ScCatalogosAdministracionModel findByIdCatalogo(Long id);
     ScCatalogosAdministracionModel findByIdCatalogoAndIdPrincipal(long id,Integer idPrincipal);
+    List<ScCatalogosAdministracionModel> findAllByIdPrototipoAndEstatusNot(Long idprototipo , Integer estatus);
 
     @Query(value = baseProjection + fromClause + whereClause,
            countQuery = countProjection + fromClause + whereClause,
