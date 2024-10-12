@@ -17,8 +17,8 @@ public class ComboLayoutsDetalleDto {
     private  String equipo;
     private String ubicacion;
     private String imagenConfiguracion;
-    private String responsable;
-    private  String numeroModelo;
+    private String responsableIt;
+    private  String modeloNumeroParte;
     private  Integer idPrototipo;
 
 
