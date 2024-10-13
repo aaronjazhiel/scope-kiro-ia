@@ -47,8 +47,8 @@ public interface ComboRepository extends JpaRepository<ComboModel, Long>{
     @Query(value ="select scc.ID_COMBO idCombo, scc.NOMBRE_COMBO nombreCombo, sc.ID_PROTOTIPO idPrototipo, count(ID_EQUIPO) cantidad " +
             "      from SC_COMBOS scc " +
             "           left join SC_COMBO_EQUIPO scce ON scc.ID_COMBO = scce.ID_COMBO " +
-            "           left join SC_CATALOGOS sc on ID_EQUIPO = ID_CATALOGO" +
-            "where (:idPrototipo IS NULL OR (sc.ID_PROTOTIPO = :idPrototipo)) "+
+            "           left join SC_CATALOGOS sc on ID_EQUIPO = ID_CATALOGO " +
+            "where sc.ID_PROTOTIPO = :idPrototipo "+
             "and scc.ESTATUS = 1 " +
             "and sc.ESTATUS = 1 " +
             "and (:combo IS NULL OR (scc.NOMBRE_COMBO  like %:combo%)) "+
