@@ -1,5 +1,5 @@
 setup:
-  releaseRefs: [ "preprod" ]
+  releaseRefs: [ "qa" ]
   featureFlagMap:
     updateGitStatusAlways: true
 
@@ -7,7 +7,7 @@ profiles:
   - springboot-web
 
 build:
-  artifact: mx-isd-scope-core-pre
+  artifact: mx-isd-scope-core-qa
   buildType: maven
 
 deploy:
@@ -28,8 +28,8 @@ deploy:
     httpsPortEnabled: true
     enabled: true
     lbRoutings:
-      stage:
-        cnames: [ wcnp-scope-core-pre.walmart.net ]
+      dev:
+        cnames: [ wcnp-scope-core-stg.walmart.net ]
   helm:
     values:
       min:
@@ -63,15 +63,16 @@ deploy:
         internalPort: "8080"
 
   stages:
-    - name: stage
-      refs: [ "preprod" ]
+    - name: dev
+      refs: [ "qa" ]
       events: [ onPush ]
       target:
-        cluster_id: [ "uscentral-stage-az-301" ]
+        cluster_id: [ "eus2-dev-a3" ]
       helm:
         values:
           env:
-            JAVA_OPTS: "-Dspring.profiles.active=dev \
+            JAVA_OPTS: "-Xms512m -Xmx1024m \
+                        -Dspring.profiles.active=dev \
                         -Dspring.config.location=classpath:/application.properties,classpath:/application.yml"
           scaling:
             min: 2
@@ -81,7 +82,7 @@ deploy:
             akeyless: true
             config:
               akeyless:
-                 path: "/Prod/WCNP/homeoffice/MX - Automation SCOPE/scope/preprod"
+                 path: "/Prod/WCNP/homeoffice/MX - Automation SCOPE/scope/dev"
             files:
               - destination: scope_db.properties
                 content: scope_db
