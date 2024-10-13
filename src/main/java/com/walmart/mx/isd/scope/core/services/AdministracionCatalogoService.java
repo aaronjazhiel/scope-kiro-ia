@@ -42,7 +42,6 @@ import com.walmart.mx.isd.scope.core.utils.Utileria;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -1033,15 +1032,8 @@ public class AdministracionCatalogoService {
             Pageable page = utileria.getPage(pageParams);
             List<Integer> valorEstatus = new ArrayList<>();
 
-            if (pageParams.getEstatus() !=null){
-                valorEstatus.add(pageParams.getEstatus());
-            }else{
-                valorEstatus.add(1);
-                valorEstatus.add(0);
-            }
-
             String responsable="N/A";
-            List<Cabecera> responseBd = comboRepository.findAllByEstatusInCombo(valorEstatus, pageParams.getIdPrototipo(),pageParams.getCombo());
+            List<Cabecera> responseBd = comboRepository.findAllActiveCombosAndDevicesByCriteria(pageParams.getIdPrototipo(), pageParams.getCombo());
 
             List<ComboEquipoDetalleClass> dtoList = new ArrayList<>();
 

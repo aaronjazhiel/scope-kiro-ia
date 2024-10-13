@@ -44,16 +44,17 @@ public interface ComboRepository extends JpaRepository<ComboModel, Long>{
 
     */
 
-    @Query(value ="select distinct  scc.ID_COMBO idCombo ,NOMBRE_COMBO nombreCombo, ID_PROTOTIPO idPrototpo ,count(ID_EQUIPO) cantidad " +
-            "            from SC_COMBOS scc " +
-            "left join SC_COMBO_EQUIPO scce  ON scc.ID_COMBO =scce.ID_COMBO " +
-            "left join SC_CATALOGOS sc on ID_EQUIPO = ID_CATALOGO" +
-            " where  ID_PROTOTIPO = :idPrototipo  " +
-            "AND :idPrototipo IS NULL OR (sc.ID_PROTOTIPO =:idPrototipo) "+
-            "and scc.ESTATUS in (:estatus) " +
-            "AND :combo IS NULL OR (scc.NOMBRE_COMBO  like %:combo%) "+
-            "group by scc.ID_COMBO,NOMBRE_COMBO,ID_PROTOTIPO having count(ID_EQUIPO)>0", nativeQuery = true)
-    List<Cabecera> findAllByEstatusInCombo(@Param("estatus") List<Integer> estatus,@Param("idPrototipo") Integer idPrototipo,@Param("combo") String combo);
+    @Query(value ="select scc.ID_COMBO idCombo, scc.NOMBRE_COMBO nombreCombo, sc.ID_PROTOTIPO idPrototipo, count(ID_EQUIPO) cantidad " +
+            "      from SC_COMBOS scc " +
+            "           left join SC_COMBO_EQUIPO scce ON scc.ID_COMBO = scce.ID_COMBO " +
+            "           left join SC_CATALOGOS sc on ID_EQUIPO = ID_CATALOGO" +
+            "where (:idPrototipo IS NULL OR (sc.ID_PROTOTIPO = :idPrototipo)) "+
+            "and scc.ESTATUS = 1 " +
+            "and sc.ESTATUS = 1 " +
+            "and (:combo IS NULL OR (scc.NOMBRE_COMBO  like %:combo%)) "+
+            "group by scc.ID_COMBO, scc.NOMBRE_COMBO, sc.ID_PROTOTIPO " +
+            "having count(ID_EQUIPO) > 0", nativeQuery = true)
+    List<Cabecera> findAllActiveCombosAndDevicesByCriteria(@Param("idPrototipo") Integer idPrototipo, @Param("combo") String combo);
 
 
 

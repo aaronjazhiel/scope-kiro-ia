@@ -51,17 +51,17 @@ import java.util.Optional;
 @Slf4j
 public class CatalogosServiceImpl implements CatalogosService{
 
-	private  final CatalogosAdministracionRepository catalogosAdministracionRepository;
-	private  final	CatalogosRepository catalogosRepository;
-	private final	 OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository;
-	private  final 	EstatusService estatusService;
-	private  final SolicitudesRepository solicitudesRepository;
+	private final CatalogosAdministracionRepository catalogosAdministracionRepository;
+	private final CatalogosRepository catalogosRepository;
+	private final OrdersLayoutsCatalogsRepository ordersLayoutsCatalogsRepository;
+	private final EstatusService estatusService;
+	private final SolicitudesRepository solicitudesRepository;
 	private final JpaLayoutRepository jpaLayoutRepository;
-	private  final ViewScEquiposPrincipalRepository viewScEquiposPrincipalRepository;
-	private  final ViewScEquiposSecundarioRepository viewScEquiposSecundarioRepository;
-	private  final Utileria utileria;
+	private final ViewScEquiposPrincipalRepository viewScEquiposPrincipalRepository;
+	private final ViewScEquiposSecundarioRepository viewScEquiposSecundarioRepository;
+	private final Utileria utileria;
 	private final OrdersLayoutsComboCatalogsRepository ordersLayoutsComboCatalogsRepository;
-	private  final ComboEquipoRepository comboEquipoRepository;
+	private final ComboEquipoRepository comboEquipoRepository;
 	private final ComboRepository comboRepository;
 
 
