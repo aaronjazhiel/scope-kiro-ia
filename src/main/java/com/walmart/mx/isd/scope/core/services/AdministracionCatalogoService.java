@@ -8,12 +8,11 @@ import com.walmart.mx.isd.scope.core.dto.ComboRequest;
 import com.walmart.mx.isd.scope.core.dto.Equipos;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.exception.BusinessException;
-import com.walmart.mx.isd.scope.core.model.Cabecera;
-import com.walmart.mx.isd.scope.core.model.ComboCabecera;
+import com.walmart.mx.isd.scope.core.model.ComboMaestro;
 import com.walmart.mx.isd.scope.core.model.ComboClass;
-import com.walmart.mx.isd.scope.core.model.ComboEquipoDetalleClass;
+import com.walmart.mx.isd.scope.core.model.ComboMaestroEquipoDetalle;
 import com.walmart.mx.isd.scope.core.model.ComboEquipoModel;
-import com.walmart.mx.isd.scope.core.model.ComboEquipoProjection;
+import com.walmart.mx.isd.scope.core.model.DevicesByComboProjection;
 import com.walmart.mx.isd.scope.core.model.ComboModel;
 import com.walmart.mx.isd.scope.core.model.ComboNegocioClass;
 import com.walmart.mx.isd.scope.core.model.ComboNegocioModel;
@@ -32,7 +31,7 @@ import com.walmart.mx.isd.scope.core.repositories.FormatosNegocioRepository;
 import com.walmart.mx.isd.scope.core.repositories.NegocioRepository;
 import com.walmart.mx.isd.scope.core.repositories.PrototipoRepository;
 import com.walmart.mx.isd.scope.core.repositories.TiposRepository;
-import com.walmart.mx.isd.scope.core.response.CatalogResponse;
+import com.walmart.mx.isd.scope.core.response.EquipoResponse;
 import com.walmart.mx.isd.scope.core.response.FormatoNegocioResponse;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
 import com.walmart.mx.isd.scope.core.response.PrototipoResponse;
@@ -50,6 +49,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -797,8 +797,8 @@ public class AdministracionCatalogoService {
         return  response;
     }
 
-    public GenericResponse<Page<ComboEquipoProjection>> getComboEquipoList(PageParams pageParams) {
-        GenericResponse<Page<ComboEquipoProjection>> response = new  GenericResponse<Page<ComboEquipoProjection>>();
+    public GenericResponse<Page<DevicesByComboProjection>> getComboEquipoList(PageParams pageParams) {
+        GenericResponse<Page<DevicesByComboProjection>> response = new  GenericResponse<>();
         try{
             if(pageParams.getIdCombo()==null){
                 throw  new Exception(" Id combo es ibligatorio");
@@ -807,7 +807,7 @@ public class AdministracionCatalogoService {
             pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"id_Catalogo");
             Pageable page = utileria.getPage(pageParams);
 
-            Page<ComboEquipoProjection> responseBd = comboEquipoRepository.findBySecondaryAll(pageParams.getIdCombo(),page);
+            Page<DevicesByComboProjection> responseBd = comboEquipoRepository.findBySecondaryAll(pageParams.getIdCombo(),page);
             response.setCode(0);
             response.setMessage("OK");
             response.setResult(responseBd);
@@ -1025,81 +1025,65 @@ public class AdministracionCatalogoService {
         return response;
     }
 
-    public GenericResponse<Page<ComboEquipoDetalleClass>> getComboDetalleEquipoList(PageParams pageParams) {
-        GenericResponse<Page<ComboEquipoDetalleClass>> response = new GenericResponse();
+    public GenericResponse<Page<ComboMaestroEquipoDetalle>> getComboDetalleEquipoList(PageParams pageParams) {
+        GenericResponse<Page<ComboMaestroEquipoDetalle>> response = new GenericResponse();
         try{
-            pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idCombo");
+            pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"ID_COMBO");
+            pageParams.setSortDir("ASC");
             Pageable page = utileria.getPage(pageParams);
-            List<Integer> valorEstatus = new ArrayList<>();
 
-            String responsable="N/A";
-            List<Cabecera> responseBd = comboRepository.findAllActiveCombosAndDevicesByCriteria(pageParams.getIdPrototipo(), pageParams.getCombo());
+            Page<ComboMaestro> comboMaestroPagina = comboRepository.findAllActiveCombosAndCountDevicesByCriteria(pageParams.getIdPrototipo(), pageParams.getCombo(), page);
 
-            List<ComboEquipoDetalleClass> dtoList = new ArrayList<>();
+            List<Integer> idComboInPage = comboMaestroPagina.stream().map(x -> x.getIdCombo()).collect(Collectors.toList());
 
-            for (Cabecera entity : responseBd) {
-                List<CatalogResponse> equipoDetalleList = new ArrayList<>();
-                List<ComboEquipoProjection> responseDeta = new ArrayList<>();
-                ComboCabecera cabecera;
+            List<ComboMaestroEquipoDetalle> resultComboEquipoDetalleList = new ArrayList<>();
 
-                cabecera = comboRepository.findProjeccionCabeceraPrototipo(entity.getIdCombo(), pageParams.getIdPrototipo(), valorEstatus, pageParams.getCombo());
-                Integer cantidad = 0;
-                if (cabecera != null) {
-                    responsable = utileria.getDistinctValues(cabecera.getResponsable());
-                    List<String> respon = Arrays.stream(responsable.split(","))
-                            .map(String::trim)  // Eliminar los espacios en blanco de cada elemento
-                            .collect(Collectors.toList());  // Convertir a una lista
-                    responseDeta = comboRepository.findBySecondaryAllByIdProtipo(entity.getIdCombo(), pageParams.getIdPrototipo(), valorEstatus, respon);
-                    responseDeta.forEach(eltDetall -> {
+            List<DevicesByComboProjection> devicesByComboList = comboRepository.findAllActiveDevicesByIdComboListAndIdPrototipo(idComboInPage, pageParams.getIdPrototipo());
+            Map<Integer, List<DevicesByComboProjection>> devicesByComboMap = devicesByComboList.stream().collect(Collectors.groupingBy(DevicesByComboProjection::getIdCombo));
 
-                        Long cantidadDispo;
-                        if (eltDetall.getCantidadDispositivo() == null) {
-                            cantidadDispo = Long.valueOf(0);
-                        } else {
-                            cantidadDispo = Long.valueOf(eltDetall.getCantidadDispositivo());
-                        }
+            for (ComboMaestro comboMaestro : comboMaestroPagina) {
+                ComboMaestroEquipoDetalle comboMaestroEquipoDetalle = new ComboMaestroEquipoDetalle();
+                comboMaestroEquipoDetalle.setIdCombo(comboMaestro.getIdCombo());
+                comboMaestroEquipoDetalle.setNombreCombo(comboMaestro.getNombreCombo());
 
-                        CatalogResponse equipoDetalle = new CatalogResponse();
-                        equipoDetalle.setIdCatalogo(Long.valueOf(eltDetall.getIdCatalogo()));
-                        equipoDetalle.setDescPrototipo(equipoDetalle.descPrototipo);
-                        equipoDetalle.setEquipo(eltDetall.getEquipo());
-                        equipoDetalle.setTipo(eltDetall.getTipo());
-                        equipoDetalle.setUbicacion(eltDetall.getUbicacion());
-                        equipoDetalle.setImagenConfiguracion(eltDetall.getImagenConfiguracion());
-                        equipoDetalle.setOpcion(eltDetall.getTipo());
-                        equipoDetalle.setModeloNumeroParte(eltDetall.getModeloNumeroParte());
-                        equipoDetalle.setProveedor(eltDetall.getProveedor());
-                        equipoDetalle.setDescripcion(eltDetall.getDescripcion());
-                        equipoDetalle.setCantidadDispositivo(cantidadDispo);
-                        equipoDetalle.setIdTipo(Long.valueOf(eltDetall.getIdTipo()));
-                        equipoDetalle.setEstatus(eltDetall.getEstatus());
-                        equipoDetalle.setDescPrototipo(eltDetall.getDescPrototipo());
-                        equipoDetalle.setIdPrototipo(Long.valueOf(eltDetall.getIdPrototipo()));
-                        equipoDetalle.setResponsableIt(eltDetall.getResponsableIT());
+                List<DevicesByComboProjection> devicesInComboList = devicesByComboMap.get(comboMaestro.getIdCombo());
 
-                        equipoDetalleList.add(equipoDetalle);
+                comboMaestroEquipoDetalle.setTotalEquipos(devicesInComboList.size());
+                comboMaestroEquipoDetalle.setResponsable(devicesByComboList
+                                                            .stream()
+                                                            .filter(y -> y.getResponsableIT() != null
+                                                                            && !y.getResponsableIT().isEmpty()
+                                                                                && y.getIdCombo().equals(comboMaestro.getIdCombo()))
+                                                            .map(x -> x.getResponsableIT().trim())
+                                                            .distinct()
+                                                            .collect(Collectors.joining(",")));
 
-                    });
-                    log.info("equipoDetalleList:{}", equipoDetalleList);
-                    cantidad = cabecera.getCantidad();
-                    responsable = utileria.getDistinctValues(cabecera.getResponsable());
+                comboMaestroEquipoDetalle.setEquipoDetalle(devicesInComboList
+                                                                .stream()
+                                                                .map(x -> EquipoResponse
+                                                                            .builder()
+                                                                                .idCatalogo(x.getIdCatalogo())
+                                                                                .idPrototipo(pageParams.getIdPrototipo())
+                                                                                .equipo(x.getEquipo())
+                                                                                .ubicacion(x.getUbicacion())
+                                                                                .imagenConfiguracion(x.getImagenConfiguracion())
+                                                                                .modeloNumeroParte(x.getModeloNumeroParte())
+                                                                                .proveedor(x.getProveedor())
+                                                                                .tipo(x.getTipo())
+                                                                                .responsableIt(x.getResponsableIT())
+                                                                                .cantidadDispositivo(x.getCantidadDispositivo())
+                                                                                .idTipo(x.getIdTipo())
+                                                                                .descripcion(x.getDescripcion())
+                                                                                .opcion(x.getOpcion())
+                                                                            .build())
+                                                                .collect(Collectors.toList()));
 
-                }
-
-                    ComboEquipoDetalleClass comboEquipoDetalleClass = new ComboEquipoDetalleClass(
-                            entity.getIdCombo(), entity.getNombreCombo(),responsable,cantidad, equipoDetalleList );
-                    dtoList.add(comboEquipoDetalleClass);
-                //}
-
-                log.info("dtoList:{}",dtoList);
+                resultComboEquipoDetalleList.add(comboMaestroEquipoDetalle);
             }
-            Page<ComboEquipoDetalleClass> paginatedPage = utileria.paginate(dtoList, page.getPageNumber(), page.getPageSize());
 
             response.setCode(0);
-            response.setMessage("ok");
-            response.setResult(paginatedPage);
-
-
+            response.setMessage("OK");
+            response.setResult(new PageImpl<>(resultComboEquipoDetalleList, comboMaestroPagina.getPageable(), comboMaestroPagina.getTotalElements()));
         }catch (Exception e){
             e.printStackTrace();
             response.setCode(-1);

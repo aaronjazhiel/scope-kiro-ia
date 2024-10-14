@@ -719,21 +719,4 @@ public class Utileria {
             return uniqueValues.stream().collect(Collectors.joining(", "));
         }
 
-    public static <T> Page<T> paginate(List<T> list, int pageNumber, int pageSize) {
-        // Crear el objeto Pageable usando el número de página y el tamaño de página proporcionados
-        Pageable pageable = PageRequest.of(pageNumber, pageSize);
-
-        // Calcular el índice inicial y final de la sublista
-        int start = (int) pageable.getOffset();
-        int end = Math.min((start + pageable.getPageSize()), list.size());
-
-        // Verificar si los índices están fuera del rango de la lista
-
-
-        // Crear la sublista correspondiente a la página solicitada
-        List<T> paginatedList = list.subList(start, end);
-
-        // Retornar la lista paginada dentro de un objeto PageImpl
-        return new PageImpl<>(paginatedList, pageable, list.size());
-    }
 }
