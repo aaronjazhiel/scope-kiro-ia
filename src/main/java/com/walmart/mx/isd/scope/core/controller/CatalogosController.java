@@ -41,6 +41,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.validation.Valid;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -307,7 +308,7 @@ public class CatalogosController {
 
 
 	@PostMapping(path = "/guardar/orden/combo/catalogo", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public GenericResponse<Boolean> saveOrderComboCatalogs(@RequestBody ComboCabeceraRequest comboCabeceraRequest) {
+	public GenericResponse<Boolean> saveOrderComboCatalogs( @Valid @RequestBody ComboCabeceraRequest comboCabeceraRequest) {
 		log.info("Request:saveOrderComboCatalogs:{}",comboCabeceraRequest );
 		GenericResponse<Boolean> responseService = catalogosService.saveOrderComboCatalogs(comboCabeceraRequest);
 		log.info("response :saveOrderComboCatalogs:{}",responseService );

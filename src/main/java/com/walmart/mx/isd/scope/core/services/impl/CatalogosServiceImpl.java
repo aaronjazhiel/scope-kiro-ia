@@ -23,13 +23,13 @@ import com.walmart.mx.isd.scope.core.repositories.CatalogosAdministracionReposit
 import com.walmart.mx.isd.scope.core.repositories.CatalogosRepository;
 import com.walmart.mx.isd.scope.core.repositories.ComboEquipoRepository;
 import com.walmart.mx.isd.scope.core.repositories.ComboRepository;
+import com.walmart.mx.isd.scope.core.repositories.DevicesByComboInScope;
 import com.walmart.mx.isd.scope.core.repositories.JpaLayoutRepository;
 import com.walmart.mx.isd.scope.core.repositories.OrdersLayoutsCatalogsRepository;
 import com.walmart.mx.isd.scope.core.repositories.OrdersLayoutsComboCatalogsRepository;
 import com.walmart.mx.isd.scope.core.repositories.SolicitudesRepository;
 import com.walmart.mx.isd.scope.core.repositories.ViewScEquiposPrincipalRepository;
 import com.walmart.mx.isd.scope.core.repositories.ViewScEquiposSecundarioRepository;
-import com.walmart.mx.isd.scope.core.repositories.DevicesByComboInScope;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
 import com.walmart.mx.isd.scope.core.services.CatalogosService;
 import com.walmart.mx.isd.scope.core.services.EstatusService;
@@ -304,9 +304,10 @@ public class CatalogosServiceImpl implements CatalogosService{
 
 				// Si no se encuentra, inicializamos uno nuevo
 				if (result == null) {
-			result = new OrdersLayoutsComboCatalogsModel();
+					result = new OrdersLayoutsComboCatalogsModel();
 					result.setIdLayouts(idLayout);
 					result.setIdCombo(elt.getIdCombo());
+					result.setCantidad(elt.getCantidad());
 				}
 
 				// Guardamos el modelo de combo actualizado en la base de datos
@@ -430,6 +431,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 				ComboLayoutsCabeceraDto comboMaestroEquipoDetalle = new ComboLayoutsCabeceraDto();
 				comboMaestroEquipoDetalle.setIdCombo(comboMaestroInScope.getIdCombo());
 				comboMaestroEquipoDetalle.setNombreCombo(comboMaestroInScope.getNombreCombo());
+				comboMaestroEquipoDetalle.setCantidad(comboMaestroInScope.getCantidad());
 
 				List<DevicesByComboInScope> devicesInComboInScopeList = devicesByComboInScopeMap.get(comboMaestroInScope.getIdOrderCombo());
 

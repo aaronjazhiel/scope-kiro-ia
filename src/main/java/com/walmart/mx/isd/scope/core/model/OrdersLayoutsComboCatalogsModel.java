@@ -36,4 +36,7 @@ public class OrdersLayoutsComboCatalogsModel implements Serializable {
 
 	@Column(name = "ID_COMBO")
 	private Integer idCombo;
+
+	@Column(name = "CANTIDAD")
+	private Integer cantidad;
 }
