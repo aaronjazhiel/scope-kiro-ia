@@ -32,14 +32,15 @@ public interface ComboRepository extends JpaRepository<ComboModel, Long>{
             "group by scc.ID_COMBO, scc.NOMBRE_COMBO, sc.ID_PROTOTIPO " +
             "having count(ID_EQUIPO) > 0";
 
-    String ASSIGNED_COMBOS_TO_SCOPE_CLAUSE = "select SOLC.ID_ORDER_COMBO idOrderCombo, pr.ID_COMBO idCombo, sc.NOMBRE_COMBO nombreCombo, COUNT(SOLC.ID_ORDER_COMBO) cantidad " +
+    String ASSIGNED_COMBOS_TO_SCOPE_CLAUSE = "select SOLC.ID_ORDER_COMBO idOrderCombo, pr.ID_COMBO idCombo, sc.NOMBRE_COMBO nombreCombo,solco.CANTIDAD " +
             "from SC_ORDER_LAYOUTS_COMBO pr " +
             "         inner join SC_ORDERS_LAYOUTS_CATALOGS SOLC on pr.ID_ORDER_COMBO = SOLC.ID_ORDER_COMBO " +
+            "         inner join SC_ORDER_LAYOUTS_COMBO SOLCO on SOLCO.ID_ORDER_COMBO = SOLC.ID_ORDER_COMBO " +
             "         inner join SC_COMBOS SC on pr.ID_COMBO = SC.ID_COMBO " +
             "         inner join SC_CATALOGOS S on S.ID_CATALOGO = SOLC.ID_CATALOGO " +
             "where pr.ID_LAYOUTS = :idLayout and SOLC.ESTATUS = 0" +
             "AND (:combo IS NULL OR (s.RESPONSABLE_TI like %:combo% OR sc.NOMBRE_COMBO like %:combo%)) " +
-            "group by SOLC.ID_ORDER_COMBO, pr.ID_COMBO, sc.NOMBRE_COMBO";
+            "group by SOLC.ID_ORDER_COMBO, pr.ID_COMBO, sc.NOMBRE_COMBO ,solco.CANTIDAD ";
 
     @Query(value = ACTIVE_COMBOS_AND_DEVICES_CLAUSE, countQuery = "SELECT COUNT(x.idCombo) FROM ("+ACTIVE_COMBOS_AND_DEVICES_CLAUSE+") x", nativeQuery = true)
     Page<ComboMaestro> findAllActiveCombosAndCountDevicesByCriteria(@Param("idPrototipo") Integer idPrototipo, @Param("combo") String combo, Pageable pageable);
