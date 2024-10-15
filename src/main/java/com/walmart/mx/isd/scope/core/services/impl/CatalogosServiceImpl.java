@@ -12,7 +12,6 @@ import com.walmart.mx.isd.scope.core.model.ComboCabecera;
 import com.walmart.mx.isd.scope.core.model.ComboEquipoModel;
 import com.walmart.mx.isd.scope.core.model.EstatusModel;
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
-import com.walmart.mx.isd.scope.core.model.NegocioModel;
 import com.walmart.mx.isd.scope.core.model.OrdersLayoutsCatalogsModel;
 import com.walmart.mx.isd.scope.core.model.OrdersLayoutsComboCatalogsModel;
 import com.walmart.mx.isd.scope.core.model.ScCatalogosAdministracionModel;
@@ -30,7 +29,7 @@ import com.walmart.mx.isd.scope.core.repositories.OrdersLayoutsComboCatalogsRepo
 import com.walmart.mx.isd.scope.core.repositories.SolicitudesRepository;
 import com.walmart.mx.isd.scope.core.repositories.ViewScEquiposPrincipalRepository;
 import com.walmart.mx.isd.scope.core.repositories.ViewScEquiposSecundarioRepository;
-import com.walmart.mx.isd.scope.core.repositories.catalogoLayoutProjeccion;
+import com.walmart.mx.isd.scope.core.repositories.DevicesByComboInScope;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
 import com.walmart.mx.isd.scope.core.services.CatalogosService;
 import com.walmart.mx.isd.scope.core.services.EstatusService;
@@ -43,9 +42,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -396,127 +396,82 @@ public class CatalogosServiceImpl implements CatalogosService{
 		return responseService;
 	}
 
-
-
 	@Override
-	public GenericResponse<Page<ComboLayoutsCabeceraDto>> getOrderComboCatalogs(Integer idLayout,String grupo,PageParams pageParams) {
-		GenericResponse<Page<ComboLayoutsCabeceraDto>> responseService = new GenericResponse<>();
+	public GenericResponse<Page<ComboLayoutsCabeceraDto>> getOrderComboCatalogs(Integer idLayout, String grupo, PageParams pageParams) {
+		GenericResponse<Page<ComboLayoutsCabeceraDto>> response = new GenericResponse<>();
+
 		try{
-
-			String combo = pageParams.getCombo();
-
-			Page<NegocioModel> responseBd;
-			pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"IdLayout");
+			pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"ID_COMBO");
+			pageParams.setSortDir("ASC");
 			//crear utileria para simplificar codigo
 			Pageable page = utileria.getPage(pageParams);
 
-
-			List<Integer>status = new ArrayList<>();
-			List<ComboLayoutsCabeceraDto> comboLayoutsCabeceraDtoList = new ArrayList<>();
-			List<OrdersLayoutsComboCatalogsModel> orderCabecera = new ArrayList<>();
 			if(idLayout==null){
-				throw new Exception(" idLayout  es obligatorio ");
+				throw new Exception("idLayout es requerido");
 			}
+
 			LayoutsModel layout = jpaLayoutRepository.getById(idLayout);
-			if (layout==null) {
-				throw new Exception("no se encuent ra el idLayout ");
+			if (layout == null) {
+				throw new Exception("idLayout no existe");
 			}
 
+			Page<ComboCabecera> comboMaestroPagina = comboRepository.findCombosAssignedToScopeByIdLayoutAndDesc(idLayout, pageParams.getCombo(), page);
 
-			List<String> lista=catalogosRepository.findNombreAll();
+			List<Integer> idOrderComboInPage = comboMaestroPagina.stream().map(x -> x.getIdOrderCombo()).collect(Collectors.toList());
 
-			if (grupo==null||grupo.contains("PROTOTIPOS")||grupo.equals("MX-SCOPE-ADMIN")) {
-				lista=lista;
-			}else if (grupo.contains("PLATAFORMAS")) {
-				lista.remove("UPS");
-				lista.remove("TELECOMUNICACIONES");
-				lista.remove("TELEFONIA");
-			}else if (grupo.contains("GUIAS")) {
-				lista.clear();
-				lista.add("UPS");
-			}else if (grupo.contains("TELECOMUNICACIONES")) {
-				//solo //('TELECOMUNICACIONES', 'TELEFONIA
-				lista.clear();
-				lista.add("TELECOMUNICACIONES");
-				lista.add("TELEFONIA");
+			List<DevicesByComboInScope> devicesByComboInScopeList = ordersLayoutsCatalogsRepository.findAllDevicesFromComboAssignedToScope(idLayout, idOrderComboInPage);
+			Map<Integer, List<DevicesByComboInScope>> devicesByComboInScopeMap = devicesByComboInScopeList
+																					.stream()
+																					.collect(Collectors.groupingBy(DevicesByComboInScope::getIdOrderCombo));
 
-			}
-			status.add(1);
-			Integer idPrototipo = layout.getIdPrototipo();
+			List<ComboLayoutsCabeceraDto> resultComboEquipoDetalleInScopeList = new ArrayList<>();
 
+			for (ComboCabecera comboMaestroInScope : comboMaestroPagina){
+				ComboLayoutsCabeceraDto comboMaestroEquipoDetalle = new ComboLayoutsCabeceraDto();
+				comboMaestroEquipoDetalle.setIdCombo(comboMaestroInScope.getIdCombo());
+				comboMaestroEquipoDetalle.setNombreCombo(comboMaestroInScope.getNombreCombo());
 
-			orderCabecera = ordersLayoutsComboCatalogsRepository.findByIdLayouts(Long.valueOf(idLayout));
+				List<DevicesByComboInScope> devicesInComboInScopeList = devicesByComboInScopeMap.get(comboMaestroInScope.getIdOrderCombo());
 
-			if (orderCabecera ==null){
-				throw new Exception("no se encuentra informacion relacionada al idLayout ");
-			}
+				comboMaestroEquipoDetalle.setTotalEquipos(devicesInComboInScopeList.size());
+				comboMaestroEquipoDetalle.setResponsable(devicesInComboInScopeList
+															.stream()
+															.filter(y -> y.getResponsableIt() != null
+																			&& !y.getResponsableIt().isEmpty()
+																					&& y.getIdOrderCombo().equals(comboMaestroInScope.getIdOrderCombo()))
+															.map(x -> x.getResponsableIt().trim())
+															.distinct()
+															.collect(Collectors.joining(",")));
 
-			log.info("response bd :{}",orderCabecera);
+				comboMaestroEquipoDetalle.setComboLayoutsDetalleDtos(devicesInComboInScopeList
+																				.stream()
+																				.map(x -> ComboLayoutsDetalleDto
+																							.builder()
+																								.idCatalogo(x.getIdCatalogo())
+																								.idPrototipo(pageParams.getIdPrototipo())
+																								.equipo(x.getEquipo())
+																								.ubicacion(x.getUbicacion())
+																								.imagenConfiguracion(x.getImagenConfiguracion())
+																								.modeloNumeroParte(x.getModeloNumeroParte())
+																								.tipo(x.getTipo())
+																								.responsableIt(x.getResponsableIt())
+																								.cantidadDispositivo(x.getCantidadDispositivo())
+																							.build())
+																				.collect(Collectors.toList()));
 
-
-			for (OrdersLayoutsComboCatalogsModel cab : orderCabecera) {
-				ComboCabecera cabeceraProjecion = comboRepository.findProjeccionCabeceraLayout(Math.toIntExact(cab.getIdCombo()), Math.toIntExact(cab.getIdLayouts()),idPrototipo,combo);
-
-				if (cabeceraProjecion!=null){
-					ComboLayoutsCabeceraDto comboLayoutsCabeceraDto = new ComboLayoutsCabeceraDto();
-					comboLayoutsCabeceraDto.setIdCombo(cab.getIdCombo());
-					comboLayoutsCabeceraDto.setIdLayouts(cab.getIdLayouts());
-					comboLayoutsCabeceraDto.setNombreCombo(cabeceraProjecion.getNombreCombo());
-					comboLayoutsCabeceraDto.setCantidad(cabeceraProjecion.getCantidad());
-					comboLayoutsCabeceraDto.setResponsable(utileria.getDistinctValues(cabeceraProjecion.getResponsable()));
-					List<ComboLayoutsDetalleDto> listComboDetalle= new ArrayList<>();
-					List<String> respon= Arrays.asList(comboLayoutsCabeceraDto.getResponsable().split(","));
-					log.info("respon:{}",respon);
-					List<catalogoLayoutProjeccion> detalle = ordersLayoutsCatalogsRepository.findByIdLayoutsAndIdOrderCombo(cab.getIdLayouts(), cab.getIdOrderCombo(), Long.valueOf(idPrototipo),respon);
-
-					log.info("detalle  flujo:{}", detalle);
-					for (catalogoLayoutProjeccion dtl : detalle) {
-						if (lista.contains(dtl.getTipo())) {
-							ComboLayoutsDetalleDto comboLayoutsDetalleDto= new ComboLayoutsDetalleDto();
-									comboLayoutsDetalleDto.setTipo(dtl.getTipo());
-									comboLayoutsDetalleDto.setIdOrderCombo(dtl.getidOrderCOmbo());
-									comboLayoutsDetalleDto.setIdOrden(dtl.getIdOrder());
-							comboLayoutsDetalleDto.setIdCatalogo(Math.toIntExact(dtl.getIdCatalogo()));
-									comboLayoutsDetalleDto.setEquipo(dtl.getEquipo());
-									comboLayoutsDetalleDto.setUbicacion(dtl.getUbicacion());
-									comboLayoutsDetalleDto.setCantidadDispositivos(dtl.getCantidad());
-									comboLayoutsDetalleDto.setImagenConfiguracion(dtl.getImagenConfiguracion());
-									comboLayoutsDetalleDto.setResponsableIt(dtl.getResponsable());
-									comboLayoutsDetalleDto.setModeloNumeroParte(dtl.getNumeroModelo());
-							comboLayoutsDetalleDto.setEstatus(dtl.getEstatus());
-									comboLayoutsCabeceraDto.setCantidad(dtl.getCantidad());
-									comboLayoutsDetalleDto.setIdPrototipo(dtl.getIdPrototipo());
-							listComboDetalle.add(comboLayoutsDetalleDto);
-						}
-					comboLayoutsCabeceraDto.setComboLayoutsDetalleDtos(listComboDetalle);
-					}
-
-					comboLayoutsCabeceraDto.setTotalEquipos(listComboDetalle.size());
-					comboLayoutsCabeceraDtoList.add(comboLayoutsCabeceraDto);
-				}
+				resultComboEquipoDetalleInScopeList.add(comboMaestroEquipoDetalle);
 			}
 
-			int start = (int) page.getOffset();
-			int end = Math.min((start + page.getPageSize()), comboLayoutsCabeceraDtoList.size());
-			List<ComboLayoutsCabeceraDto> pagedItems = comboLayoutsCabeceraDtoList.subList(start, end);
-
-
-			Page<ComboLayoutsCabeceraDto> pagedResponse = new PageImpl<>(pagedItems, page, comboLayoutsCabeceraDtoList.size());
-
-
-			responseService.setCode(0);
-			responseService.setMessage("OK");
-			responseService.setResult(pagedResponse);
-
+			response.setCode(0);
+			response.setMessage("OK");
+			response.setResult(new PageImpl<>(resultComboEquipoDetalleInScopeList, comboMaestroPagina.getPageable(), comboMaestroPagina.getTotalElements()));
 		}catch (Exception e) {
 			e.printStackTrace();
-			responseService.setCode(-1);
-			responseService.setMessage(e.getMessage());
+			response.setCode(-1);
+			response.setMessage(e.getMessage());
 		}
-		return responseService;
+
+		return response;
 	}
+
 }
-
-
-
-

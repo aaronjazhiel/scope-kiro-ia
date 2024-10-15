@@ -18,6 +18,8 @@ public interface ComboRepository extends JpaRepository<ComboModel, Long>{
 
     ComboModel findByIdCombo(Integer id);
 
+    ComboModel findByNombreCombo(String combo);
+
     String ACTIVE_COMBOS_AND_DEVICES_CLAUSE = "select distinct scc.ID_COMBO idCombo, scc.NOMBRE_COMBO nombreCombo, " +
             "                                                  sc.ID_PROTOTIPO idPrototipo, count(DISTINCT ID_EQUIPO) cantidad " +
             "      from SC_COMBOS scc " +
@@ -29,6 +31,15 @@ public interface ComboRepository extends JpaRepository<ComboModel, Long>{
             "   and (:combo IS NULL OR (scc.NOMBRE_COMBO like %:combo% OR sc.RESPONSABLE_TI like %:combo%)) "+
             "group by scc.ID_COMBO, scc.NOMBRE_COMBO, sc.ID_PROTOTIPO " +
             "having count(ID_EQUIPO) > 0";
+
+    String ASSIGNED_COMBOS_TO_SCOPE_CLAUSE = "select SOLC.ID_ORDER_COMBO idOrderCombo, pr.ID_COMBO idCombo, sc.NOMBRE_COMBO nombreCombo, COUNT(SOLC.ID_ORDER_COMBO) cantidad " +
+            "from SC_ORDER_LAYOUTS_COMBO pr " +
+            "         inner join SC_ORDERS_LAYOUTS_CATALOGS SOLC on pr.ID_ORDER_COMBO = SOLC.ID_ORDER_COMBO " +
+            "         inner join SC_COMBOS SC on pr.ID_COMBO = SC.ID_COMBO " +
+            "         inner join SC_CATALOGOS S on S.ID_CATALOGO = SOLC.ID_CATALOGO " +
+            "where pr.ID_LAYOUTS = :idLayout and SOLC.ESTATUS = 0" +
+            "AND (:combo IS NULL OR (s.RESPONSABLE_TI like %:combo% OR sc.NOMBRE_COMBO like %:combo%)) " +
+            "group by SOLC.ID_ORDER_COMBO, pr.ID_COMBO, sc.NOMBRE_COMBO";
 
     @Query(value = ACTIVE_COMBOS_AND_DEVICES_CLAUSE, countQuery = "SELECT COUNT(x.idCombo) FROM ("+ACTIVE_COMBOS_AND_DEVICES_CLAUSE+") x", nativeQuery = true)
     Page<ComboMaestro> findAllActiveCombosAndCountDevicesByCriteria(@Param("idPrototipo") Integer idPrototipo, @Param("combo") String combo, Pageable pageable);
@@ -42,27 +53,14 @@ public interface ComboRepository extends JpaRepository<ComboModel, Long>{
             "       AND c.ID_PROTOTIPO = :idPrototipo" , nativeQuery = true)
     List<DevicesByComboProjection> findAllActiveDevicesByIdComboListAndIdPrototipo(@Param("idComboList") List<Integer> idComboList, @Param("idPrototipo") Integer idPrototipo);
 
-
+    @Query(value = ASSIGNED_COMBOS_TO_SCOPE_CLAUSE, countQuery = "SELECT COUNT(x.idCombo) FROM ("+ASSIGNED_COMBOS_TO_SCOPE_CLAUSE+") x", nativeQuery = true)
+    Page<ComboCabecera> findCombosAssignedToScopeByIdLayoutAndDesc(@Param("idLayout") Integer idLayout, @Param("combo") String combo, Pageable pageable);
 
     Page<ComboModel> findAllByEstatusIn(@Param("estatus") List<Integer> estatus, Pageable pageable);
-
-
-
 
     @Query("SELECT  COUNT(es) as cantidad  FROM ComboModel e " +
             "LEFT JOIN ComboEquipoModel es on e.idCombo=es.idCombo " +
             "WHERE e.idCombo=:idCombo and e.estatus IN (:estatus)")
     Integer findCount(@Param("idCombo") Integer idCombo,@Param("estatus") List<Integer> estatus);
 
-
-
-
-    ComboModel findByNombreCombo(String combo);
-
-    @Query(value = " select  pr.ID_LAYOUTS ,sc.NOMBRE_COMBO nombreCombo,COUNT(SOLC.ID_ORDER_COMBO) cantidad,pr.ID_COMBO,   STRING_AGG(  s.RESPONSABLE_TI, ',') WITHIN GROUP (ORDER BY s.RESPONSABLE_TI) responsable from SC_ORDER_LAYOUTS_COMBO  pr\n" +
-            "inner join SC_ORDERS_LAYOUTS_CATALOGS SOLC on pr.ID_ORDER_COMBO = SOLC.ID_ORDER_COMBO  left join  SC_COMBOS SC on pr.ID_COMBO = SC.ID_COMBO  inner join SC_CATALOGOS S on S.ID_CATALOGO = SOLC.ID_CATALOGO  " +
-            "where pr.ID_LAYOUTS=:idLayouts and pr.ID_COMBO = :idCombo  and s.ID_PROTOTIPO =:idPrototipo " +
-            "AND (:combo IS NULL OR (s.RESPONSABLE_TI like %:combo% OR sc.NOMBRE_COMBO like %:combo%))"+
-            "group by  pr.ID_LAYOUTS,pr.ID_COMBO,sc.NOMBRE_COMBO, pr.ID_LAYOUTS, pr.ID_COMBO", nativeQuery = true)
-    ComboCabecera findProjeccionCabeceraLayout(@Param("idCombo") Integer idCombo,@Param("idLayouts") Integer idLayouts,@Param("idPrototipo") Integer idPrototipo,@Param("combo") String combo);
 }

@@ -14,6 +14,14 @@ import org.springframework.transaction.annotation.Transactional;
 // clase encargada de interactuar con la tabla ordersLayoutsCatalogos de nuestra base de datos
 @Repository
 public interface OrdersLayoutsCatalogsRepository extends JpaRepository<OrdersLayoutsCatalogsModel, Long>{
+
+	String DEVICES_FROM_COMBO_ASSIGNED_TO_SCOPE_CLAUSE = "select SOLC.ID_ORDER_COMBO idOrderCombo, SOLC.ID_CATALOGO idCatalogo ,sc.ID_PROTOTIPO idPrototipo, " +
+			"       sc.EQUIPO, st.NOMBRE tipo, sc.ubicacion ubicacion, sc.imagen_configuracion imagenConfiguracion, sc.RESPONSABLE_TI responsableIt, " +
+			"       sc.MODELO_NUMERO_PARTE modeloNumeroParte, SOLC.CANTIDAD_DISPOSITIVOS cantidadDispositivo " +
+			"from SC_ORDERS_LAYOUTS_CATALOGS SOLC " +
+			"    inner join SC_CATALOGOS SC on SC.ID_CATALOGO = SOLC.ID_CATALOGO " +
+			"    inner join SC_TIPOS ST on ST.ID_TIPO = SC.ID_TIPO " +
+			"where SOLC.ESTATUS = 0 and ID_LAYOUTS = :idLayout and ID_ORDER_COMBO in :idOrderComboList";
 	
 // peticion que trae una lista de layouts con base en su id	
 	List<OrdersLayoutsCatalogsModel> findByIdLayouts(Long idLayouts);
@@ -29,19 +37,9 @@ public interface OrdersLayoutsCatalogsRepository extends JpaRepository<OrdersLay
 	@Query(value = "UPDATE SC_ORDERS_LAYOUTS_CATALOGS SET ESTATUS = :idEstatus ,CANTIDAD_DISPOSITIVOS=0  WHERE ID_LAYOUTS = :idLayout", nativeQuery = true)
 	void updateDesactivacionByIdLayout(Long idLayout, Integer idEstatus);
 
-
-	@Query(value = "select ol.ID_ORDER_COMBO idOrderCombo,ol.ID_ORDER idOrder ,ol.ID_LAYOUTS idLayouts ,ol.ID_CATALOGO idCatalogo ,sc.ID_PROTOTIPO idPrototipo ,sc.tipo tipo ,sc.EQUIPO equipo ,st.NOMBRE nombre ,sc.ubicacion ubicacion ," +
-			" sc.imagen_configuracion imagenConfiguracion ,sc.RESPONSABLE_TI responsable ,sc.MODELO_NUMERO_PARTE numeroModelo ," +
-			"ol.CANTIDAD_DISPOSITIVOS cantidad ,sc.ESTATUS estatus from SC_ORDERS_LAYOUTS_CATALOGS ol " +
-			" inner join SC_CATALOGOS SC on SC.ID_CATALOGO = ol.ID_CATALOGO " +
-			" inner join SC_TIPOS ST on ST.ID_TIPO = SC.ID_TIPO " +
-			"where ol.ESTATUS = 0 and ID_LAYOUTS=:idLayout and ID_ORDER_COMBO = :idOrderCombo and ID_PROTOTIPO=:idPrototipo " +
-			"AND sc.RESPONSABLE_TI in (:combo) ", nativeQuery = true)
-	List<catalogoLayoutProjeccion> findByIdLayoutsAndIdOrderCombo(@Param("idLayout") Long idLayouts, @Param("idOrderCombo") Long idOrderCombo,@Param("idPrototipo") Long idPrototipo,@Param("combo") List<String> combo);
+	@Query(value = DEVICES_FROM_COMBO_ASSIGNED_TO_SCOPE_CLAUSE, countQuery = "SELECT COUNT(x.idOrderCombo) FROM ("+DEVICES_FROM_COMBO_ASSIGNED_TO_SCOPE_CLAUSE+") x", nativeQuery = true)
+	List<DevicesByComboInScope> findAllDevicesFromComboAssignedToScope(@Param("idLayout") Integer idLayout, @Param("idOrderComboList") List<Integer> idOrderComboList);
 
 	List<OrdersLayoutsCatalogsModel>findAllByIdOrderComboIn(List<Integer> ids);
-
-List<OrdersLayoutsCatalogsModel>findAllByIdOrderCombo(Integer id);
-
 
 }
