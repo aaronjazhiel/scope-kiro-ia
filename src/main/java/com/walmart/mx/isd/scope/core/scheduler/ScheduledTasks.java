@@ -27,20 +27,38 @@ public class ScheduledTasks {
 
 	@Autowired
 	CatalogosService catalogosService;
-	
-//	@Scheduled(cron = "0 0/30 * * * *", zone = "America/Mexico_City")
-	public void cargarCatalogos() throws IOException, ParseException {
-		cargaArchivossupercenter();
-		cargaArchivoswalmart();
-		cargaArchivosbae();
-		cargaArchivosbogedaemision();
-		cargaArchivosbodega();
-		cargaArchivossams();
+
+
+
+	public void cargarCatalogos(Integer tipo) throws IOException, ParseException {
+
+		switch (tipo){
+			case 1 :
+				cargaArchivossupercenter();
+				break;
+			case 2:
+				cargaArchivoswalmart();
+				break;
+			case  3 :
+				cargaArchivosbae();
+				break;
+			case 4 :
+				cargaArchivosbogedaemision();
+				break;
+			case 5:
+				cargaArchivosbodega();
+				break;
+			case 6 :
+				cargaArchivossams();
+				break;
+		}
+
 		log.info("Termina TODO");
 
-		
-		
+
+
 	}
+
 
 //	@Scheduled(cron = "0 0/5 * * * *", zone = "America/Mexico_City")
 	public void cargaArchivosbae() throws IOException, ParseException {
