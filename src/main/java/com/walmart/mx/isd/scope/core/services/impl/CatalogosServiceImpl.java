@@ -287,6 +287,11 @@ public class CatalogosServiceImpl implements CatalogosService{
 				throw new BusinessException("Este scope ya cuenta con equipos registrados previamente " + idLayout);
 			}
 
+			if (rechazo != null && totalEquipo>0) {
+				log.info("cambio de estado a pendiente : {}", idLayout);
+				jpaLayoutRepository.estatusPendienteAprobacion(idLayout);
+			}
+
 			// Validar que todos los valores de cantidades sean mayores a 1 (suponiendo que este método lo hace)
 			ordersLayoutsCatalogsRepository.updateDesactivacionByIdLayout(Long.valueOf(request.getIdLayout()), 1);
 			Optional<EstatusModel> estatus = estatusService.findByIdEstatus(0);
