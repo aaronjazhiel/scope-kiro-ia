@@ -2,6 +2,7 @@ package com.walmart.mx.isd.scope.core.repositories;
 
 import com.walmart.mx.isd.scope.core.model.ComboEquipoModel;
 import com.walmart.mx.isd.scope.core.model.DevicesByComboProjection;
+import com.walmart.mx.isd.scope.core.model.DevicesCountProjection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -42,9 +43,12 @@ public interface ComboEquipoRepository extends JpaRepository<ComboEquipoModel, L
 
 
 
-    @Query(value = "select * from SC_COMBO_EQUIPO e INNER  JOIN SC_CATALOGOS c   on  e.ID_EQUIPO=ID_CATALOGO where e.ID_COMBO=:idCombo AND c.ID_PROTOTIPO=:idPrototipo AND c.ESTATUS =1", nativeQuery = true)
-//    @Query(value = "select  e from ComboEquipoModel   e inner join  ScCatalogosModel p on e.idEquipo = p.idCatalogo where e.idCombo=:idCombo AND p.idPrototipo=:idPrototipo ")
-    List<ComboEquipoModel> findAllByIdComboAndIdPtotipo(@Param("idCombo") Integer idCombo,@Param("idPrototipo") Integer idPrototipo);
+    @Query(value = "select e.ID_EQUIPO idEquipo, c.CANTIDAD_DISPOSITIVO cantidadDispositivo from SC_COMBO_EQUIPO e " +
+            "           INNER JOIN SC_CATALOGOS c on e.ID_EQUIPO=ID_CATALOGO " +
+            "       where e.ID_COMBO=:idCombo " +
+            "           AND c.ID_PROTOTIPO=:idPrototipo " +
+            "           AND c.ESTATUS =1", nativeQuery = true)
+    List<DevicesCountProjection> findAllByIdComboAndIdPrototipo(@Param("idCombo") Integer idCombo, @Param("idPrototipo") Integer idPrototipo);
 
 
     List<ComboEquipoModel> findAllByIdCombo(@Param("idCombo") Integer idCombo);

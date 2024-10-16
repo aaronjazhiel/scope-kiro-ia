@@ -7,7 +7,7 @@ import com.walmart.mx.isd.scope.core.dto.OrdersLayoutsDTO;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.exception.BusinessException;
 import com.walmart.mx.isd.scope.core.model.ComboCabecera;
-import com.walmart.mx.isd.scope.core.model.ComboEquipoModel;
+import com.walmart.mx.isd.scope.core.model.DevicesCountProjection;
 import com.walmart.mx.isd.scope.core.model.EstatusModel;
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
 import com.walmart.mx.isd.scope.core.model.OrdersLayoutsCatalogsModel;
@@ -223,14 +223,14 @@ public class CatalogosServiceImpl implements CatalogosService{
 				OrdersLayoutsComboCatalogsModel orderComboBd = ordersLayoutsComboCatalogsRepository.save(result);
 
 				// Obtenemos los equipos asociados al combo
-				for (ComboEquipoModel combo : comboEquipoRepository.findAllByIdComboAndIdPtotipo(orderComboBd.getIdCombo(),valor.getIdPrototipo())) {
+				for (DevicesCountProjection combo : comboEquipoRepository.findAllByIdComboAndIdPrototipo(orderComboBd.getIdCombo(),valor.getIdPrototipo())) {
 					OrdersLayoutsCatalogsModel ordersLayoutsCatalogsModel = new OrdersLayoutsCatalogsModel();
 					// Seteamos los valores en el modelo
 					ordersLayoutsCatalogsModel.setIdLayouts(idLayout);
 					ordersLayoutsCatalogsModel.setIdCatalogo(Long.valueOf(combo.getIdEquipo()));
 					ordersLayoutsCatalogsModel.setEstatus(0);
 					ordersLayoutsCatalogsModel.setIdEstatus(estatus.get());
-					ordersLayoutsCatalogsModel.setCantidadDispositivos(String.valueOf(elt.getCantidad()));
+					ordersLayoutsCatalogsModel.setCantidadDispositivos(combo.getCantidadDispositivo() != null ? String.valueOf(combo.getCantidadDispositivo()) : null);
 					ordersLayoutsCatalogsModel.setIdOrderCombo(Math.toIntExact(orderComboBd.getIdOrderCombo()));
 
 					// Añadimos el modelo a la lista para el batch insert
