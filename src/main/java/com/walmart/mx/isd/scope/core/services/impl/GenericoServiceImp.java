@@ -28,6 +28,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.time.LocalDate;
@@ -80,6 +81,7 @@ public class GenericoServiceImp implements GenericoService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public ScopeResponse exportScope(Integer idLayout) {
         ScopeResponse scopeResponse = new ScopeResponse();
         List<ScCatalogosAdministracionModel> model = new ArrayList<>();
@@ -110,14 +112,9 @@ public class GenericoServiceImp implements GenericoService {
         for (OrdersLayoutsCatalogsModel detalle : detalleOrdenes) {
             ScCatalogosAdministracionModel catalogo = catalogosMap.get(detalle.getIdCatalogo());
 
-            if (catalogo != null) {
-                Long cantidad = Long.parseLong(detalle.getCantidadDispositivos())*catalogo.getCantidadDispositivo();
+            Long cantidad = catalogo.getCantidadDispositivo()==0?1L:catalogo.getCantidadDispositivo();
+                 cantidad = Long.parseLong(detalle.getCantidadDispositivos())*cantidad;
                 catalogo.setCantidadDispositivo(cantidad);
-            } else {
-                ScCatalogosAdministracionModel nuevoCatalogo = catalogosAdministracionRepository.findByIdCatalogo(detalle.getIdCatalogo());
-                nuevoCatalogo.setCantidadDispositivo(Long.parseLong(detalle.getCantidadDispositivos()));
-                model.add(nuevoCatalogo);
-            }
         }
 
 
@@ -154,8 +151,6 @@ public class GenericoServiceImp implements GenericoService {
         } catch (IOException | BusinessException e) {
             e.printStackTrace();
         }
-
         return scopeResponse;
-
     }
 }
