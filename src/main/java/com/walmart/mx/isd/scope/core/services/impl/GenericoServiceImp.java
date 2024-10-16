@@ -33,6 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -91,34 +92,28 @@ public class GenericoServiceImp implements GenericoService {
             log.error( "no se encuentra informacion para el id"+idLayout);
         }
 
-
         List<ScCatalogosAdministracionModel> catalogobyPrototipo = catalogosAdministracionRepository.findAllByIdPrototipoAndEstatusNot(Long.valueOf(layoutModel.getIdPrototipo()), 2);
         model.addAll(catalogobyPrototipo);
 
         List<OrdersLayoutsComboCatalogsModel> orderCabecera = ordersLayoutsComboCatalogsRepository.findByIdLayouts(Long.valueOf(idLayout));
-        List<Integer> orderComboIds = new ArrayList<>();
+        Map<Integer,Integer> orderComboIdsMap = new HashMap<>();
         for (OrdersLayoutsComboCatalogsModel ordersLayoutsComboCatalogsModel : orderCabecera) {
             Long idOrderCombo = ordersLayoutsComboCatalogsModel.getIdOrderCombo();
-            orderComboIds.add(Math.toIntExact(idOrderCombo));
+            orderComboIdsMap.put(idOrderCombo.intValue(), ordersLayoutsComboCatalogsModel.getCantidad());
         }
 
-        List<OrdersLayoutsCatalogsModel> detalleOrdenes = ordersLayoutsCatalogsRepository.findAllByIdOrderComboIn(orderComboIds);
+        List<OrdersLayoutsCatalogsModel> detalleOrdenes = ordersLayoutsCatalogsRepository.findAllByIdOrderComboIn(orderComboIdsMap.keySet().stream().collect(Collectors.toList()));
 
         // Mapear el ID de los catálogos para no repetir búsquedas
         Map<Long, ScCatalogosAdministracionModel> catalogosMap = model.stream()
                 .collect(Collectors.toMap(ScCatalogosAdministracionModel::getIdCatalogo, catalogo -> catalogo));
 
         // Modificar o agregar los elementos de 'detalleOrdenes' a 'model'
-        for (OrdersLayoutsCatalogsModel detalle : detalleOrdenes) {
+        detalleOrdenes.forEach(detalle -> {
             ScCatalogosAdministracionModel catalogo = catalogosMap.get(detalle.getIdCatalogo());
-
-            Long cantidad = catalogo.getCantidadDispositivo()==0?1L:catalogo.getCantidadDispositivo();
-                 cantidad = Long.parseLong(detalle.getCantidadDispositivos())*cantidad;
-                catalogo.setCantidadDispositivo(cantidad);
-        }
-
-
-
+            Long cantidad = Long.parseLong(detalle.getCantidadDispositivos()) * orderComboIdsMap.get(detalle.getIdOrderCombo());
+            catalogo.setCantidadDispositivo(cantidad);
+        });
 
         //merge de total de cagatlof vs catalgoos modificados
         String nombreNegocio=prototipoRepository.findidNegocioByPrototipo(layoutModel.getIdPrototipo());
@@ -135,8 +130,6 @@ public class GenericoServiceImp implements GenericoService {
         scopeRequest.setCatalogo(model);
         scopeRequest.setComentarios(comentarios);
         scopeRequest.setUsuarioPropietario(layoutModel.getUsrPropietario());
-
-
 
         byte[] response = new byte[0];
         try {
