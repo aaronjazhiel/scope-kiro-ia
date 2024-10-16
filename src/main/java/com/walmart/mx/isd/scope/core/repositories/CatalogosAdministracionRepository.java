@@ -38,7 +38,6 @@ public interface CatalogosAdministracionRepository extends JpaRepository<ScCatal
 
     Page<ScCatalogosAdministracionModel> findAllByEstatusNot(Integer estatus, Pageable page);
     ScCatalogosAdministracionModel findByIdCatalogo(Long id);
-    ScCatalogosAdministracionModel findByIdCatalogoAndIdPrincipal(long id,Integer idPrincipal);
     List<ScCatalogosAdministracionModel> findAllByIdPrototipoAndEstatusNot(Long idprototipo , Integer estatus);
 
     @Query(value = baseProjection + fromClause + whereClause,

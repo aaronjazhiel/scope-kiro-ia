@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 import org.springframework.lang.Nullable;
 
-import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -73,7 +72,4 @@ public class ScCatalogosAdministracionModel {
 
 	@Column(name = "ID_TIPO")
 	private Long idTipo;
-
-	@Column(name = "ID_PRINCIPAL")
-	private Integer idPrincipal;
 }
