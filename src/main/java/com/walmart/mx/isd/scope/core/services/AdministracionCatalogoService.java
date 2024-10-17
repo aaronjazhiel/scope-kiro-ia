@@ -9,7 +9,9 @@ import com.walmart.mx.isd.scope.core.dto.Equipos;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.exception.BusinessException;
 import com.walmart.mx.isd.scope.core.model.ComboClass;
+import com.walmart.mx.isd.scope.core.model.ComboDevicesCountProjection;
 import com.walmart.mx.isd.scope.core.model.ComboEquipoModel;
+import com.walmart.mx.isd.scope.core.model.ComboFormatoNegocioProjection;
 import com.walmart.mx.isd.scope.core.model.ComboMaestro;
 import com.walmart.mx.isd.scope.core.model.ComboMaestroEquipoDetalle;
 import com.walmart.mx.isd.scope.core.model.ComboModel;
@@ -753,42 +755,50 @@ public class AdministracionCatalogoService {
         GenericResponse<Page<ComboClass>> response = new  GenericResponse<>();
 
         try{
-            utileria.getCatFormato();
-            List<Integer> valorEstatus = new ArrayList<>();
-
-            pageParams.setSort((pageParams.getSort()!=null)?pageParams.getSort():"idCombo");
+            pageParams.setSort("ID_COMBO");
+            pageParams.setSortDir("DESC");
             Pageable page = utileria.getPage(pageParams);
-            if (pageParams.getEstatus() !=null){
-                valorEstatus.add(pageParams.getEstatus());
-            }else{
-                valorEstatus.add(1);
-                valorEstatus.add(0);
+
+            Page<ComboDevicesCountProjection> comboDevicesCountMaestro = comboRepository.findAllCombosInAdmin(page);
+
+            List<Integer> comboIdList = comboDevicesCountMaestro.stream().map(x -> x.getIdCombo()).collect(Collectors.toList());
+            Map<Integer, List<ComboFormatoNegocioProjection>> mapComboFormatoNegocio = comboRepository.findAllFormatoNegocioByComboList(comboIdList).stream().collect(Collectors.groupingBy(ComboFormatoNegocioProjection::getIdCombo));
+
+            List<ComboClass> result = new ArrayList<>();
+
+            for (ComboDevicesCountProjection entity : comboDevicesCountMaestro) {
+                List<ComboFormatoNegocioProjection> comboFormatoNegocioList = mapComboFormatoNegocio.get(entity.getIdCombo());
+
+                List<ComboNegocioClass> comboFormatoNegocioResult = null;
+                if(comboFormatoNegocioList != null && !comboFormatoNegocioList.isEmpty()){
+                    comboFormatoNegocioResult = comboFormatoNegocioList
+                                                                .stream()
+                                                                .map(x -> ComboNegocioClass
+                                                                            .builder()
+                                                                                .idformatoNegocio(x.getIdFormatoNegocio())
+                                                                                .descFormato(x.getDescFormato())
+                                                                                .estatus(x.getEstatus())
+                                                                            .build())
+                                                                .collect(Collectors.toList());
+                }
+
+                ComboClass comboResult = ComboClass
+                                            .builder()
+                                                .idCombo(entity.getIdCombo())
+                                                .nombreCombo(entity.getNombreCombo())
+                                                .estatus(entity.getEstatusCombo())
+                                                .cantidad(entity.getTotalEquipos())
+                                                .comboNegocioClassList(comboFormatoNegocioResult)
+                                            .build();
+
+                result.add(comboResult);
             }
 
-            Page<ComboModel> responseBd = comboRepository.findAllByEstatusIn(valorEstatus, page);
-
-            List<ComboClass> dtoList = new ArrayList<>();
-
-            for (ComboModel entity : responseBd.getContent()) {
-                List<ComboNegocioClass> listNegocio = new ArrayList<>();
-                entity.getComboNegocioModel().forEach(eltne->{
-                    ComboNegocioClass comboNegocioClass=new ComboNegocioClass();
-                    comboNegocioClass.setEstatus(eltne.getEstatus());
-                    comboNegocioClass.setIdformatoNegocio(eltne.getIdformatoNegocio());
-                    comboNegocioClass.setDescFormato(utileria.recoveryFormatos(String.valueOf(eltne.getIdformatoNegocio())));
-                    listNegocio.add(comboNegocioClass);
-                });
-                Integer cantidad= comboRepository.findCount(entity.getIdCombo(),valorEstatus);
-                ComboClass comboClass = new ComboClass(
-                        entity.getIdCombo(), entity.getNombreCombo(), entity.getEstatus(),cantidad , listNegocio);
-                dtoList.add(comboClass);
-            }
-            Page<ComboClass> pageResult = new PageImpl<>(dtoList, responseBd.getPageable(), responseBd.getTotalElements());
+            Page<ComboClass> pageResult = new PageImpl<>(result, comboDevicesCountMaestro.getPageable(), comboDevicesCountMaestro.getTotalElements());
 
             response.setCode(0);
             response.setMessage("OK");
             response.setResult(pageResult);
-
         }catch (Exception e){
             response.setCode(-1);
             response.setMessage(e.getMessage());

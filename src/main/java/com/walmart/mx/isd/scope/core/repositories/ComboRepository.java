@@ -1,5 +1,7 @@
 package com.walmart.mx.isd.scope.core.repositories;
 
+import com.walmart.mx.isd.scope.core.model.ComboDevicesCountProjection;
+import com.walmart.mx.isd.scope.core.model.ComboFormatoNegocioProjection;
 import com.walmart.mx.isd.scope.core.model.ComboMaestro;
 import com.walmart.mx.isd.scope.core.model.ComboCabecera;
 import com.walmart.mx.isd.scope.core.model.DevicesByComboProjection;
@@ -42,6 +44,18 @@ public interface ComboRepository extends JpaRepository<ComboModel, Long>{
             "AND (:combo IS NULL OR (s.RESPONSABLE_TI like %:combo% OR sc.NOMBRE_COMBO like %:combo%)) " +
             "group by SOLC.ID_ORDER_COMBO, pr.ID_COMBO, sc.NOMBRE_COMBO ,solco.CANTIDAD ";
 
+    String COMBOS_LIST_IN_ADMIN_CLAUSE = "select o.ID_COMBO idCombo, o.NOMBRE_COMBO nombreCombo, o.ESTATUS estatusCombo, COUNT(oe.ID_EQUIPO) totalEquipos " +
+            "from SC_COMBOS o " +
+            "    left join SC_COMBO_EQUIPO oe on o.ID_COMBO = oe.ID_COMBO " +
+            "where o.ESTATUS <> 2 " +
+            "group by o.ID_COMBO, o.NOMBRE_COMBO, o.ESTATUS";
+
+    String FORMATO_NEGOCIOS_BY_COMBO_CLAUSE = "select n.ID_COMBO idCombo, n.ID_FORMATO_NEGOCIO idFormatoNegocio, n.ESTATUS, f.DESC_FORMATO descFormato " +
+            "from SC_COMBO_NEGOCIO n " +
+            "    inner join SC_FORMATOS_NEGOCIO f on n.ID_FORMATO_NEGOCIO = f.ID_FORMATO " +
+            "where ID_COMBO in :idComboList " +
+            "order by n.ID_COMBO ASC, n.ID_FORMATO_NEGOCIO ASC";
+
     @Query(value = ACTIVE_COMBOS_AND_DEVICES_CLAUSE, countQuery = "SELECT COUNT(x.idCombo) FROM ("+ACTIVE_COMBOS_AND_DEVICES_CLAUSE+") x", nativeQuery = true)
     Page<ComboMaestro> findAllActiveCombosAndCountDevicesByCriteria(@Param("idPrototipo") Integer idPrototipo, @Param("combo") String combo, Pageable pageable);
 
@@ -57,11 +71,9 @@ public interface ComboRepository extends JpaRepository<ComboModel, Long>{
     @Query(value = ASSIGNED_COMBOS_TO_SCOPE_CLAUSE, countQuery = "SELECT COUNT(x.idCombo) FROM ("+ASSIGNED_COMBOS_TO_SCOPE_CLAUSE+") x", nativeQuery = true)
     Page<ComboCabecera> findCombosAssignedToScopeByIdLayoutAndDesc(@Param("idLayout") Integer idLayout, @Param("combo") String combo, Pageable pageable);
 
-    Page<ComboModel> findAllByEstatusIn(@Param("estatus") List<Integer> estatus, Pageable pageable);
+    @Query(value = COMBOS_LIST_IN_ADMIN_CLAUSE, countQuery = "SELECT COUNT(x.idCombo) FROM ("+COMBOS_LIST_IN_ADMIN_CLAUSE+") x", nativeQuery = true)
+    Page<ComboDevicesCountProjection> findAllCombosInAdmin(Pageable pageable);
 
-    @Query("SELECT  COUNT(es) as cantidad  FROM ComboModel e " +
-            "LEFT JOIN ComboEquipoModel es on e.idCombo=es.idCombo " +
-            "WHERE e.idCombo=:idCombo and e.estatus IN (:estatus)")
-    Integer findCount(@Param("idCombo") Integer idCombo,@Param("estatus") List<Integer> estatus);
-
+    @Query(value = FORMATO_NEGOCIOS_BY_COMBO_CLAUSE, nativeQuery = true)
+    List<ComboFormatoNegocioProjection> findAllFormatoNegocioByComboList(@Param("idComboList") List<Integer> idComboList);
 }
