@@ -16,8 +16,6 @@ import java.util.List;
 public interface ComboEquipoRepository extends JpaRepository<ComboEquipoModel, Long>{
     ComboEquipoModel findByIdComboEquipo(Integer Id);
 
-
-
     @Query(value = "select c.ID_CATALOGO idCatalogo," +
             "c.EQUIPO," +
             "c.UBICACION," +
@@ -41,15 +39,12 @@ public interface ComboEquipoRepository extends JpaRepository<ComboEquipoModel, L
             "left join  SC_COMBO_EQUIPO p on p.ID_EQUIPO = c.ID_CATALOGO where p.ID_COMBO=:idCombo AND c.ESTATUS  != (2)")
     Page<DevicesByComboProjection> findBySecondaryAll(@Param("idCombo") Integer idCombo, Pageable pageable);
 
-
-
-    @Query(value = "select e.ID_EQUIPO idEquipo, c.CANTIDAD_DISPOSITIVO cantidadDispositivo from SC_COMBO_EQUIPO e " +
+    @Query(value = "select e.ID_EQUIPO idEquipo, c.CANTIDAD_DISPOSITIVO cantidadDispositivo,e.ID_COMBO idCombo from SC_COMBO_EQUIPO e " +
             "           INNER JOIN SC_CATALOGOS c on e.ID_EQUIPO=ID_CATALOGO " +
-            "       where e.ID_COMBO=:idCombo " +
+            "       where e.ID_COMBO in (:idCombo) " +
             "           AND c.ID_PROTOTIPO=:idPrototipo " +
             "           AND c.ESTATUS =1", nativeQuery = true)
-    List<DevicesCountProjection> findAllByIdComboAndIdPrototipo(@Param("idCombo") Integer idCombo, @Param("idPrototipo") Integer idPrototipo);
-
+    List<DevicesCountProjection> findAllByIdComboInAndIdPrototipo(@Param("idCombo") List<Integer >idCombo , @Param("idPrototipo") Integer idPrototipo);
 
     List<ComboEquipoModel> findAllByIdCombo(@Param("idCombo") Integer idCombo);
 

@@ -35,9 +35,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -165,7 +169,7 @@ public class CatalogosServiceImpl implements CatalogosService{
 		return  responseService;
 	}
 
-
+	@Transactional
 	@Override
 	public GenericResponse<Boolean> saveOrderComboCatalogs(ComboCabeceraRequest request) {
 		GenericResponse<Boolean>responseService = new  GenericResponse<Boolean>();
@@ -195,6 +199,17 @@ public class CatalogosServiceImpl implements CatalogosService{
 				log.info("cambio de estado a pendiente : {}", idLayout);
 				jpaLayoutRepository.estatusPendienteAprobacion(idLayout);
 			}
+			//##Obtener listado de combos del objeto request y validar la informacion
+			List<Integer> listaIds = request.getDetalleRequestList().stream()
+					.map(DetalleRequest::getIdCombo)  // Extraemos los ids de los objetos Detalle
+					.collect(Collectors.toList());
+
+			Set<Integer> conjuntoIds = new HashSet<>();
+			for (Integer id : listaIds) {
+				if (!conjuntoIds.add(id)) {
+					throw new BusinessException("Error: Se encontró un IdCombo Duplicado Verificar: " + id);
+				}
+			}
 
 			// Validar que todos los valores de cantidades sean mayores a 1 (suponiendo que este método lo hace)
 			ordersLayoutsCatalogsRepository.updateDesactivacionByIdLayout(Long.valueOf(request.getIdLayout()), 1);
@@ -204,28 +219,55 @@ public class CatalogosServiceImpl implements CatalogosService{
 			}
 
 			List<OrdersLayoutsCatalogsModel> catalogModels = new ArrayList<>();
+			//##Obtener listado de combos Headers
+			List<OrdersLayoutsComboCatalogsModel> orderCabecera = ordersLayoutsComboCatalogsRepository.findByIdLayouts(Long.valueOf(idLayout));
+			Map<Integer, OrdersLayoutsComboCatalogsModel> comboMap = orderCabecera.stream()
+					.collect(Collectors.toMap(OrdersLayoutsComboCatalogsModel::getIdCombo, Function.identity()));
 
-			// Recorremos los detalles del request
+			Map<Long, OrdersLayoutsComboCatalogsModel> comboIdOrderMap = orderCabecera.stream()
+					.collect(Collectors.toMap(OrdersLayoutsComboCatalogsModel::getIdOrderCombo, Function.identity()));
+
+			//##Obtener listado de equipos  y sus cantidades con relacion al combo
+			List<DevicesCountProjection> devicesCount = comboEquipoRepository.findAllByIdComboInAndIdPrototipo(listaIds, valor.getIdPrototipo());
+			Map<Integer, List<DevicesCountProjection>> combosByLayout = devicesCount.stream()
+					.collect(Collectors.groupingBy(DevicesCountProjection::getIdCombo));
+
+			//#Obtener el listado de detalle
+			List<OrdersLayoutsCatalogsModel> detalleOrdenes = ordersLayoutsCatalogsRepository.findAllByIdOrderComboIn(comboIdOrderMap.keySet().stream().map(Long::intValue).collect(Collectors.toList()));
+			Map<Integer, List<OrdersLayoutsCatalogsModel>> detalleOrdenesMap = detalleOrdenes.stream()
+					.collect(Collectors.groupingBy(OrdersLayoutsCatalogsModel::getIdOrderCombo));
+
+			// Recorremos el request
 			for (DetalleRequest elt : request.getDetalleRequestList()) {
 				// Intentar encontrar el combo en base al layout y el ID de combo
-				OrdersLayoutsComboCatalogsModel result = ordersLayoutsComboCatalogsRepository
-						.findByIdLayoutsAndIdCombo(idLayout, elt.getIdCombo());
-
+				OrdersLayoutsComboCatalogsModel result =comboMap.get(elt.getIdCombo());
 				// Si no se encuentra, inicializamos uno nuevo
 				if (result == null) {
 					result = new OrdersLayoutsComboCatalogsModel();
-					result.setIdLayouts(idLayout);
-					result.setIdCombo(elt.getIdCombo());
-					result.setCantidad(elt.getCantidad());
 				}
+				result.setIdLayouts(idLayout);
+				result.setIdCombo(elt.getIdCombo());
+				result.setCantidad(elt.getCantidad());
 
 				// Guardamos el modelo de combo actualizado en la base de datos
 				OrdersLayoutsComboCatalogsModel orderComboBd = ordersLayoutsComboCatalogsRepository.save(result);
 
+				List<OrdersLayoutsCatalogsModel> detalleByCombo = detalleOrdenesMap.get(Math.toIntExact(orderComboBd.getIdOrderCombo()));
+				Map<Long, OrdersLayoutsCatalogsModel>detalleByComboMap= new HashMap<>();
+				if (detalleByCombo!=null){
+							 detalleByComboMap = detalleByCombo.stream()
+							.collect(Collectors.toMap(OrdersLayoutsCatalogsModel::getIdCatalogo, detalle -> detalle));
+				}
+
 				// Obtenemos los equipos asociados al combo
-				for (DevicesCountProjection combo : comboEquipoRepository.findAllByIdComboAndIdPrototipo(orderComboBd.getIdCombo(),valor.getIdPrototipo())) {
-					OrdersLayoutsCatalogsModel ordersLayoutsCatalogsModel = new OrdersLayoutsCatalogsModel();
-					// Seteamos los valores en el modelo
+				for (DevicesCountProjection combo : combosByLayout.get(orderComboBd.getIdCombo())) {
+					Long idEquipo= Long.valueOf(combo.getIdEquipo());
+					OrdersLayoutsCatalogsModel ordersLayoutsCatalogsModel = detalleByComboMap.get(idEquipo);
+
+					if(ordersLayoutsCatalogsModel==null){
+						ordersLayoutsCatalogsModel = new OrdersLayoutsCatalogsModel();
+					}
+					// Seteamos valores en el detalle
 					ordersLayoutsCatalogsModel.setIdLayouts(idLayout);
 					ordersLayoutsCatalogsModel.setIdCatalogo(Long.valueOf(combo.getIdEquipo()));
 					ordersLayoutsCatalogsModel.setEstatus(0);
@@ -237,7 +279,6 @@ public class CatalogosServiceImpl implements CatalogosService{
 					catalogModels.add(ordersLayoutsCatalogsModel);
 				}
 			}
-
 			// Guardamos todos los modelos en batch
 			ordersLayoutsCatalogsRepository.saveAll(catalogModels);
 

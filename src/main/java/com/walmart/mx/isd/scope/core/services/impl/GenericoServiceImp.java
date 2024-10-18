@@ -97,6 +97,7 @@ public class GenericoServiceImp implements GenericoService {
 
         List<OrdersLayoutsComboCatalogsModel> orderCabecera = ordersLayoutsComboCatalogsRepository.findByIdLayouts(Long.valueOf(idLayout));
         Map<Integer,Integer> orderComboIdsMap = new HashMap<>();
+
         for (OrdersLayoutsComboCatalogsModel ordersLayoutsComboCatalogsModel : orderCabecera) {
             Long idOrderCombo = ordersLayoutsComboCatalogsModel.getIdOrderCombo();
             orderComboIdsMap.put(idOrderCombo.intValue(), ordersLayoutsComboCatalogsModel.getCantidad());
@@ -104,22 +105,39 @@ public class GenericoServiceImp implements GenericoService {
 
         List<OrdersLayoutsCatalogsModel> detalleOrdenes = ordersLayoutsCatalogsRepository.findAllByIdOrderComboIn(orderComboIdsMap.keySet().stream().collect(Collectors.toList()));
 
+        //##Obtener listado de combos del objeto request y validar la informacion
+        List<Long> listaDeIdsDistinct = detalleOrdenes.stream()
+                .map(OrdersLayoutsCatalogsModel::getIdCatalogo)  // Extraemos el ID de cada objeto
+                .distinct()            // Eliminamos los duplicados
+                .collect(Collectors.toList());
+
+
+        Map<Long, List<OrdersLayoutsCatalogsModel>> deviceDetalleOrden = detalleOrdenes.stream().collect(Collectors.groupingBy(OrdersLayoutsCatalogsModel::getIdCatalogo));
+
         // Mapear el ID de los catálogos para no repetir búsquedas
         Map<Long, ScCatalogosAdministracionModel> catalogosMap = model.stream()
                 .collect(Collectors.toMap(ScCatalogosAdministracionModel::getIdCatalogo, catalogo -> catalogo));
 
-        // Modificar o agregar los elementos de 'detalleOrdenes' a 'model'
-        detalleOrdenes.forEach(detalle -> {
-            ScCatalogosAdministracionModel catalogo = catalogosMap.get(detalle.getIdCatalogo());
-            Long cantidad = Long.parseLong(detalle.getCantidadDispositivos()) * orderComboIdsMap.get(detalle.getIdOrderCombo());
-            catalogo.setCantidadDispositivo(cantidad);
+
+        Map<Long, Long> catalogoCantidadMap = listaDeIdsDistinct.stream()
+                .collect(Collectors.toMap(
+                        id -> id,
+                        id -> deviceDetalleOrden.get(id).stream()
+                                .mapToLong(detailEquipo -> Long.parseLong(detailEquipo.getCantidadDispositivos()) * orderComboIdsMap.get(detailEquipo.getIdOrderCombo()))
+                                .sum()
+                ));
+
+        // Modificar o agregar los elementos de 'catalogosMap'
+        catalogoCantidadMap.forEach((detalleId, cantidad) -> {
+            ScCatalogosAdministracionModel catalogo = catalogosMap.get(detalleId);
+            if (catalogo != null) {
+                catalogo.setCantidadDispositivo(cantidad);
+            }
         });
 
-        //merge de total de cagatlof vs catalgoos modificados
+        //mcaperge de total de cagatlof vs catalgoos modificados
         String nombreNegocio=prototipoRepository.findidNegocioByPrototipo(layoutModel.getIdPrototipo());
-
         PrototipoModelo prototipo = prototipoRepository.findByIdPrototipo(layoutModel.getIdPrototipo());
-
         List<ScHistorialComentario> comentarios = historialComentarioRepository.findByIdOrder(Long.valueOf(idLayout));
         ScopeRequest scopeRequest = new  ScopeRequest();
         scopeRequest.setIdLayout(layoutModel.getIdLayouts());
