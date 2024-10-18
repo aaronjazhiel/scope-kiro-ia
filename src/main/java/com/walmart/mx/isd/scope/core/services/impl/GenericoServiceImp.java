@@ -28,11 +28,15 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -78,6 +82,7 @@ public class GenericoServiceImp implements GenericoService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public ScopeResponse exportScope(Integer idLayout) {
         ScopeResponse scopeResponse = new ScopeResponse();
         List<ScCatalogosAdministracionModel> model = new ArrayList<>();
@@ -87,56 +92,76 @@ public class GenericoServiceImp implements GenericoService {
             log.error( "no se encuentra informacion para el id"+idLayout);
         }
 
+        List<ScCatalogosAdministracionModel> catalogobyPrototipo = catalogosAdministracionRepository.findAllByIdPrototipoAndEstatusNot(Long.valueOf(layoutModel.getIdPrototipo()), 2);
+        model.addAll(catalogobyPrototipo);
+
         List<OrdersLayoutsComboCatalogsModel> orderCabecera = ordersLayoutsComboCatalogsRepository.findByIdLayouts(Long.valueOf(idLayout));
+        Map<Integer,Integer> orderComboIdsMap = new HashMap<>();
 
-        if (orderCabecera ==null){
-            //    throw new Exception("no se encuentra informacion relacionada al idLayout ");
-        }
-        log.info("response bd :{}",orderCabecera);
-        for (OrdersLayoutsComboCatalogsModel cab : orderCabecera) {
-            List<OrdersLayoutsCatalogsModel> detalle = ordersLayoutsCatalogsRepository.findAllByIdOrderCombo(Math.toIntExact(cab.getIdOrderCombo()));
-            detalle.forEach(elt->{
-                ScCatalogosAdministracionModel catalogo = catalogosAdministracionRepository.findByIdCatalogo(elt.getIdCatalogo());
-                catalogo.setCantidadDispositivo(Long.parseLong(elt.getCantidadDispositivos()));
-                model.add(catalogo);
-
-            });
+        for (OrdersLayoutsComboCatalogsModel ordersLayoutsComboCatalogsModel : orderCabecera) {
+            Long idOrderCombo = ordersLayoutsComboCatalogsModel.getIdOrderCombo();
+            orderComboIdsMap.put(idOrderCombo.intValue(), ordersLayoutsComboCatalogsModel.getCantidad());
         }
 
+        List<OrdersLayoutsCatalogsModel> detalleOrdenes = ordersLayoutsCatalogsRepository.findAllByIdOrderComboIn(orderComboIdsMap.keySet().stream().collect(Collectors.toList()));
 
-            //merge de total de cagatlof vs catalgoos modificados
-            String nombreNegocio=prototipoRepository.findidNegocioByPrototipo(layoutModel.getIdPrototipo());
-
-            PrototipoModelo prototipo = prototipoRepository.findByIdPrototipo(layoutModel.getIdPrototipo());
-
-            List<ScHistorialComentario> comentarios = historialComentarioRepository.findByIdOrder(Long.valueOf(idLayout));
-            ScopeRequest scopeRequest = new  ScopeRequest();
-            scopeRequest.setIdLayout(layoutModel.getIdLayouts());
-            scopeRequest.setIdPrototipo(layoutModel.getIdPrototipo());
-            scopeRequest.setNombreNegocio(nombreNegocio);
-            scopeRequest.setIdFormato(Math.toIntExact(prototipo.getIdFormato()));
-            scopeRequest.setDescNegocio(prototipo.getDescPrototipo());
-            scopeRequest.setCatalogo(model);
-            scopeRequest.setComentarios(comentarios);
-            scopeRequest.setUsuarioPropietario(layoutModel.getUsrPropietario());
+        //##Obtener listado de combos del objeto request y validar la informacion
+        List<Long> listaDeIdsDistinct = detalleOrdenes.stream()
+                .map(OrdersLayoutsCatalogsModel::getIdCatalogo)  // Extraemos el ID de cada objeto
+                .distinct()            // Eliminamos los duplicados
+                .collect(Collectors.toList());
 
 
+        Map<Long, List<OrdersLayoutsCatalogsModel>> deviceDetalleOrden = detalleOrdenes.stream().collect(Collectors.groupingBy(OrdersLayoutsCatalogsModel::getIdCatalogo));
 
-            byte[] response = new byte[0];
-            try {
-                response = utileria.generateScope(scopeRequest);
+        // Mapear el ID de los catálogos para no repetir búsquedas
+        Map<Long, ScCatalogosAdministracionModel> catalogosMap = model.stream()
+                .collect(Collectors.toMap(ScCatalogosAdministracionModel::getIdCatalogo, catalogo -> catalogo));
 
-                LocalDate currentDate = LocalDate.now();
-                int year = currentDate.getYear();
 
-                nombreNegocio=" "+idLayout+" SCOPE Sistemas " +nombreNegocio+ " "+prototipo.getDescPrototipo() +" Emisión "+year+".xlsx";
-                scopeResponse.setNombre( nombreNegocio);
-                scopeResponse.setFile(response);
-            } catch (IOException | BusinessException e) {
-                e.printStackTrace();
+        Map<Long, Long> catalogoCantidadMap = listaDeIdsDistinct.stream()
+                .collect(Collectors.toMap(
+                        id -> id,
+                        id -> deviceDetalleOrden.get(id).stream()
+                                .mapToLong(detailEquipo -> Long.parseLong(detailEquipo.getCantidadDispositivos()) * orderComboIdsMap.get(detailEquipo.getIdOrderCombo()))
+                                .sum()
+                ));
+
+        // Modificar o agregar los elementos de 'catalogosMap'
+        catalogoCantidadMap.forEach((detalleId, cantidad) -> {
+            ScCatalogosAdministracionModel catalogo = catalogosMap.get(detalleId);
+            if (catalogo != null) {
+                catalogo.setCantidadDispositivo(cantidad);
             }
+        });
 
-            return scopeResponse;
+        //mcaperge de total de cagatlof vs catalgoos modificados
+        String nombreNegocio=prototipoRepository.findidNegocioByPrototipo(layoutModel.getIdPrototipo());
+        PrototipoModelo prototipo = prototipoRepository.findByIdPrototipo(layoutModel.getIdPrototipo());
+        List<ScHistorialComentario> comentarios = historialComentarioRepository.findByIdOrder(Long.valueOf(idLayout));
+        ScopeRequest scopeRequest = new  ScopeRequest();
+        scopeRequest.setIdLayout(layoutModel.getIdLayouts());
+        scopeRequest.setIdPrototipo(layoutModel.getIdPrototipo());
+        scopeRequest.setNombreNegocio(nombreNegocio);
+        scopeRequest.setIdFormato(Math.toIntExact(prototipo.getIdFormato()));
+        scopeRequest.setDescNegocio(prototipo.getDescPrototipo());
+        scopeRequest.setCatalogo(model);
+        scopeRequest.setComentarios(comentarios);
+        scopeRequest.setUsuarioPropietario(layoutModel.getUsrPropietario());
 
+        byte[] response = new byte[0];
+        try {
+            response = utileria.generateScope(scopeRequest);
+
+            LocalDate currentDate = LocalDate.now();
+            int year = currentDate.getYear();
+
+            nombreNegocio=" "+idLayout+" SCOPE Sistemas " +nombreNegocio+ " "+prototipo.getDescPrototipo() +" Emisión "+year+".xlsx";
+            scopeResponse.setNombre( nombreNegocio);
+            scopeResponse.setFile(response);
+        } catch (IOException | BusinessException e) {
+            e.printStackTrace();
+        }
+        return scopeResponse;
     }
 }

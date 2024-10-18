@@ -8,11 +8,11 @@ profiles:
 
 build:
   artifact: mx-isd-scope-core-dev
-  buildType: maven 
+  buildType: maven
 
 deploy:
   changeRecord:
-    type: "auto" 
+    type: "auto"
     group: "Associate Onboarding App"
     managerGroup: "Change Managers - US"
     affectedGEOs: [ "US" ]
@@ -39,7 +39,7 @@ deploy:
         cpu: 1000m
         memory: 1024Mi
       scaling:
-        cpuPercent: 95
+        cpuPercent: 80
       livenessProbe:
         enabled: "true"
         headers: application/json, text/plain, text/html, application/vnd.spring-boot.actuator.v2+json
@@ -72,21 +72,21 @@ deploy:
         values:
           env:
             JAVA_OPTS: "-Xms512m -Xmx1024m \
-                                 -Dspring.profiles.active=dev \
-                                 -Dspring.config.location=classpath:/application.properties,classpath:/application.yml"
+                        -Dspring.profiles.active=dev \
+                        -Dspring.config.location=classpath:/application.properties,classpath:/application.yml"
           scaling:
-            min: 1
-            max: 2
+            min: 2
+            max: 3
             enable: "true"
           secrets:
             akeyless: true
             config:
               akeyless:
-                 path: "/Prod/WCNP/homeoffice/MX - Automation SCOPE/scope/dev"  
+                 path: "/Prod/WCNP/homeoffice/MX - Automation SCOPE/scope/dev"
             files:
               - destination: scope_db.properties
                 content: scope_db
-                      
+
 owner:
   group: MX - Automation SCOPE
 

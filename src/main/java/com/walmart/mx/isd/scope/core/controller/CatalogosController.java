@@ -2,20 +2,16 @@ package com.walmart.mx.isd.scope.core.controller;
 
 import com.walmart.mx.isd.scope.core.dto.CatalogosDTO;
 import com.walmart.mx.isd.scope.core.dto.ComboLayoutsCabeceraDto;
-import com.walmart.mx.isd.scope.core.dto.DependenciasRequest;
 import com.walmart.mx.isd.scope.core.dto.HistorialComentariosDTO;
 import com.walmart.mx.isd.scope.core.dto.OrderDTO;
 import com.walmart.mx.isd.scope.core.dto.OrderFullDTO;
 import com.walmart.mx.isd.scope.core.dto.OrdersLayoutsDTO;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
-import com.walmart.mx.isd.scope.core.exception.BusinessException;
 import com.walmart.mx.isd.scope.core.model.EstatusModel;
 import com.walmart.mx.isd.scope.core.model.LayoutsModel;
 import com.walmart.mx.isd.scope.core.model.OrdersLayoutsCatalogsModel;
 import com.walmart.mx.isd.scope.core.model.ScCatalogosModel;
 import com.walmart.mx.isd.scope.core.model.ScHistorialComentario;
-import com.walmart.mx.isd.scope.core.model.ViewscEquiposPrincipalModel;
-import com.walmart.mx.isd.scope.core.model.ViewscEquiposSecundarioModel;
 import com.walmart.mx.isd.scope.core.response.GenericResponse;
 import com.walmart.mx.isd.scope.core.services.CatalogosService;
 import com.walmart.mx.isd.scope.core.services.EstatusService;
@@ -40,6 +36,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.validation.Valid;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -65,7 +62,6 @@ public class CatalogosController {
 	// Autowired que inyecta las dependecias de la clase layoutInterfaceService
 	@Autowired
 	LayoutInterfaceService layoutInterfaceService;
-
 
 	// Peticion que trae un prototipo por medio de su id
 	@GetMapping(path = "/obtener/catalogo/{idPrototipo}", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -265,6 +261,7 @@ public class CatalogosController {
 		scHistorialComentario.setUsuario(orderDTO.getUsuario());
 		scHistorialComentario.setFechaComentario(ScopeUtils.obtenerFechaActualMx());
 		scHistorialComentario.setPerfilValidacion(orderDTO.getGrupo());
+		//scHistorialComentario.setTipoSolicitud(grupo.equals("MX-SCOPE-ADMIN") ? perfilValidacion+"("+grupo+")" : perfilValidacion);
 		scHistorialComentario.setTipoSolicitud("SCOPE");
 
 		historialComentarioService.guardarComentario(scHistorialComentario);
@@ -274,36 +271,8 @@ public class CatalogosController {
 		return ResponseEntity.ok().body(HttpStatus.ACCEPTED);
 	}
 
-
-	@GetMapping(path = "/obtener/catalogo/principal", produces = MediaType.APPLICATION_JSON_VALUE)
-	public GenericResponse<Page<ViewscEquiposPrincipalModel>> getCatalogoPadre(@RequestParam(name = "descCatalogo",required = false) String descCatalogo,
-																			   @RequestParam(name = "idPrototipo",required = false) Integer idPrototipo,
-																			   @ParameterObject PageParams pageParams) throws BusinessException {
-
-		GenericResponse<Page<ViewscEquiposPrincipalModel>> responseService= catalogosService.getCatalogoPrincipal(descCatalogo,idPrototipo,pageParams);
-		return responseService;
-	}
-
-
-	@GetMapping(path = "/obtener/catalogo/secundario", produces = MediaType.APPLICATION_JSON_VALUE)
-	public GenericResponse<Page<ViewscEquiposSecundarioModel>> getCatalogo(@RequestParam(name = "idPrototipo",required = false) Integer idPrototipo,
-																		   @RequestParam(name = "idCatalogo",required = false) Integer idCatalogo,
-																		   @ParameterObject PageParams pageParams)  {
-
-		GenericResponse<Page<ViewscEquiposSecundarioModel>> responseService= catalogosService.getCatalogoSecundario(idCatalogo,idPrototipo,pageParams);
-		return responseService;
-	}
-
-
-	@PostMapping(path = "/modificar/catalogo/principal", produces = MediaType.APPLICATION_JSON_VALUE)
-	public GenericResponse<Boolean> modificardependencias(@RequestBody DependenciasRequest request)  {
-		GenericResponse<Boolean> responseService= catalogosService.modificarDependencias(request);
-		return responseService;
-	}
-
-
 	@PostMapping(path = "/guardar/orden/combo/catalogo", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public GenericResponse<Boolean> saveOrderComboCatalogs(@RequestBody ComboCabeceraRequest comboCabeceraRequest) {
+	public GenericResponse<Boolean> saveOrderComboCatalogs( @Valid @RequestBody ComboCabeceraRequest comboCabeceraRequest) {
 		log.info("Request:saveOrderComboCatalogs:{}",comboCabeceraRequest );
 		GenericResponse<Boolean> responseService = catalogosService.saveOrderComboCatalogs(comboCabeceraRequest);
 		log.info("response :saveOrderComboCatalogs:{}",responseService );

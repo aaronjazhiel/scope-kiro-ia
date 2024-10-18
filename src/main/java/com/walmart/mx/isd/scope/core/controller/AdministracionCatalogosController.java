@@ -5,8 +5,8 @@ import com.walmart.mx.isd.scope.core.dto.CatalogoRequest;
 import com.walmart.mx.isd.scope.core.dto.ComboRequest;
 import com.walmart.mx.isd.scope.core.dto.PageParams;
 import com.walmart.mx.isd.scope.core.model.ComboClass;
-import com.walmart.mx.isd.scope.core.model.ComboEquipoDetalleClass;
-import com.walmart.mx.isd.scope.core.model.ComboEquipoProjection;
+import com.walmart.mx.isd.scope.core.model.ComboMaestroEquipoDetalle;
+import com.walmart.mx.isd.scope.core.model.DevicesByComboProjection;
 import com.walmart.mx.isd.scope.core.model.EquiposProjection;
 import com.walmart.mx.isd.scope.core.model.NegocioModel;
 import com.walmart.mx.isd.scope.core.model.Tipos;
@@ -241,17 +241,17 @@ public class AdministracionCatalogosController {
 	}
 
 	@GetMapping("/catalogos/combo-equipo/list")
-	public GenericResponse<Page<ComboEquipoProjection>> getComboEquipoList(@ParameterObject PageParams pageParams) {
+	public GenericResponse<Page<DevicesByComboProjection>> getComboEquipoList(@ParameterObject PageParams pageParams) {
 		log.info("getComboEquipoList::REQUEST");
-		GenericResponse<Page<ComboEquipoProjection>> response = administracionCatalogoService.getComboEquipoList(pageParams);
+		GenericResponse<Page<DevicesByComboProjection>> response = administracionCatalogoService.getComboEquipoList(pageParams);
 		log.info("getComboEquipoList::RESPONSE::{}", response);
 		return response;
 	}
 
 	@GetMapping("/catalogos/combo-equipo-detalle/list")
-	public GenericResponse<Page<ComboEquipoDetalleClass>> getComboEquipoDetalleList(@ParameterObject PageParams pageParams) {
+	public GenericResponse<Page<ComboMaestroEquipoDetalle>> getComboEquipoDetalleList(@ParameterObject PageParams pageParams) {
 		log.info("getComboEquipoDetalleList::REQUEST");
-		GenericResponse<Page<ComboEquipoDetalleClass>> response = administracionCatalogoService.getComboDetalleEquipoList(pageParams);
+		GenericResponse<Page<ComboMaestroEquipoDetalle>> response = administracionCatalogoService.getComboDetalleEquipoList(pageParams);
 		log.info("getComboEquipoDetalleList::RESPONSE::{}", response);
 		return response;
 	}

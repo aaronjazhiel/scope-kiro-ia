@@ -2,7 +2,7 @@ package com.walmart.mx.isd.scope.core.repositories;
 
 import java.util.List;
 
-import com.walmart.mx.isd.scope.core.response.CatalogResponse;
+import com.walmart.mx.isd.scope.core.response.EquipoResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -13,7 +13,7 @@ import com.walmart.mx.isd.scope.core.model.ScCatalogosModel;
 // clase encargada de interactuar con la tabla catalogos de nuestra base de datos
 @Repository
 public interface CatalogosRepository extends JpaRepository<ScCatalogosModel, Long>{
-	public Page<CatalogResponse> findAllProjectedBy(Pageable pageable);
+	public Page<EquipoResponse> findAllProjectedBy(Pageable pageable);
 
 
 
