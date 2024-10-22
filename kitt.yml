@@ -43,9 +43,11 @@ deploy:
       livenessProbe:
         enabled: "true"
         headers: application/json, text/plain, text/html, application/vnd.spring-boot.actuator.v2+json
+        probeInterval: 15
         wait: 100
-        timeout: 5
+        timeout: 30
         path: "/health"
+        failureThreshold: 3
       readinessProbe:
         enabled: "true"
         headers: application/json, text/plain, text/html, application/vnd.spring-boot.actuator.v2+json
