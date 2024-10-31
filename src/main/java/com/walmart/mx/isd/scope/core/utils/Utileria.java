@@ -646,9 +646,14 @@ public class Utileria {
                 color = new XSSFColor(new Color(106, 191, 75), new DefaultIndexedColorMap()); // Color RGB
                 logoPrincipal ="imagenes/logoExpress.png";
                 break;
-
             case 2:
+                color = new XSSFColor(new Color(44, 152, 29), new DefaultIndexedColorMap()); // Color RGB
+                logoPrincipal = "imagenes/bodegaAureraExpres.png";
+                break;
             case 3:
+                color = new XSSFColor(new Color(44, 152, 29), new DefaultIndexedColorMap()); // Color RGB
+                logoPrincipal = "imagenes/MiBodega.png";
+                break;
             case 4:
                 color = new XSSFColor(new Color(44, 152, 29), new DefaultIndexedColorMap()); // Color RGB
                 logoPrincipal = "imagenes/bodegaAurera.png";
@@ -658,7 +663,8 @@ public class Utileria {
                 logoPrincipal = "imagenes/sams.png";
                 break;
             default:
-                throw new IllegalStateException("Unexpected value: " + idFormato);
+                color = new XSSFColor(new Color(26, 117, 207), new DefaultIndexedColorMap()); // Color RGB
+
         }
 
         byte[] bytes = IOUtils.toByteArray(classLoader.getResourceAsStream(logoPrincipal));
